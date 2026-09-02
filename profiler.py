@@ -40,11 +40,11 @@ class EdgeProfiler:
         }
 
     def print_report(self, metrics, epoch):
-        print(f"\n{'='*40}")
+        print(f"{'='*40}")
         print(f"🚀 EDGE PROFILER REPORT | EPOCH {epoch}")
         print(f"{'='*40}")
         print(f"Speed     : {metrics['fps']:.2f} FPS | {metrics['latency_sec']:.4f}s Latency")
         print(f"Sparsity  : {metrics['sparsity_pct']:.2f}% of standard math skipped!")
         print(f"Compute   : {int(metrics['ac_ops'])} AC ops vs {int(metrics['ac_ops'] + metrics['mac_ops_avoided'])} MAC ops")
         print(f"Energy    : {metrics['energy_saved_pj']:.2f} pJ saved per frame")
-        print(f"{'='*40}\n")
+        print(f"{'='*40}")

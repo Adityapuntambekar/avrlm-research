@@ -32,8 +32,6 @@ grid engine:
 
 import numpy as np
 
-RNG = np.random.default_rng(42)
-
 LABEL_DRIVABLE = 0
 LABEL_STATIC = 1
 LABEL_DYNAMIC = 2
@@ -54,8 +52,9 @@ def _lidar_like_ring_sample(n_rings, pts_per_ring, r_min, r_max, rng):
     return np.concatenate(xs), np.concatenate(ys)
 
 
-def generate_ground_plane(r_max=100.0, n_rings=600, pts_per_ring=40, z_noise=0.02, rng=RNG):
+def generate_ground_plane(r_max=100.0, n_rings=600, pts_per_ring=40, z_noise=0.02, rng=None):
     """Flat drivable terrain filling the full 100m radius. Label 0, mostly silent."""
+    rng = np.random.default_rng(42) if rng is None else rng
     x, y = _lidar_like_ring_sample(n_rings, pts_per_ring, 0.3, r_max, rng)
     n = x.shape[0]
     z = rng.normal(0.0, z_noise, size=n).astype(np.float32)
@@ -67,8 +66,9 @@ def generate_ground_plane(r_max=100.0, n_rings=600, pts_per_ring=40, z_noise=0.0
     return points, labels, spikes
 
 
-def generate_pole(center_xy, height=2.0, radius=0.08, n_points=120, rng=RNG):
+def generate_pole(center_xy, height=2.0, radius=0.08, n_points=120, rng=None):
     """A vertical static obstacle (pole / tree trunk). Label 1, fires - it's a new shape."""
+    rng = np.random.default_rng(42) if rng is None else rng
     cx, cy = center_xy
     z = rng.uniform(0.0, height, size=n_points).astype(np.float32)
     angle = rng.uniform(0, 2 * np.pi, size=n_points)
@@ -81,8 +81,9 @@ def generate_pole(center_xy, height=2.0, radius=0.08, n_points=120, rng=RNG):
     return points, labels, spikes
 
 
-def generate_dynamic_cluster(center_xy, n_points=60, spread=0.35, height=1.7, rng=RNG):
+def generate_dynamic_cluster(center_xy, n_points=60, spread=0.35, height=1.7, rng=None):
     """A moving blob (pedestrian-ish). Label 2, fires heavily - motion means high spike counts."""
+    rng = np.random.default_rng(42) if rng is None else rng
     cx, cy = center_xy
     x = rng.normal(cx, spread, size=n_points).astype(np.float32)
     y = rng.normal(cy, spread, size=n_points).astype(np.float32)
@@ -94,12 +95,13 @@ def generate_dynamic_cluster(center_xy, n_points=60, spread=0.35, height=1.7, rn
     return points, labels, spikes
 
 
-def generate_boundary_stress_ring(radius=10.0, n_points=400, jitter=0.02, rng=RNG):
+def generate_boundary_stress_ring(radius=10.0, n_points=400, jitter=0.02, rng=None):
     """
     Dense ring of points straddling the exact 5cm/50cm transition at r=10m.
     Purpose-built to catch alignment/seam bugs where the two resolutions meet -
     this is the single most important test scene for your quadtree logic.
     """
+    rng = np.random.default_rng(42) if rng is None else rng
     angles = np.linspace(0, 2 * np.pi, n_points, endpoint=False)
     r = radius + rng.uniform(-jitter, jitter, size=n_points)
     x = (r * np.cos(angles)).astype(np.float32)
@@ -112,8 +114,9 @@ def generate_boundary_stress_ring(radius=10.0, n_points=400, jitter=0.02, rng=RN
     return points, labels, spikes
 
 
-def build_scene(include_boundary_stress=True, rng=RNG):
+def build_scene(include_boundary_stress=True, rng=None):
     """One complete synthetic frame: ground + a couple of poles + one dynamic cluster."""
+    rng = np.random.default_rng(42) if rng is None else rng
     parts = [
         generate_ground_plane(rng=rng),
         generate_pole((4.0, 2.5), rng=rng),
@@ -129,13 +132,14 @@ def build_scene(include_boundary_stress=True, rng=RNG):
     return points, labels, spikes
 
 
-def build_moving_sequence(n_frames=10, start_xy=(6.0, -3.0), velocity=(0.4, 0.15), rng=RNG):
+def build_moving_sequence(n_frames=10, start_xy=(6.0, -3.0), velocity=(0.4, 0.15), rng=None):
     """
     Multi-frame sequence where the dynamic cluster physically moves each frame.
     Use this to test event-driven updates across time: after frame 0, only the
     grid cells under the moving cluster (plus the static pole once, on frame 0)
     should update on later frames - everything else should stay cached.
     """
+    rng = np.random.default_rng(42) if rng is None else rng
     frames = []
     for t in range(n_frames):
         cx = start_xy[0] + velocity[0] * t

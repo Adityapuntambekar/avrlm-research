@@ -64,6 +64,13 @@ should change, stop and ask — never silently "improve" or reinterpret it.
 - Intensity (`points[:, 3]`) is not used by this module — drop it after
   ingestion. Z is used only to compute per-cell elevation, not carried
   forward per-point into the output grid.
+- **Z must never be NaN/Inf.** Member 1 still owns not producing NaN Z
+  upstream, but this module now guards it defensively too:
+  `aggregate_cells()` checks `points[:, 2]` for NaN before computing
+  elevation stats and raises `ValueError` (naming the offending point
+  indices) rather than silently propagating NaN into `elevation_max`/
+  `elevation_var` (see Reports/AUDIT-v2.md §3.4 and its Phase 2 fix). Inf
+  is not currently checked separately.
 
 ## 4. Design decisions already made — do not re-derive or silently change
 
