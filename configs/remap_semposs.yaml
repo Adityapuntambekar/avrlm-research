@@ -1,0 +1,31 @@
+# SemanticPOSS -> AVRLM 3-class remap (docs/v2/SPEC.md A2, task 1)
+# Class ids fixed by CLAUDE.md: 0 drivable, 1 static obstacle, 2 dynamic object; 255 ignore.
+remap:
+  22: 0                                   # ground -> drivable
+  8: 1                                    # trunk
+  9: 1                                    # plants
+  10: 1                                   # traffic sign 1
+  11: 1                                   # traffic sign 2
+  12: 1                                   # traffic sign 3
+  13: 1                                   # pole
+  14: 1                                   # trashcan
+  15: 1                                   # building
+  16: 1                                   # cone/stone
+  17: 1                                   # fence
+# movable: people (4, 5), rider (6), car (7), bike (21) -> 2 if moving, else 1
+movable: [4, 5, 6, 7, 21]
+ignore_label: 255                         # unlabeled (0) and every id not listed above
+moving:
+  threshold_m: 0.3                        # centroid displacement over the window (world frame)
+  half_window: 2                          # +-2 frames (0.3 m / 0.4 s = 0.75 m/s at 10 Hz)
+splits:
+  # SemanticPOSS paper (Pan et al., IV 2020, arXiv:2002.09147): "Data part 3 is defined as test set,
+  # and the others are training set." Parts map to sequences 00..05; we take part 3 = sequence 03
+  # (0-indexed, as in docs/v2/SPEC.md). OPEN: if the authors count parts from 1, part 3 = sequence 02.
+  train: ["00", "01", "02", "04", "05"]
+  test: ["03"]
+  val_fraction: 0.10                      # last 10% of each training sequence, one contiguous block
+sampling:
+  crop_m: 50.0                            # horizontal range crop around the UGV at (0,0,0)
+  voxel_m: 0.1
+  num_points: 16384

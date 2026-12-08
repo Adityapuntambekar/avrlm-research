@@ -70,3 +70,26 @@ Next: A2 (needs SemanticKITTI download).
 - A5 gains task 5: pose-noise robustness sweep (motivated by SLAM front ends such as AIT's SLAMLab).
 - A7 tables now on SemanticPOSS; SemanticKITTI only cited.
 Next: A2 — user downloads SemanticPOSS first.
+
+### HANDOFF — A2 — 2026-12-09 (stopped mid-phase at the user's request)
+Status: IN PROGRESS — code + tests done; full data check not yet run.
+What changed:
+- avrlm/data/kitti_format.py: KittiFormatDataset (NumPy only): velodyne/labels readers (low 16 bits semantic, high 16 instance), poses (Tr^-1 P Tr), 3-class remap, moving labels from world-frame instance centroids (> 0.3 m over +-2 frames), splits with a contiguous 10% val block at the end of each train sequence, crop 50 m / voxel 0.1 m / sample N with back-projection indices.
+- avrlm/data/semposs.py (SemanticPOSS wrapper); configs/remap_semposs.yaml (remap, moving rule, splits, sampling).
+  Deviation from SPEC: code lives in avrlm/data/, not data/ (data/ is git-ignored for the dataset).
+- tests/v2/test_kitti_format_loader.py: synthetic 2-frame fixture (ego moves 1 m and turns 90 deg; parked car stays static, driving car becomes dynamic), remap, ignore, calib, splits, sampling. pytest -q -> 54 passed.
+- scripts/check_data.py: one sequence per call (--seq NN, cached in results/a2/parts/), then a merge step writes class_stats.json, moving_label_stats.json, moving_frames.png.
+Facts found in the real data (checked on the laptop):
+- Sequences 01-05 are numbered from 000001, 00 from 000000; line k of poses.txt = k-th sorted scan (loader handles this).
+- calib.txt Tr is identity; instance ids are consistent across a sequence (POSS docs + checked on 3 frames); bikes (21) have no instance ids, so they can never be "moving" (always static).
+- ~66k points per scan; reading + labelling takes ~35 s per sequence on the laptop VM.
+Partial run (laptop VM, console output only, NOT yet in a results file; re-run to get the files):
+- seq 00 moving instances: car 75, person 15, 2+ person 4, rider 5
+- seq 01 moving instances: car 54, person 176, 2+ person 7, rider 25
+Open questions / next session:
+1. Car count looks high: likely parked cars whose visible centroid shifts as the UGV drives past. Check against moving_frames.png and the per-track displacement; if needed, tighten the rule (e.g. bounding-box centre or a higher threshold for cars) and record it in the config.
+2. Test split: SemanticPOSS paper says "part 3" is the test set; we use sequence 03. If parts count from 1 it is 02. Confirm before A3.
+Run next session (on the laptop, repo root):
+  for s in 00 01 02 03 04 05; do python scripts/check_data.py --root data/semanticposs/dataset --seq $s; done
+  python scripts/check_data.py --root data/semanticposs/dataset
+Next: finish A2 (run above, check moving labels, write stats into this file with their results files), then A3.

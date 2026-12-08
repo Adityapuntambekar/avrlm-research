@@ -30,4 +30,4 @@ snn_weights.pth
 reference_images/
 
 # Datasets (large, licensed separately) - never commit
-data/
+/data/
