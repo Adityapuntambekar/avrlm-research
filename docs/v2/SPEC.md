@@ -14,8 +14,8 @@ Target layout after v2 (new code in a package; v1 files stay where they are):
 ```
 avrlm/                     # new package
   energy.py                # A1 energy/SynOps profiler
-  data/semkitti.py         # A2 SemanticKITTI loader + 3-class remap + poses
-  data/offroad.py          # A2 RELLIS-3D (or GOOSE) loader
+  data/semposs.py          # A2 KITTI-format loader (SemanticPOSS) + 3-class remap + moving labels + poses
+  data/nuscenes_mini.py    # A2 optional nuScenes-lidarseg mini loader
   data/sweeps.py           # A5 multi-sweep ego-motion compensation + event encoding
   models/pointwise.py      # legacy PointwiseSNN (moved from spiking_model.py, re-exported)
   models/pointnet2_snn.py  # A4 spiking set-abstraction / feature-propagation net
@@ -62,33 +62,37 @@ Acceptance
 - `tests/v2/test_energy.py`: a hand-built 2-layer toy net with known spike tensors gives exactly the hand-computed SynOps/MACs (write the arithmetic in the test docstring).
 - Running on v1 model writes `results/a1/energy_v1.json`; HANDOFF reports SNN vs ANN totals with and without memory and with/without layer-1 caching.
 
-## A2 — Real data loaders (≈ 1–2 sessions, starts long downloads)
+## A2 — Real data loaders (≈ 1–2 sessions) — SemanticPOSS primary (changed 2026-12-08)
+
+Why: SemanticKITTI's point clouds are one ~80 GB download, too large for the laptop. **SemanticPOSS** (Peking University) has 2,988 LiDAR scans in 6 sequences, in exactly SemanticKITTI's file format, and was built for scenes rich in moving people, riders and cars — the dynamic class Paper A is about. SemanticKITTI stays in the paper only as **published numbers we cite** (e.g. E-3DSNN), not data we train on.
 
 User actions (Claude Code must ask the user to do these, not attempt them silently):
-- Download **SemanticKITTI** (KITTI odometry velodyne ~80 GB + labels ~180 MB + poses/calib). Register on semantic-kitti.org; licence is CC BY-NC-SA.
-- Download **RELLIS-3D** Ouster point clouds + labels (off-road), or **GOOSE** if RELLIS is unavailable.
+- Download **SemanticPOSS** from the POSS Lab site (www.poss.pku.edu.cn, SemanticPOSS page); unpack to `data/semanticposs/dataset/sequences/00..05/`. Report the folder size and whether each sequence has `poses.txt` and `calib.txt`.
+- Optional second dataset: **nuScenes-lidarseg mini** (`v1.0-mini.tgz` + `nuScenes-lidarseg-mini-v1.0.tar.bz2` from nuscenes.org, a few GB; full nuScenes is ~400 GB — do not download it).
 
 Tasks
-1. `semkitti.py`: read `.bin` + `.label` (lower 16 bits = semantic id), `poses.txt`, `calib.txt`. 3-class remap (put the table in `configs/remap_semkitti.yaml`):
-   - drivable(0): road, parking, sidewalk, other-ground, terrain
-   - static obstacle(1): building, fence, vegetation, trunk, pole, traffic-sign, other-structure, and **static** car/truck/bicycle/motorcycle/other-vehicle/person/bicyclist/motorcyclist
-   - dynamic(2): all `moving-*` classes (252–259)
-   - ignore(255): unlabeled, outlier
-   Splits: train seq 00–07, 09–10; val seq 08 (standard).
-2. `offroad.py`: same interface; remap RELLIS-3D classes in `configs/remap_rellis.yaml` (grass/dirt/asphalt/concrete/mud → drivable; tree/bush/pole/fence/barrier/rubble/log/building → static; person/vehicle → dynamic if moving labels absent: mark as "static-or-dynamic object" and report that dynamic is not separable on RELLIS).
-3. Point sampling: crop to 50 m radius, voxel-downsample 0.1 m, random sample N=16384 (configurable), keep indices to project predictions back to all points for mIoU.
-4. Class-frequency report: `results/a2/class_stats.json` (the dynamic class will be <1% of points — this matters for loss weighting).
+1. `data/semposs.py`: read `velodyne/*.bin` (float32 x,y,z,intensity) and `labels/*.label` (uint32: lower 16 bits = semantic id, upper 16 = instance id), `poses.txt`, `calib.txt` — same reader as SemanticKITTI, so name the class `KittiFormatDataset` and keep `semposs.py` as its config. 3-class remap in `configs/remap_semposs.yaml`:
+   - drivable(0): ground (22)
+   - static obstacle(1): trunk (8), plants (9), traffic sign (10–12), pole (13), trashcan (14), building (15), cone/stone (16), fence (17)
+   - movable objects: people (4, 5), rider (6), car (7), bike (21) → dynamic(2) **only if moving** (task 2), else static(1)
+   - ignore(255): unlabeled (0) and anything unlisted
+2. **Moving labels from instances** (SemanticPOSS has no moving/parked split): for each movable instance, transform its centroid into the world frame with `poses.txt`; it is *moving* in frame t if its centroid moved > 0.3 m over ±2 frames (≥ 0.75 m/s at 10 Hz); threshold in config. Write `results/a2/moving_label_stats.json` (moving instances per class) and eyeball 3 frames in a saved plot.
+   - If `poses.txt` is missing: estimate poses with an open-source LiDAR odometry (**KISS-ICP**, `pip install kiss-icp`) and save them as `poses_kissicp.txt`; say so in PROGRESS and in the paper.
+3. Splits: train sequences 00, 01, 02, 04, 05; test 03 (the split used in SemanticPOSS papers — confirm in its README/paper and record the source in the config). Hold out 10% of training frames, by contiguous blocks, for validation.
+4. Point sampling: crop to 50 m, voxel-downsample 0.1 m, sample N=16384 (configurable; SemanticPOSS uses a 40-beam LiDAR, so fewer points per frame — log the median), keep indices to project predictions back to all points.
+5. Class-frequency report: `results/a2/class_stats.json`.
+6. Optional `data/nuscenes_mini.py` with the same interface (lidarseg classes mapped the same way; moving from nuScenes attribute `vehicle.moving` / `pedestrian.moving`).
 
 Acceptance
-- `tests/v2/test_semkitti_loader.py` on a 2-frame fixture (commit a tiny fixture, not real data).
-- `scripts/check_data.py` prints frame counts per split matching the official counts (seq 08 = 4071 frames).
+- `tests/v2/test_kitti_format_loader.py` on a committed 2-frame fixture (synthetic, not real data): correct label split, remap, and a moving instance detected from known poses.
+- `scripts/check_data.py` prints frames per split and the moving-instance counts; HANDOFF reports both with their results files.
 
 ## A3 — Training harness + ANN twin (≈ 2 sessions)
 
 1. `train.py` with YAML configs, seed control, AMP for ANN, gradient clipping, cosine LR, class-weighted CE (weights from A2 stats, sqrt-inverse-frequency default), checkpoint on **val mIoU** (not min-class accuracy).
 2. `eval.py`: mIoU, per-class IoU, confusion matrix, latency per frame, energy JSON from A1. Writes `results/a3/<run>.json`.
 3. Models: legacy `PointwiseSNN` and its ANN twin (`models/twins.py` builds an ANN from any SNN definition by swapping LIF→ReLU and T→1).
-4. Run: PointwiseSNN vs PointwiseANN on SemanticKITTI, 3 seeds each (short schedule is fine — this is the *weak baseline* row).
+4. Run: PointwiseSNN vs PointwiseANN on SemanticPOSS, 3 seeds each (short schedule is fine — this is the *weak baseline* row).
 
 Acceptance
 - Both runs produce JSON; HANDOFF gives mIoU mean±std for both. Expect low dynamic-class IoU for both (pointwise models cannot see motion) — that is the motivation for A4–A5.
@@ -104,7 +108,7 @@ Acceptance
 
 Acceptance
 - Overfits a 10-frame subset to >90% point accuracy (sanity test, `tests/v2/test_overfit_small.py`, CPU-skippable).
-- Full SemanticKITTI run: SNN vs ANN twin mIoU, 3 seeds; energy JSON for both.
+- Full SemanticPOSS run: SNN vs ANN twin mIoU, 3 seeds; energy JSON for both.
 
 ## A5 — Temporal event encoding (core novelty C2) (≈ 2 sessions)
 
@@ -113,10 +117,12 @@ Acceptance
 2. Voxelise at 0.2 m; per voxel per sweep occupancy. Events: ON when a voxel becomes occupied vs previous sweep, OFF when it empties. Present sweep j as timestep j (T = k × r, with r sub-steps per sweep, default r=2).
 3. Point features at timestep j: (x,y,z,intensity) for points of sweep j **plus** ON/OFF event flags of their voxel. Static-frame baseline = same points repeated T times (current v1 behaviour).
 4. Ablation configs: `static_T{1,2,4,8}`, `events_k{2,4}`.
+5. **Pose-noise robustness (links to SLAM front ends such as SLAMLab):** a real patrol robot estimates its own pose, and pose error creates false ON/OFF events. Add `pose_noise` to `sweeps.py`: perturb each sweep's pose by a random translation (σ_t ∈ {0, 0.05, 0.1, 0.2, 0.5} m) and yaw (σ_r ∈ {0, 0.2, 0.5, 1, 2}°), applied as a random walk across the k sweeps (drift, not jitter). Evaluate the trained event model at each level **without retraining**; report dynamic-class IoU and the false-event rate on static structure. Optionally fine-tune once at σ_t=0.1 m to show robustness can be trained in.
 
 Acceptance
 - Unit test: a synthetic moving box produces ON events on its leading edge and OFF on its trailing edge; a static box produces none after the first sweep (with exact poses).
 - Results JSON for events vs static; HANDOFF reports **dynamic-class IoU** for both (the key number for C2).
+- `results/a5/pose_noise.json`: dynamic IoU and false-event rate per noise level; `tests/v2/test_pose_noise.py` checks that zero noise reproduces the exact-pose events bit for bit.
 
 ## A6 — Neuromorphic foveation + spike-gated updates (core novelty C3/C4) (≈ 2 sessions)
 
@@ -139,11 +145,12 @@ Acceptance
 ## A7 — Experiment matrix & paper artefacts (≈ 2 sessions, mostly GPU time)
 
 `scripts/make_tables.py` and `scripts/make_figures.py` regenerate **every** table and figure from `results/`.
-- Table 1: SemanticKITTI val — PointwiseANN, PointwiseSNN, PN2-ANN, PN2-SNN(static), PN2-SNN(events): mIoU, IoU per class, SynOps, MACs, energy (with/without memory), latency. 3 seeds, mean±std.
-- Table 2: RELLIS-3D (or GOOSE) same rows minus events if poses unavailable.
+- Table 1: SemanticPOSS test (seq 03) — PointwiseANN, PointwiseSNN, PN2-ANN, PN2-SNN(static), PN2-SNN(events): mIoU, IoU per class, SynOps, MACs, energy (with/without memory), latency. 3 seeds, mean±std.
+- Table 2 (optional): nuScenes-lidarseg mini, same rows.
+- Fig: dynamic IoU vs pose-noise level (A5.5).
 - Table 3: foveation policies at equal budget.
 - Fig: T ablation (mIoU and energy vs T); break-even firing-rate plot per layer; gating curve; qualitative map comparison (radius vs uncertainty foveation) on one frame.
-- If time: compare against E-3DSNN published SemanticKITTI numbers (cite, don't rerun unless code runs easily).
+- Related-work context only: E-3DSNN's published SemanticKITTI numbers are cited, not compared head-to-head (different dataset).
 
 Acceptance: `python scripts/make_tables.py` regenerates all tables from scratch with no manual numbers.
 
@@ -159,7 +166,7 @@ Upgrade the existing PyQt desktop app (`avrlm_radar_app.py` via `engine_adapter.
 1. **Foveation view:** 2D map with 5 cm cells drawn as glowing tiles where the policy refined, colour = reason (safety bubble / uncertainty / spike density). Toggle policies live and watch RMSE + memory counters change.
 2. **Honest energy panel:** per-layer bar chart SNN vs ANN (ops energy, memory energy), live firing rates, break-even marker. No "pJ saved" headline without the ANN comparison next to it.
 3. **Event view:** ON/OFF voxel events of the last k sweeps overlaid (green/red), so judges *see* why the network knows what moves.
-4. **Replay of real SemanticKITTI sequence 08** (not only synthetic), with a "SYNTHETIC / REAL" badge.
+4. **Replay of real SemanticPOSS sequence 03** (not only synthetic), with a "SYNTHETIC / REAL" badge.
 5. **Patrol API for Sentinel Command:** `avrlm/patrol_server.py` — FastAPI + WebSocket at `ws://localhost:8765/patrol` streaming JSON frames `{t, pose, cells:[{x,y,res,elev,cls}], objects:[...], energy:{...}, mode:"REAL|SYNTHETIC"}` at ≤10 Hz, and `POST /dispatch {lat, lon, alert_id}` which starts a replay/scenario and tags frames with the alert id. Sentinel Command (separate repo) renders this.
 
 Acceptance: app runs from a clean venv with `README` instructions; patrol server passes `tests/v2/test_patrol_api.py` (schema + rate).

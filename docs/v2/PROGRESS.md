@@ -7,7 +7,7 @@ Claude Code: read the last two entries at session start; append a HANDOFF block 
 |---|---|---|
 | A0 Honesty fixes | DONE (2026-12-07) | results/a0/gating_v1.json |
 | A1 Energy profiler v2 | DONE (2026-12-07) | results/a1/energy_v1.json |
-| A2 Real data loaders | TODO | results/a2/class_stats.json |
+| A2 Real data loaders (SemanticPOSS) | TODO | results/a2/class_stats.json |
 | A3 Harness + ANN twin | TODO | results/a3/ |
 | A4 Spiking PointNet++ | TODO | results/a4/ |
 | A5 Temporal events | TODO | results/a5/ |
@@ -64,3 +64,9 @@ Key numbers (results/a1/energy_v1.json; per frame of 8,192 points; same trained 
 Surprises / deviations: the v1 SNN is NOT more efficient than its ANN twin once memory is counted. This is the honest baseline the paper's Table I row "Pointwise SNN (v1)" will show; it motivates A5 (sparse event input) and lower T.
 Re-run on your trained weights:  python scripts/measure_gating.py --weights snn_weights.pth  &&  python scripts/profile_energy.py --weights snn_weights.pth
 Next: A2 (needs SemanticKITTI download).
+
+### SPEC PATCH — 2026-12-08 (from the paper chat)
+- A2 switched from SemanticKITTI (80 GB) to SemanticPOSS (2,988 scans, KITTI format, many moving objects); moving labels derived from instance motion with poses; KISS-ICP odometry as fallback if poses are missing. Optional nuScenes-lidarseg mini.
+- A5 gains task 5: pose-noise robustness sweep (motivated by SLAM front ends such as AIT's SLAMLab).
+- A7 tables now on SemanticPOSS; SemanticKITTI only cited.
+Next: A2 — user downloads SemanticPOSS first.
