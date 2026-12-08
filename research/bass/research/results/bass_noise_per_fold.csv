@@ -1,0 +1,201 @@
+task,fold,model,snr_db,recall
+T1_chainsaw,1,CNN (DS-CNN),20,0.125
+T1_chainsaw,1,CNN (DS-CNN),10,0.125
+T1_chainsaw,1,CNN (DS-CNN),5,0.0
+T1_chainsaw,1,CNN (DS-CNN),0,0.25
+T1_chainsaw,1,CNN (DS-CNN),-5,0.0
+T1_chainsaw,1,SNN-direct,20,0.25
+T1_chainsaw,1,SNN-direct,10,0.25
+T1_chainsaw,1,SNN-direct,5,0.25
+T1_chainsaw,1,SNN-direct,0,0.375
+T1_chainsaw,1,SNN-direct,-5,0.375
+T1_chainsaw,1,SNN-rate,20,0.25
+T1_chainsaw,1,SNN-rate,10,0.375
+T1_chainsaw,1,SNN-rate,5,0.25
+T1_chainsaw,1,SNN-rate,0,0.5
+T1_chainsaw,1,SNN-rate,-5,0.625
+T1_chainsaw,1,SNN-delta,20,0.25
+T1_chainsaw,1,SNN-delta,10,0.125
+T1_chainsaw,1,SNN-delta,5,0.375
+T1_chainsaw,1,SNN-delta,0,0.125
+T1_chainsaw,1,SNN-delta,-5,0.125
+T1_chainsaw,2,CNN (DS-CNN),20,0.875
+T1_chainsaw,2,CNN (DS-CNN),10,0.875
+T1_chainsaw,2,CNN (DS-CNN),5,0.75
+T1_chainsaw,2,CNN (DS-CNN),0,0.75
+T1_chainsaw,2,CNN (DS-CNN),-5,0.75
+T1_chainsaw,2,SNN-direct,20,0.625
+T1_chainsaw,2,SNN-direct,10,0.625
+T1_chainsaw,2,SNN-direct,5,0.625
+T1_chainsaw,2,SNN-direct,0,0.625
+T1_chainsaw,2,SNN-direct,-5,0.5
+T1_chainsaw,2,SNN-rate,20,0.375
+T1_chainsaw,2,SNN-rate,10,0.375
+T1_chainsaw,2,SNN-rate,5,0.5
+T1_chainsaw,2,SNN-rate,0,0.5
+T1_chainsaw,2,SNN-rate,-5,0.625
+T1_chainsaw,2,SNN-delta,20,0.375
+T1_chainsaw,2,SNN-delta,10,0.25
+T1_chainsaw,2,SNN-delta,5,0.125
+T1_chainsaw,2,SNN-delta,0,0.0
+T1_chainsaw,2,SNN-delta,-5,0.0
+T1_chainsaw,3,CNN (DS-CNN),20,0.75
+T1_chainsaw,3,CNN (DS-CNN),10,0.875
+T1_chainsaw,3,CNN (DS-CNN),5,0.75
+T1_chainsaw,3,CNN (DS-CNN),0,0.75
+T1_chainsaw,3,CNN (DS-CNN),-5,0.625
+T1_chainsaw,3,SNN-direct,20,0.5
+T1_chainsaw,3,SNN-direct,10,0.5
+T1_chainsaw,3,SNN-direct,5,0.25
+T1_chainsaw,3,SNN-direct,0,0.5
+T1_chainsaw,3,SNN-direct,-5,0.5
+T1_chainsaw,3,SNN-rate,20,0.5
+T1_chainsaw,3,SNN-rate,10,0.625
+T1_chainsaw,3,SNN-rate,5,0.5
+T1_chainsaw,3,SNN-rate,0,0.75
+T1_chainsaw,3,SNN-rate,-5,0.625
+T1_chainsaw,3,SNN-delta,20,0.125
+T1_chainsaw,3,SNN-delta,10,0.25
+T1_chainsaw,3,SNN-delta,5,0.125
+T1_chainsaw,3,SNN-delta,0,0.0
+T1_chainsaw,3,SNN-delta,-5,0.0
+T1_chainsaw,4,CNN (DS-CNN),20,0.375
+T1_chainsaw,4,CNN (DS-CNN),10,0.5
+T1_chainsaw,4,CNN (DS-CNN),5,0.375
+T1_chainsaw,4,CNN (DS-CNN),0,0.25
+T1_chainsaw,4,CNN (DS-CNN),-5,0.625
+T1_chainsaw,4,SNN-direct,20,0.5
+T1_chainsaw,4,SNN-direct,10,0.375
+T1_chainsaw,4,SNN-direct,5,0.5
+T1_chainsaw,4,SNN-direct,0,0.625
+T1_chainsaw,4,SNN-direct,-5,0.625
+T1_chainsaw,4,SNN-rate,20,0.25
+T1_chainsaw,4,SNN-rate,10,0.25
+T1_chainsaw,4,SNN-rate,5,0.25
+T1_chainsaw,4,SNN-rate,0,0.25
+T1_chainsaw,4,SNN-rate,-5,0.5
+T1_chainsaw,4,SNN-delta,20,0.375
+T1_chainsaw,4,SNN-delta,10,0.25
+T1_chainsaw,4,SNN-delta,5,0.125
+T1_chainsaw,4,SNN-delta,0,0.0
+T1_chainsaw,4,SNN-delta,-5,0.125
+T1_chainsaw,5,CNN (DS-CNN),20,0.5
+T1_chainsaw,5,CNN (DS-CNN),10,0.125
+T1_chainsaw,5,CNN (DS-CNN),5,0.25
+T1_chainsaw,5,CNN (DS-CNN),0,0.125
+T1_chainsaw,5,CNN (DS-CNN),-5,0.625
+T1_chainsaw,5,SNN-direct,20,0.875
+T1_chainsaw,5,SNN-direct,10,0.875
+T1_chainsaw,5,SNN-direct,5,0.875
+T1_chainsaw,5,SNN-direct,0,0.875
+T1_chainsaw,5,SNN-direct,-5,0.875
+T1_chainsaw,5,SNN-rate,20,0.75
+T1_chainsaw,5,SNN-rate,10,0.875
+T1_chainsaw,5,SNN-rate,5,1.0
+T1_chainsaw,5,SNN-rate,0,0.875
+T1_chainsaw,5,SNN-rate,-5,1.0
+T1_chainsaw,5,SNN-delta,20,0.0
+T1_chainsaw,5,SNN-delta,10,0.0
+T1_chainsaw,5,SNN-delta,5,0.25
+T1_chainsaw,5,SNN-delta,0,0.0
+T1_chainsaw,5,SNN-delta,-5,0.0
+T2_intrusion,1,CNN (DS-CNN),20,0.28125
+T2_intrusion,1,CNN (DS-CNN),10,0.25
+T2_intrusion,1,CNN (DS-CNN),5,0.25
+T2_intrusion,1,CNN (DS-CNN),0,0.21875
+T2_intrusion,1,CNN (DS-CNN),-5,0.21875
+T2_intrusion,1,SNN-direct,20,0.65625
+T2_intrusion,1,SNN-direct,10,0.71875
+T2_intrusion,1,SNN-direct,5,0.71875
+T2_intrusion,1,SNN-direct,0,0.65625
+T2_intrusion,1,SNN-direct,-5,0.625
+T2_intrusion,1,SNN-rate,20,0.46875
+T2_intrusion,1,SNN-rate,10,0.59375
+T2_intrusion,1,SNN-rate,5,0.5625
+T2_intrusion,1,SNN-rate,0,0.65625
+T2_intrusion,1,SNN-rate,-5,0.65625
+T2_intrusion,1,SNN-delta,20,0.34375
+T2_intrusion,1,SNN-delta,10,0.28125
+T2_intrusion,1,SNN-delta,5,0.25
+T2_intrusion,1,SNN-delta,0,0.1875
+T2_intrusion,1,SNN-delta,-5,0.15625
+T2_intrusion,2,CNN (DS-CNN),20,0.375
+T2_intrusion,2,CNN (DS-CNN),10,0.34375
+T2_intrusion,2,CNN (DS-CNN),5,0.28125
+T2_intrusion,2,CNN (DS-CNN),0,0.34375
+T2_intrusion,2,CNN (DS-CNN),-5,0.09375
+T2_intrusion,2,SNN-direct,20,0.3125
+T2_intrusion,2,SNN-direct,10,0.34375
+T2_intrusion,2,SNN-direct,5,0.34375
+T2_intrusion,2,SNN-direct,0,0.15625
+T2_intrusion,2,SNN-direct,-5,0.1875
+T2_intrusion,2,SNN-rate,20,0.625
+T2_intrusion,2,SNN-rate,10,0.65625
+T2_intrusion,2,SNN-rate,5,0.6875
+T2_intrusion,2,SNN-rate,0,0.5625
+T2_intrusion,2,SNN-rate,-5,0.4375
+T2_intrusion,2,SNN-delta,20,0.3125
+T2_intrusion,2,SNN-delta,10,0.25
+T2_intrusion,2,SNN-delta,5,0.15625
+T2_intrusion,2,SNN-delta,0,0.15625
+T2_intrusion,2,SNN-delta,-5,0.125
+T2_intrusion,3,CNN (DS-CNN),20,0.71875
+T2_intrusion,3,CNN (DS-CNN),10,0.65625
+T2_intrusion,3,CNN (DS-CNN),5,0.625
+T2_intrusion,3,CNN (DS-CNN),0,0.5625
+T2_intrusion,3,CNN (DS-CNN),-5,0.5
+T2_intrusion,3,SNN-direct,20,0.71875
+T2_intrusion,3,SNN-direct,10,0.75
+T2_intrusion,3,SNN-direct,5,0.75
+T2_intrusion,3,SNN-direct,0,0.8125
+T2_intrusion,3,SNN-direct,-5,0.65625
+T2_intrusion,3,SNN-rate,20,0.46875
+T2_intrusion,3,SNN-rate,10,0.4375
+T2_intrusion,3,SNN-rate,5,0.53125
+T2_intrusion,3,SNN-rate,0,0.46875
+T2_intrusion,3,SNN-rate,-5,0.625
+T2_intrusion,3,SNN-delta,20,0.4375
+T2_intrusion,3,SNN-delta,10,0.375
+T2_intrusion,3,SNN-delta,5,0.3125
+T2_intrusion,3,SNN-delta,0,0.3125
+T2_intrusion,3,SNN-delta,-5,0.15625
+T2_intrusion,4,CNN (DS-CNN),20,0.53125
+T2_intrusion,4,CNN (DS-CNN),10,0.46875
+T2_intrusion,4,CNN (DS-CNN),5,0.375
+T2_intrusion,4,CNN (DS-CNN),0,0.28125
+T2_intrusion,4,CNN (DS-CNN),-5,0.375
+T2_intrusion,4,SNN-direct,20,0.53125
+T2_intrusion,4,SNN-direct,10,0.4375
+T2_intrusion,4,SNN-direct,5,0.46875
+T2_intrusion,4,SNN-direct,0,0.4375
+T2_intrusion,4,SNN-direct,-5,0.5
+T2_intrusion,4,SNN-rate,20,0.34375
+T2_intrusion,4,SNN-rate,10,0.3125
+T2_intrusion,4,SNN-rate,5,0.40625
+T2_intrusion,4,SNN-rate,0,0.3125
+T2_intrusion,4,SNN-rate,-5,0.40625
+T2_intrusion,4,SNN-delta,20,0.46875
+T2_intrusion,4,SNN-delta,10,0.59375
+T2_intrusion,4,SNN-delta,5,0.4375
+T2_intrusion,4,SNN-delta,0,0.5
+T2_intrusion,4,SNN-delta,-5,0.46875
+T2_intrusion,5,CNN (DS-CNN),20,0.71875
+T2_intrusion,5,CNN (DS-CNN),10,0.71875
+T2_intrusion,5,CNN (DS-CNN),5,0.65625
+T2_intrusion,5,CNN (DS-CNN),0,0.65625
+T2_intrusion,5,CNN (DS-CNN),-5,0.71875
+T2_intrusion,5,SNN-direct,20,0.875
+T2_intrusion,5,SNN-direct,10,0.90625
+T2_intrusion,5,SNN-direct,5,0.84375
+T2_intrusion,5,SNN-direct,0,0.875
+T2_intrusion,5,SNN-direct,-5,0.8125
+T2_intrusion,5,SNN-rate,20,0.96875
+T2_intrusion,5,SNN-rate,10,0.9375
+T2_intrusion,5,SNN-rate,5,0.96875
+T2_intrusion,5,SNN-rate,0,1.0
+T2_intrusion,5,SNN-rate,-5,0.96875
+T2_intrusion,5,SNN-delta,20,0.40625
+T2_intrusion,5,SNN-delta,10,0.40625
+T2_intrusion,5,SNN-delta,5,0.3125
+T2_intrusion,5,SNN-delta,0,0.40625
+T2_intrusion,5,SNN-delta,-5,0.4375
