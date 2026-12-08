@@ -1,0 +1,130 @@
+task,detector,category,false_alarms_5folds
+T1_chainsaw,CNN alone,vacuum_cleaner,5
+T1_chainsaw,CNN alone,helicopter,3
+T1_chainsaw,CNN alone,washing_machine,3
+T1_chainsaw,CNN alone,engine,2
+T1_chainsaw,CNN alone,sheep,2
+T1_chainsaw,CNN alone,toilet_flush,2
+T1_chainsaw,CNN alone,airplane,1
+T1_chainsaw,CNN alone,brushing_teeth,1
+T1_chainsaw,CNN alone,car_horn,1
+T1_chainsaw,CNN alone,cow,1
+T1_chainsaw,CNN alone,door_wood_creaks,1
+T1_chainsaw,CNN alone,frog,1
+T1_chainsaw,CNN alone,hand_saw,1
+T1_chainsaw,Cascade (delta+level -> CNN),vacuum_cleaner,5
+T1_chainsaw,Cascade (delta+level -> CNN),helicopter,3
+T1_chainsaw,Cascade (delta+level -> CNN),sheep,2
+T1_chainsaw,Cascade (delta+level -> CNN),toilet_flush,2
+T1_chainsaw,Cascade (delta+level -> CNN),airplane,1
+T1_chainsaw,Cascade (delta+level -> CNN),car_horn,1
+T1_chainsaw,Cascade (delta+level -> CNN),cow,1
+T1_chainsaw,Cascade (delta+level -> CNN),door_wood_creaks,1
+T1_chainsaw,Cascade (delta+level -> CNN),hand_saw,1
+T1_chainsaw,SNN delta+level alone,sea_waves,7
+T1_chainsaw,SNN delta+level alone,toilet_flush,7
+T1_chainsaw,SNN delta+level alone,train,5
+T1_chainsaw,SNN delta+level alone,vacuum_cleaner,5
+T1_chainsaw,SNN delta+level alone,airplane,3
+T1_chainsaw,SNN delta+level alone,clapping,3
+T1_chainsaw,SNN delta+level alone,helicopter,3
+T1_chainsaw,SNN delta+level alone,car_horn,2
+T1_chainsaw,SNN delta+level alone,door_wood_creaks,2
+T1_chainsaw,SNN delta+level alone,fireworks,2
+T1_chainsaw,SNN delta+level alone,washing_machine,2
+T1_chainsaw,SNN delta+level alone,cow,1
+T1_chainsaw,SNN delta+level alone,crow,1
+T1_chainsaw,SNN delta+level alone,engine,1
+T1_chainsaw,SNN delta+level alone,glass_breaking,1
+T1_chainsaw,SNN delta+level alone,hand_saw,1
+T1_chainsaw,SNN delta+level alone,laughing,1
+T1_chainsaw,SNN delta+level alone,rain,1
+T1_chainsaw,SNN delta+level alone,sheep,1
+T1_chainsaw,SNN delta+level alone,siren,1
+T1_chainsaw,SNN delta+level alone,wind,1
+T2_intrusion,CNN alone,vacuum_cleaner,11
+T2_intrusion,CNN alone,washing_machine,11
+T2_intrusion,CNN alone,pig,8
+T2_intrusion,CNN alone,fireworks,7
+T2_intrusion,CNN alone,rain,7
+T2_intrusion,CNN alone,airplane,4
+T2_intrusion,CNN alone,clapping,4
+T2_intrusion,CNN alone,toilet_flush,4
+T2_intrusion,CNN alone,train,4
+T2_intrusion,CNN alone,car_horn,3
+T2_intrusion,CNN alone,helicopter,3
+T2_intrusion,CNN alone,sheep,3
+T2_intrusion,CNN alone,crackling_fire,2
+T2_intrusion,CNN alone,drinking_sipping,2
+T2_intrusion,CNN alone,insects,2
+T2_intrusion,CNN alone,keyboard_typing,2
+T2_intrusion,CNN alone,breathing,1
+T2_intrusion,CNN alone,brushing_teeth,1
+T2_intrusion,CNN alone,chirping_birds,1
+T2_intrusion,CNN alone,clock_alarm,1
+T2_intrusion,CNN alone,door_wood_creaks,1
+T2_intrusion,CNN alone,hen,1
+T2_intrusion,CNN alone,pouring_water,1
+T2_intrusion,CNN alone,siren,1
+T2_intrusion,CNN alone,snoring,1
+T2_intrusion,CNN alone,water_drops,1
+T2_intrusion,CNN alone,wind,1
+T2_intrusion,Cascade (delta+level -> CNN),vacuum_cleaner,11
+T2_intrusion,Cascade (delta+level -> CNN),washing_machine,11
+T2_intrusion,Cascade (delta+level -> CNN),pig,8
+T2_intrusion,Cascade (delta+level -> CNN),fireworks,7
+T2_intrusion,Cascade (delta+level -> CNN),rain,7
+T2_intrusion,Cascade (delta+level -> CNN),airplane,4
+T2_intrusion,Cascade (delta+level -> CNN),toilet_flush,4
+T2_intrusion,Cascade (delta+level -> CNN),train,4
+T2_intrusion,Cascade (delta+level -> CNN),car_horn,3
+T2_intrusion,Cascade (delta+level -> CNN),helicopter,3
+T2_intrusion,Cascade (delta+level -> CNN),sheep,3
+T2_intrusion,Cascade (delta+level -> CNN),clapping,2
+T2_intrusion,Cascade (delta+level -> CNN),crackling_fire,2
+T2_intrusion,Cascade (delta+level -> CNN),drinking_sipping,2
+T2_intrusion,Cascade (delta+level -> CNN),insects,2
+T2_intrusion,Cascade (delta+level -> CNN),keyboard_typing,2
+T2_intrusion,Cascade (delta+level -> CNN),breathing,1
+T2_intrusion,Cascade (delta+level -> CNN),brushing_teeth,1
+T2_intrusion,Cascade (delta+level -> CNN),chirping_birds,1
+T2_intrusion,Cascade (delta+level -> CNN),clock_alarm,1
+T2_intrusion,Cascade (delta+level -> CNN),door_wood_creaks,1
+T2_intrusion,Cascade (delta+level -> CNN),hen,1
+T2_intrusion,Cascade (delta+level -> CNN),pouring_water,1
+T2_intrusion,Cascade (delta+level -> CNN),siren,1
+T2_intrusion,Cascade (delta+level -> CNN),snoring,1
+T2_intrusion,Cascade (delta+level -> CNN),wind,1
+T2_intrusion,SNN delta+level alone,pig,19
+T2_intrusion,SNN delta+level alone,toilet_flush,13
+T2_intrusion,SNN delta+level alone,fireworks,11
+T2_intrusion,SNN delta+level alone,helicopter,9
+T2_intrusion,SNN delta+level alone,rain,7
+T2_intrusion,SNN delta+level alone,clapping,6
+T2_intrusion,SNN delta+level alone,crackling_fire,6
+T2_intrusion,SNN delta+level alone,keyboard_typing,6
+T2_intrusion,SNN delta+level alone,sea_waves,4
+T2_intrusion,SNN delta+level alone,train,4
+T2_intrusion,SNN delta+level alone,vacuum_cleaner,4
+T2_intrusion,SNN delta+level alone,airplane,3
+T2_intrusion,SNN delta+level alone,brushing_teeth,2
+T2_intrusion,SNN delta+level alone,car_horn,2
+T2_intrusion,SNN delta+level alone,cow,2
+T2_intrusion,SNN delta+level alone,crow,2
+T2_intrusion,SNN delta+level alone,door_wood_knock,2
+T2_intrusion,SNN delta+level alone,drinking_sipping,2
+T2_intrusion,SNN delta+level alone,hen,2
+T2_intrusion,SNN delta+level alone,pouring_water,2
+T2_intrusion,SNN delta+level alone,sheep,2
+T2_intrusion,SNN delta+level alone,washing_machine,2
+T2_intrusion,SNN delta+level alone,water_drops,2
+T2_intrusion,SNN delta+level alone,wind,2
+T2_intrusion,SNN delta+level alone,breathing,1
+T2_intrusion,SNN delta+level alone,clock_alarm,1
+T2_intrusion,SNN delta+level alone,clock_tick,1
+T2_intrusion,SNN delta+level alone,coughing,1
+T2_intrusion,SNN delta+level alone,door_wood_creaks,1
+T2_intrusion,SNN delta+level alone,insects,1
+T2_intrusion,SNN delta+level alone,laughing,1
+T2_intrusion,SNN delta+level alone,mouse_click,1
+T2_intrusion,SNN delta+level alone,thunderstorm,1
