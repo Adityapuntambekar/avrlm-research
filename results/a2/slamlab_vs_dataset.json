@@ -1,0 +1,99 @@
+{
+  "source": "SLAMLab (AIT Austrian Institute of Technology), run by Clemens Hofbauer on 2026-12-11",
+  "reference": "SemanticPOSS poses.txt (calib Tr applied)",
+  "note": "Agreement between two estimated trajectories, not accuracy against ground truth. SemanticPOSS has no per-point timestamps, so scans are not deskewed.",
+  "alignment": "rigid SE(3) Umeyama on positions, no scale",
+  "frame_period_s": 0.1,
+  "sequences": {
+    "00": {
+      "frames": 488,
+      "path_length_m": {
+        "slamlab": 219.45,
+        "dataset": 219.57
+      },
+      "ate_m": {
+        "rmse": 0.259,
+        "median": 0.248,
+        "mean": 0.24,
+        "p95": 0.379,
+        "max": 0.49
+      },
+      "alignment_rotation_deg": 1.16,
+      "endpoint_gap_unaligned_m": 2.193,
+      "endpoint_drift_pct_of_distance": 1.0,
+      "rpe_1frame": {
+        "trans_cm": {
+          "median": 2.02,
+          "mean": 2.22,
+          "p95": 4.3,
+          "max": 9.95
+        },
+        "rot_deg": {
+          "median": 0.087,
+          "mean": 0.095,
+          "p95": 0.204,
+          "max": 0.426
+        }
+      },
+      "rpe_10frames_1s": {
+        "trans_cm": {
+          "median": 3.99,
+          "mean": 4.32,
+          "p95": 8.49,
+          "max": 12.38
+        },
+        "rot_deg": {
+          "median": 0.145,
+          "mean": 0.162,
+          "p95": 0.34,
+          "max": 0.635
+        }
+      }
+    },
+    "02": {
+      "frames": 500,
+      "path_length_m": {
+        "slamlab": 196.44,
+        "dataset": 196.65
+      },
+      "ate_m": {
+        "rmse": 0.193,
+        "median": 0.157,
+        "mean": 0.179,
+        "p95": 0.33,
+        "max": 0.405
+      },
+      "alignment_rotation_deg": 0.89,
+      "endpoint_gap_unaligned_m": 2.671,
+      "endpoint_drift_pct_of_distance": 1.36,
+      "rpe_1frame": {
+        "trans_cm": {
+          "median": 2.14,
+          "mean": 2.55,
+          "p95": 5.43,
+          "max": 19.79
+        },
+        "rot_deg": {
+          "median": 0.074,
+          "mean": 0.104,
+          "p95": 0.343,
+          "max": 1.001
+        }
+      },
+      "rpe_10frames_1s": {
+        "trans_cm": {
+          "median": 4.32,
+          "mean": 4.86,
+          "p95": 10.14,
+          "max": 23.28
+        },
+        "rot_deg": {
+          "median": 0.133,
+          "mean": 0.173,
+          "p95": 0.465,
+          "max": 1.025
+        }
+      }
+    }
+  }
+}

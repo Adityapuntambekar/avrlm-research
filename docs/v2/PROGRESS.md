@@ -93,3 +93,11 @@ Run next session (on the laptop, repo root):
   for s in 00 01 02 03 04 05; do python scripts/check_data.py --root data/semanticposs/dataset --seq $s; done
   python scripts/check_data.py --root data/semanticposs/dataset
 Next: finish A2 (run above, check moving labels, write stats into this file with their results files), then A3.
+
+### NOTE — A2 / A5 input — 2026-12-12: SLAMLab trajectories from AIT
+Clemens Hofbauer (AIT) ran SLAMLab on SemanticPOSS sequences 00 and 02 (folder 20261211_semanticPoss_SLAMLab, kept outside the repo in the user's Downloads; ~2.4 GB, not committed). Contents per sequence: trajectory (KITTI/TUM/CSV), per-scan .ply clouds, final map as 50 m .laz tiles, config and logs.
+scripts/compare_slamlab.py compares SLAMLab with SemanticPOSS poses (rigid SE(3) alignment, no scale). Numbers from results/a2/slamlab_vs_dataset.json:
+- seq 00 (219.6 m): ATE rmse 0.259 m (max 0.490); RPE 1 frame median 2.02 cm / 0.087 deg; RPE 1 s median 3.99 cm; end gap 1.00% of distance
+- seq 02 (196.6 m): ATE rmse 0.193 m (max 0.405); RPE 1 frame median 2.14 cm / 0.074 deg; RPE 1 s median 4.32 cm; end gap 1.36%
+Interpretation: two independent estimates agree to ~0.2-0.3 m over ~200 m and ~2 cm per frame. Neither is ground truth (dataset has no per-point timestamps, so no deskewing). Use: (1) supports the pose-based moving labels; (2) gives a realistic pose-error level for the A5 pose-noise sweep; also run A5 with SLAMLab poses as a "real alternative pose source" condition. Seq 02 shows a short spike to ~40 cm at ~36 s (see results/a2/slamlab_vs_dataset.png); not yet investigated.
+Credit: cite SLAMLab / acknowledge C. Hofbauer and AIT (permission requested 2026-12-12).
