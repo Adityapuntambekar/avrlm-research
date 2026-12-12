@@ -124,3 +124,18 @@ Plan: harness written and tested in the cloud (CPU); training runs on the user's
 - configs/a3_pointwise.yaml (8 epochs, batch 8, N 16384, lr 2e-3); scripts/train.py (one run); scripts/run_a3.py (2 models x 3 seeds -> results/a3/<run>.json + results/a3/summary.json; log in runs/a3_log.txt; resumable; --smoke).
 - tests/v2/test_a3_harness.py (twin, IoU with ignore, class weights, tiny end-to-end CPU run for both models). pytest -q -> 61 passed.
 User runs on the laptop:  python scripts/run_a3.py --smoke   then   python scripts/run_a3.py
+
+### HANDOFF — A3 — 2026-12-12
+Status: DONE
+Hardware note: the training GPU reports itself as "NVIDIA GeForce RTX 4050 Laptop GPU" (results/a3/*.json "gpu"), not the RTX 4070 assumed in CLAUDE.md. Check its VRAM before A4 (a 4050 Laptop usually has 6 GB, vs 8 GB planned) and size N / batch accordingly.
+Runs: PointwiseSNN (T=10) vs PointwiseANN twin, seeds 0/1/2, 8 epochs, batch 8, N=16384, test = seq 02 (500 scans), sampled points. Windows needed --workers 2 and a 16-32 GB paging file (WinError 1455 with 4 workers). Log: results/a3/train_log.txt.
+Key numbers (results/a3/summary.json and results/a3/a3_*.json; mean +- std over 3 seeds):
+- PointwiseSNN: test mIoU 0.559 +- 0.005; IoU drivable 0.672, static 0.892, dynamic 0.113
+- PointwiseANN: test mIoU 0.571 +- 0.006; IoU drivable 0.700, static 0.905, dynamic 0.109
+- energy per frame (A1 meter, one test frame per run): SNN 574 +- 24 uJ ops / 2,406 +- 154 uJ with memory; ANN 666 / 1,389 uJ -> SNN/ANN = 0.86 (ops), 1.73 (with memory)
+- SNN mean firing rate 0.20-0.23; conv2 input rate 0.166 vs break-even 0.163 (seed 0), conv3 0.141 (below)
+- latency per frame on GPU (batch 1): SNN 11-23 ms (varies with laptop load), ANN 0.7-0.8 ms. GPU latency is not the SNN's target metric; report with that caveat.
+Note: summary.json's energy fields use seed 0 only; the mean +- std above is computed over all three run files.
+Surprises: none for accuracy (dynamic IoU ~0.11 for both, as SPEC predicted: pointwise models cannot see motion). Energy: as in A1, the SNN costs more than its twin once memory is counted.
+Known inefficiency: val dataset recomputes motion labels already computed for train (same sequences): ~2-3 min per run. Fix before A4.
+Next: A4 (Spiking PointNet++ backbone).

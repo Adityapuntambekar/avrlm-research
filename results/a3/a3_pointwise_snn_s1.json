@@ -1,0 +1,230 @@
+{
+  "run": "a3_pointwise_snn_s1",
+  "model": {
+    "name": "pointwise_snn",
+    "num_steps": 10,
+    "beta": 0.9
+  },
+  "seed": 1,
+  "config": {
+    "run_name": "a3_pointwise_snn_s1",
+    "seed": 1,
+    "device": "auto",
+    "model": {
+      "name": "pointwise_snn",
+      "num_steps": 10,
+      "beta": 0.9
+    },
+    "data": {
+      "root": "data/semanticposs/dataset",
+      "config": "configs/remap_semposs.yaml",
+      "class_stats": "results/a2/class_stats.json",
+      "num_points": 16384,
+      "num_workers": 2,
+      "limit_frames": null
+    },
+    "train": {
+      "epochs": 8,
+      "batch_size": 8,
+      "lr": 0.002,
+      "weight_decay": 0.0001,
+      "grad_clip": 1.0,
+      "amp": true
+    }
+  },
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "amp": null,
+  "torch": "2.13.0+cu126",
+  "python": "3.10.11",
+  "eval_points": "sampled points per scan (crop/voxel/N as in config), ignore excluded",
+  "test": {
+    "split": "test",
+    "frames": 500,
+    "miou": 0.5630556660281189,
+    "iou": {
+      "drivable": 0.6786772877388025,
+      "static": 0.8896401395887343,
+      "dynamic": 0.12084957075681972
+    },
+    "confusion_rows_true_cols_pred": [
+      [
+        1295278,
+        180694,
+        6652
+      ],
+      [
+        412075,
+        6091850,
+        103732
+      ],
+      [
+        13834,
+        59193,
+        25212
+      ]
+    ]
+  },
+  "best_val_miou": 0.553518658828953,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6471134074065718,
+      "val_miou": 0.4835580912150313,
+      "val_iou": {
+        "drivable": 0.5909398757804175,
+        "static": 0.8597343978646765,
+        "dynamic": 0.0
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.41725297813458295,
+      "val_miou": 0.4978931924006756,
+      "val_iou": {
+        "drivable": 0.6155508151396701,
+        "static": 0.8711922614660612,
+        "dynamic": 0.006936500596295666
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.37163576791104713,
+      "val_miou": 0.5324708628676086,
+      "val_iou": {
+        "drivable": 0.6372420936317691,
+        "static": 0.870418176623833,
+        "dynamic": 0.08975231834722386
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.3562065626874633,
+      "val_miou": 0.5247832995880687,
+      "val_iou": {
+        "drivable": 0.6274189903251148,
+        "static": 0.8523185150622723,
+        "dynamic": 0.09461239337681887
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.3425801447822374,
+      "val_miou": 0.5493185609776935,
+      "val_iou": {
+        "drivable": 0.6703959317108609,
+        "static": 0.8767548718148783,
+        "dynamic": 0.1008048794073414
+      }
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.33499126016024516,
+      "val_miou": 0.548602478265238,
+      "val_iou": {
+        "drivable": 0.6659751943673715,
+        "static": 0.8846782777832137,
+        "dynamic": 0.09515396264512872
+      }
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.3294284371116236,
+      "val_miou": 0.553518658828953,
+      "val_iou": {
+        "drivable": 0.6727136474008187,
+        "static": 0.8815746836879602,
+        "dynamic": 0.10626764539808017
+      }
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.32815918212781575,
+      "val_miou": 0.5527291379128795,
+      "val_iou": {
+        "drivable": 0.6711755416136036,
+        "static": 0.8836233378885087,
+        "dynamic": 0.10338853423652625
+      }
+    }
+  ],
+  "latency_ms_per_frame": 13.14441499998793,
+  "latency_note": "batch 1, 16384 points, forward only",
+  "energy_per_frame": {
+    "snn_mac": 41943040.0,
+    "snn_ac": 281308402.0,
+    "snn_neuron_updates": 31948800.0,
+    "snn_weight_reads": 323251442.0,
+    "snn_membrane_accesses": 63897600.0,
+    "ann_mac": 144703488.0,
+    "timesteps": 10,
+    "snn_energy_ops_pJ": 593080025.8,
+    "snn_energy_mem_pJ": 2528825235.8,
+    "ann_energy_ops_pJ": 665636044.8,
+    "ann_energy_mem_pJ": 1389153484.8,
+    "snn_over_ann_ops": 0.8909974608995213,
+    "snn_over_ann_mem": 1.8204073656872277,
+    "mean_firing_rate": 0.21610695521036782
+  },
+  "energy_layers": [
+    {
+      "layer": "conv1",
+      "type": "Conv1d",
+      "timesteps": 10,
+      "input": "analog, static",
+      "input_firing_rate": null,
+      "break_even_rate": null,
+      "snn_mac": 41943040,
+      "snn_ac": 0.0,
+      "ann_mac": 4194304,
+      "cached_static_input": false
+    },
+    {
+      "layer": "lif1",
+      "type": "Leaky",
+      "timesteps": 10,
+      "neuron_updates": 10485760.0,
+      "output_firing_rate": 0.20242671966552733
+    },
+    {
+      "layer": "conv2",
+      "type": "Conv1d",
+      "timesteps": 10,
+      "input": "spikes",
+      "input_firing_rate": 0.20242671966552733,
+      "break_even_rate": 0.16271186440677965,
+      "snn_mac": 0.0,
+      "snn_ac": 271692544.0,
+      "ann_mac": 134217728,
+      "cached_static_input": false
+    },
+    {
+      "layer": "lif2",
+      "type": "Leaky",
+      "timesteps": 10,
+      "neuron_updates": 20971520.0,
+      "output_firing_rate": 0.15283994674682616
+    },
+    {
+      "layer": "conv3",
+      "type": "Conv1d",
+      "timesteps": 10,
+      "input": "spikes",
+      "input_firing_rate": 0.15283994674682616,
+      "break_even_rate": 0.16271186440677965,
+      "snn_mac": 0.0,
+      "snn_ac": 9615858.0,
+      "ann_mac": 6291456,
+      "cached_static_input": false
+    },
+    {
+      "layer": "lif3",
+      "type": "Leaky",
+      "timesteps": 10,
+      "neuron_updates": 491520.0,
+      "output_firing_rate": 0.29305419921875
+    }
+  ],
+  "train_minutes": 9.988482530911764,
+  "created": "2026-12-12 15:48:37"
+}

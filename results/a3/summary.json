@@ -1,0 +1,42 @@
+{
+  "created": "2026-12-12 16:12:04",
+  "smoke": false,
+  "models": {
+    "pointwise_snn": {
+      "runs": [
+        "a3_pointwise_snn_s0",
+        "a3_pointwise_snn_s1",
+        "a3_pointwise_snn_s2"
+      ],
+      "test_miou_mean": 0.5590416790225942,
+      "test_miou_std": 0.005085450746483584,
+      "test_iou_mean": {
+        "drivable": 0.6718391306847163,
+        "static": 0.8918031116617264,
+        "dynamic": 0.1134827947213396
+      },
+      "latency_ms_mean": 15.757876666661256,
+      "energy_uJ_per_frame_ops": 548.0095458999999,
+      "energy_uJ_per_frame_with_mem": 2233.3632009000003,
+      "mean_firing_rate": 0.22511961725023058
+    },
+    "pointwise_ann": {
+      "runs": [
+        "a3_pointwise_ann_s0",
+        "a3_pointwise_ann_s1",
+        "a3_pointwise_ann_s2"
+      ],
+      "test_miou_mean": 0.5711083490222896,
+      "test_miou_std": 0.005899619462979571,
+      "test_iou_mean": {
+        "drivable": 0.699928548660972,
+        "static": 0.9046843171687075,
+        "dynamic": 0.10871218123718956
+      },
+      "latency_ms_mean": 0.72194333332997,
+      "energy_uJ_per_frame_ops": 665.6360447999999,
+      "energy_uJ_per_frame_with_mem": 1389.1534848,
+      "mean_firing_rate": null
+    }
+  }
+}
