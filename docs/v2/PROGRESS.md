@@ -112,7 +112,7 @@ Tests: pytest -q -> 56 passed (new: parked-car drift case, which fails without t
 Key numbers (results/a2/class_stats.json, results/a2/moving_label_stats.json):
 - frames: train 1789, val 199, test 500 (seq 02), test_static 500 (seq 03)
 - dynamic share of labelled points: train 1.17%, val 1.46%, test 1.43%
-- median points per scan after 50 m crop + 0.1 m voxel: train 47,456, test 51,580 (all frames above N = 16,384)
+- median points per scan after 50 m crop + 0.1 m voxel: train 47,456, test 51,580 (1 training frame has fewer than N = 16,384 points and is padded by repeats)
 - moving instances (all seqs): person 246, 2+ person 51, rider 60, car 8
 Eyeball check: results/a2/moving_frames.png (seq 02 scans 000051/000251/000451): dynamic points are person-sized blobs on paths; parked cars static.
 Next: A3 (training harness + ANN twin) on the user's RTX 4070 via Claude Code.
