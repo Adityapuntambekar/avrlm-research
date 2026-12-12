@@ -116,3 +116,11 @@ Key numbers (results/a2/class_stats.json, results/a2/moving_label_stats.json):
 - moving instances (all seqs): person 246, 2+ person 51, rider 60, car 8
 Eyeball check: results/a2/moving_frames.png (seq 02 scans 000051/000251/000451): dynamic points are person-sized blobs on paths; parked cars static.
 Next: A3 (training harness + ANN twin) on the user's RTX 4070 via Claude Code.
+
+### In progress — A3 — 2026-12-12
+Plan: harness written and tested in the cloud (CPU); training runs on the user's RTX 4070 laptop (the laptop VM Claude can reach has no GPU).
+- avrlm/models/twins.py: make_ann_twin (LIF -> ReLU, output LIF -> identity logits, T -> 1).
+- avrlm/train.py: train (AdamW, cosine LR, grad clip 1.0, sqrt-inverse-frequency class-weighted CE from results/a2/class_stats.json, bf16 autocast for ANN only, best checkpoint by val mIoU) + eval on test seq 02 (mIoU, per-class IoU, confusion, latency at batch 1, A1 energy report). SNN logits = output spike counts summed over T.
+- configs/a3_pointwise.yaml (8 epochs, batch 8, N 16384, lr 2e-3); scripts/train.py (one run); scripts/run_a3.py (2 models x 3 seeds -> results/a3/<run>.json + results/a3/summary.json; log in runs/a3_log.txt; resumable; --smoke).
+- tests/v2/test_a3_harness.py (twin, IoU with ignore, class weights, tiny end-to-end CPU run for both models). pytest -q -> 61 passed.
+User runs on the laptop:  python scripts/run_a3.py --smoke   then   python scripts/run_a3.py

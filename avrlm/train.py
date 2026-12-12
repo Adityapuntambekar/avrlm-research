@@ -1,0 +1,238 @@
+"""Training and evaluation harness (SPEC A3.1-A3.2).
+
+One run = train on the train split, keep the checkpoint with the best val mIoU, then evaluate it on
+the test split (sequence 02) and write results/a3/<run>.json with mIoU, per-class IoU, confusion
+matrix, latency per frame and the A1 energy report.
+
+Evaluation is on the sampled points of each scan (50 m crop, 0.1 m voxel, N points, fixed seed),
+the same points every model sees; ignore-labelled points are excluded.
+"""
+import json
+import math
+import os
+import platform
+import random
+import time
+
+import numpy as np
+import torch
+import torch.nn as nn
+import yaml
+
+from avrlm.data import KittiFormatDataset
+from avrlm.energy import EnergyMeter
+from avrlm.models import PointwiseSNN
+from avrlm.models.twins import make_ann_twin
+
+CLASSES = ["drivable", "static", "dynamic"]
+IGNORE = 255
+INTENSITY_SCALE = 255.0   # SemanticPOSS intensity is 0-255
+
+
+def set_seed(seed):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+
+
+class TorchFrames(torch.utils.data.Dataset):
+    """KittiFormatDataset item -> (features (4, N) float32, labels (N,) int64).
+    Features: x, y, z divided by the crop radius, intensity / 255."""
+
+    def __init__(self, ds):
+        self.ds = ds
+        self.crop = float(ds.samp["crop_m"])
+
+    def __len__(self):
+        return len(self.ds)
+
+    def __getitem__(self, i):
+        it = self.ds[i]
+        p = it["points"].astype(np.float32).copy()
+        p[:, :3] /= self.crop
+        p[:, 3] /= INTENSITY_SCALE
+        return torch.from_numpy(p.T.copy()), torch.from_numpy(it["labels"].astype(np.int64))
+
+
+def _worker_init(worker_id):
+    info = torch.utils.data.get_worker_info()
+    info.dataset.ds.rng = np.random.default_rng(info.seed % (2 ** 32))
+
+
+def build_model(cfg):
+    m = cfg["model"]
+    snn_model = PointwiseSNN(beta=m.get("beta", 0.9), num_steps=m.get("num_steps", 10))
+    if m["name"] == "pointwise_snn":
+        return snn_model
+    if m["name"] == "pointwise_ann":
+        return make_ann_twin(snn_model)
+    raise ValueError(m["name"])
+
+
+def logits_of(model, x):
+    """(T, B, C, N) model output -> (B, C, N) logits: spike counts summed over T for an SNN,
+    the single pre-activation step for the ANN twin."""
+    return model(x).sum(0)
+
+
+def class_weights(stats_path, n_classes=3):
+    st = json.load(open(stats_path))["splits"]["train"]["fraction_of_labelled"]
+    f = np.array([st[c] for c in CLASSES[:n_classes]])
+    w = 1.0 / np.sqrt(f)
+    return (w / w.mean()).tolist()
+
+
+def confusion(pred, lab, n=3):
+    m = lab != IGNORE
+    return np.bincount(n * lab[m] + pred[m], minlength=n * n).reshape(n, n)
+
+
+def iou_from_conf(cm):
+    tp = np.diag(cm).astype(float)
+    denom = cm.sum(0) + cm.sum(1) - tp
+    iou = np.where(denom > 0, tp / np.maximum(denom, 1), np.nan)
+    return iou, float(np.nanmean(iou))
+
+
+@torch.no_grad()
+def evaluate(model, loader, device, amp_dtype=None, max_batches=None):
+    model.eval()
+    cm = np.zeros((3, 3), np.int64)
+    for b, (x, y) in enumerate(loader):
+        if max_batches is not None and b >= max_batches:
+            break
+        x = x.to(device, non_blocking=True)
+        with torch.autocast(device.type, dtype=amp_dtype, enabled=amp_dtype is not None):
+            pred = logits_of(model, x).argmax(1).cpu().numpy()
+        cm += confusion(pred.ravel(), y.numpy().ravel())
+    iou, miou = iou_from_conf(cm)
+    return cm, iou, miou
+
+
+@torch.no_grad()
+def latency_ms(model, x1, device, amp_dtype=None, reps=20):
+    model.eval()
+    x1 = x1.to(device)
+    for _ in range(3):
+        with torch.autocast(device.type, dtype=amp_dtype, enabled=amp_dtype is not None):
+            model(x1)
+    if device.type == "cuda":
+        torch.cuda.synchronize()
+    t = time.perf_counter()
+    for _ in range(reps):
+        with torch.autocast(device.type, dtype=amp_dtype, enabled=amp_dtype is not None):
+            model(x1)
+    if device.type == "cuda":
+        torch.cuda.synchronize()
+    return (time.perf_counter() - t) / reps * 1000
+
+
+@torch.no_grad()
+def energy_report(model, x1):
+    """A1 EnergyMeter on one test frame, on CPU in fp32 (counts do not depend on the device)."""
+    m = model.to("cpu").float().eval()
+    meter = EnergyMeter(m)
+    m(x1.cpu().float())
+    rep = meter.report()
+    meter.detach()
+    return rep
+
+
+def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
+    set_seed(cfg["seed"])
+    name = cfg["run_name"]
+    device = torch.device("cuda" if torch.cuda.is_available() and cfg.get("device", "auto") != "cpu" else "cpu")
+    is_ann = cfg["model"]["name"].endswith("_ann")
+    amp_dtype = torch.bfloat16 if (is_ann and device.type == "cuda" and cfg["train"].get("amp", True)) else None
+
+    data_cfg = cfg["data"]
+    n_pts = data_cfg.get("num_points")
+    dsets = {s: KittiFormatDataset(data_cfg["root"], data_cfg["config"], split=s, num_points=n_pts,
+                                   seed=cfg["seed"] + k)
+             for k, s in enumerate(("train", "val", "test"))}
+    for ds in dsets.values():              # compute motion labels once, before workers fork/spawn
+        for seq in ds.names:
+            ds.moving(seq)
+    lim = data_cfg.get("limit_frames")
+    if lim:
+        for ds in dsets.values():
+            ds.items = ds.items[:lim]
+    bs, nw = cfg["train"]["batch_size"], data_cfg.get("num_workers", 0)
+    mk = lambda s, shuffle, b: torch.utils.data.DataLoader(
+        TorchFrames(dsets[s]), batch_size=b, shuffle=shuffle, num_workers=nw, pin_memory=device.type == "cuda",
+        worker_init_fn=_worker_init if nw else None, persistent_workers=bool(nw), drop_last=shuffle)
+    train_dl, val_dl, test_dl = mk("train", True, bs), mk("val", False, bs), mk("test", False, 1)
+
+    model = build_model(cfg).to(device)
+    w = torch.tensor(class_weights(data_cfg["class_stats"]), device=device)
+    crit = nn.CrossEntropyLoss(weight=w, ignore_index=IGNORE)
+    opt = torch.optim.AdamW(model.parameters(), lr=cfg["train"]["lr"], weight_decay=cfg["train"].get("weight_decay", 1e-4))
+    epochs = cfg["train"]["epochs"]
+    steps = epochs * max(1, len(train_dl))
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: 0.5 * (1 + math.cos(math.pi * min(s, steps) / steps)))
+    clip = cfg["train"].get("grad_clip", 1.0)
+
+    ckpt_dir = os.path.join(runs_dir, name)
+    os.makedirs(ckpt_dir, exist_ok=True)
+    best, history, t0 = -1.0, [], time.time()
+    for ep in range(epochs):
+        model.train()
+        tot, nb = 0.0, 0
+        for x, y in train_dl:
+            x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+            with torch.autocast(device.type, dtype=amp_dtype, enabled=amp_dtype is not None):
+                loss = crit(logits_of(model, x).float(), y)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            nn.utils.clip_grad_norm_(model.parameters(), clip)
+            opt.step()
+            sched.step()
+            tot += loss.item()
+            nb += 1
+        _, viou, vmiou = evaluate(model, val_dl, device, amp_dtype)
+        history.append({"epoch": ep + 1, "train_loss": tot / max(1, nb), "val_miou": vmiou,
+                        "val_iou": dict(zip(CLASSES, [None if np.isnan(v) else float(v) for v in viou]))})
+        log(f"[{name}] epoch {ep + 1}/{epochs} loss {tot / max(1, nb):.4f} val mIoU {vmiou:.4f} "
+            f"({', '.join(f'{c} {v:.3f}' for c, v in zip(CLASSES, viou))}) {time.time() - t0:.0f}s")
+        if vmiou > best:
+            best = vmiou
+            torch.save(model.state_dict(), os.path.join(ckpt_dir, "best.pt"))
+
+    model.load_state_dict(torch.load(os.path.join(ckpt_dir, "best.pt"), map_location=device, weights_only=True))
+    cm, iou, miou = evaluate(model, test_dl, device, amp_dtype)
+    x1 = next(iter(test_dl))[0]
+    lat = latency_ms(model, x1, device, amp_dtype)
+    energy = energy_report(model, x1)
+    out = {
+        "run": name, "model": cfg["model"], "seed": cfg["seed"], "config": cfg,
+        "device": str(device), "gpu": torch.cuda.get_device_name(0) if device.type == "cuda" else None,
+        "amp": str(amp_dtype) if amp_dtype else None, "torch": torch.__version__, "python": platform.python_version(),
+        "eval_points": "sampled points per scan (crop/voxel/N as in config), ignore excluded",
+        "test": {"split": "test", "frames": len(dsets["test"]), "miou": miou,
+                 "iou": dict(zip(CLASSES, [None if np.isnan(v) else float(v) for v in iou])),
+                 "confusion_rows_true_cols_pred": cm.tolist()},
+        "best_val_miou": best, "history": history,
+        "latency_ms_per_frame": lat, "latency_note": f"batch 1, {x1.shape[-1]} points, forward only",
+        "energy_per_frame": energy["totals"], "energy_layers": energy["layers"],
+        "train_minutes": (time.time() - t0) / 60, "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, f"{name}.json"), "w") as f:
+        json.dump(out, f, indent=2)
+    log(f"[{name}] TEST mIoU {miou:.4f} ({', '.join(f'{c} {v:.3f}' for c, v in zip(CLASSES, iou))}); "
+        f"latency {lat:.2f} ms; wrote {out_dir}/{name}.json")
+    return out
+
+
+def load_cfg(path, **overrides):
+    cfg = yaml.safe_load(open(path))
+    for k, v in overrides.items():
+        if v is None:
+            continue
+        node = cfg
+        keys = k.split(".")
+        for kk in keys[:-1]:
+            node = node.setdefault(kk, {})
+        node[keys[-1]] = v
+    return cfg

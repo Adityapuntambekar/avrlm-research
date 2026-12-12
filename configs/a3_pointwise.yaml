@@ -1,0 +1,23 @@
+# A3 weak-baseline run: legacy PointwiseSNN vs its ANN twin on SemanticPOSS (SPEC A3.4).
+# scripts/run_a3.py sets model.name, seed and run_name for each of the 2 x 3 runs.
+run_name: a3_pointwise_snn_s0
+seed: 0
+device: auto
+model:
+  name: pointwise_snn          # pointwise_snn | pointwise_ann
+  num_steps: 10
+  beta: 0.9
+data:
+  root: data/semanticposs/dataset
+  config: configs/remap_semposs.yaml
+  class_stats: results/a2/class_stats.json   # sqrt-inverse-frequency class weights from train split
+  num_points: 16384
+  num_workers: 4
+  limit_frames: null           # set e.g. 20 for a smoke test
+train:
+  epochs: 8                    # short schedule: this is the weak baseline row
+  batch_size: 8
+  lr: 0.002
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  amp: true                    # bf16 autocast for the ANN twin only; SNN stays fp32

@@ -31,3 +31,7 @@ reference_images/
 
 # Datasets (large, licensed separately) - never commit
 /data/
+
+# Training checkpoints and logs (large) - never commit
+runs/
+results/a3_smoke/
