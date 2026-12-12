@@ -26,14 +26,15 @@ def world_objects(frame):
         (22, 0, (5.0, 5.0, -1.5)), (9, 0, (-5.0, 3.0, 0.0)), (0, 0, (3.0, -6.0, 0.0)),
         (20, 0, (-3.0, -3.0, 0.0)), (4, 0, (6.0, -2.0, 0.0)),
         (7, 5, (10.0, 0.0, 0.0)),                      # parked car
-        (7, 6, (0.0 + 2.0 * frame, 10.0, 0.0)),        # moving car, 2 m per frame
+        (7, 6, (0.0 + 6.0 * frame, 10.0, 0.0)),        # moving car, 6 m per frame (> 5 m track rule)
+        (7, 7, (-10.0, 0.0 + 1.0 * frame, 0.0)),       # parked car, partial-view centroid drift 1 m
     ]
 
 
 @pytest.fixture
 def root(tmp_path):
     d = tmp_path / "sequences"
-    for seq in ("00", "03"):
+    for seq in ("00", "02", "03"):
         s = d / seq
         (s / "velodyne").mkdir(parents=True)
         (s / "labels").mkdir()
@@ -83,6 +84,7 @@ def test_moving_instance_from_poses(root):
         got = labels_by_object(ds, i)
         assert got[(7, 6)] == 2, "driving car must be dynamic"
         assert got[(7, 5)] == 1, "parked car must stay static although it shifts in ego coords"
+        assert got[(7, 7)] == 1, "1 m centroid drift passes the window test but fails the 5 m track rule"
 
 
 def test_read_poses_applies_calib(root, tmp_path):
@@ -95,9 +97,14 @@ def test_read_poses_applies_calib(root, tmp_path):
     assert np.allclose(read_poses(seq)[1], np.linalg.inv(Tr) @ P @ Tr)
 
 
+def test_test_split_is_02_and_static_split_is_03(root):
+    assert {q for q, _ in KittiFormatDataset(root, CFG, split="test").items} == {"02"}
+    assert {q for q, _ in KittiFormatDataset(root, CFG, split="test_static").items} == {"03"}
+
+
 def test_splits_and_sampling(root):
     cfg = load_config(CFG)
-    cfg["splits"]["train"] = ["00"]                               # fixture has only 00 and 03
+    cfg["splits"]["train"] = ["00"]                               # fixture has only 00, 02 and 03
     cfg["splits"]["val_fraction"] = 0.5
     tr, va = (KittiFormatDataset(root, cfg, split=s) for s in ("train", "val"))
     assert tr.items == [("00", 0)] and va.items == [("00", 1)]   # contiguous hold-out at the end
@@ -106,6 +113,19 @@ def test_splits_and_sampling(root):
     assert item["labels"].shape == (64,) and item["labels"].dtype == np.int64
     pts, lab = KittiFormatDataset(root, CFG, split="test").full_labels(1)
     assert np.array_equal(item["labels"], lab[item["index"]])      # back-projection indices
+
+
+def test_corrupt_points_are_ignored(tmp_path):
+    from avrlm.data import read_scan
+    d = tmp_path / "s"
+    (d / "velodyne").mkdir(parents=True)
+    (d / "labels").mkdir()
+    np.array([[1, 2, 0, 1], [3e38, 0, 0, 1], [0, 0, np.nan, 1]], np.float32).tofile(d / "velodyne" / "000000.bin")
+    np.array([(5 << 16) | 7] * 3, np.uint32).tofile(d / "labels" / "000000.label")
+    pts, sem, inst = read_scan(str(d), "000000")
+    assert sem.tolist() == [7, 0, 0] and inst.tolist() == [5, 0, 0]
+    idx, n = sample_points(pts, 50, 0.1, 4, np.random.default_rng(0))
+    assert n == 1 and set(idx) == {0}
 
 
 def test_sample_points_crop_and_voxel():

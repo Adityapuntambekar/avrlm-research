@@ -1,0 +1,91 @@
+{
+  "config": "configs/remap_semposs.yaml",
+  "splits": {
+    "train": {
+      "frames": 1789,
+      "sequences": [
+        "00",
+        "01",
+        "04",
+        "05"
+      ],
+      "points": {
+        "drivable": 23249644,
+        "static": 92184458,
+        "dynamic": 1365324,
+        "ignore": 3204626
+      },
+      "fraction_of_labelled": {
+        "drivable": 0.19905614947114553,
+        "static": 0.7892543752740703,
+        "dynamic": 0.011689475254784214
+      },
+      "median_points_raw": 66974.0,
+      "median_points_after_crop_voxel": 47456.0,
+      "frames_below_num_points": 1
+    },
+    "val": {
+      "frames": 199,
+      "sequences": [
+        "00",
+        "01",
+        "04",
+        "05"
+      ],
+      "points": {
+        "drivable": 2704874,
+        "static": 10223758,
+        "dynamic": 191174,
+        "ignore": 416720
+      },
+      "fraction_of_labelled": {
+        "drivable": 0.2061672253385454,
+        "static": 0.779261370175748,
+        "dynamic": 0.014571404485706572
+      },
+      "median_points_raw": 67743.0,
+      "median_points_after_crop_voxel": 47937.0,
+      "frames_below_num_points": 0
+    },
+    "test": {
+      "frames": 500,
+      "sequences": [
+        "02"
+      ],
+      "points": {
+        "drivable": 6871630,
+        "static": 26560493,
+        "dynamic": 485862,
+        "ignore": 728585
+      },
+      "fraction_of_labelled": {
+        "drivable": 0.20259546668235157,
+        "static": 0.7830799205790084,
+        "dynamic": 0.014324612738639986
+      },
+      "median_points_raw": 69278.5,
+      "median_points_after_crop_voxel": 51580.5,
+      "frames_below_num_points": 0
+    },
+    "test_static": {
+      "frames": 500,
+      "sequences": [
+        "03"
+      ],
+      "points": {
+        "drivable": 8575254,
+        "static": 25593905,
+        "dynamic": 0,
+        "ignore": 148095
+      },
+      "fraction_of_labelled": {
+        "drivable": 0.2509647369430427,
+        "static": 0.7490352630569573,
+        "dynamic": 0.0
+      },
+      "median_points_raw": 69153.0,
+      "median_points_after_crop_voxel": 51537.5,
+      "frames_below_num_points": 0
+    }
+  }
+}

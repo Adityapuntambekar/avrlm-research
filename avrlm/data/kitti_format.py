@@ -25,12 +25,23 @@ def frame_names(seq_dir):
     return sorted(f[:-4] for f in os.listdir(os.path.join(seq_dir, "velodyne")) if f.endswith(".bin"))
 
 
+MAX_VALID_RANGE_M = 1000.0   # SemanticPOSS 03-05 hold a few corrupt points (|coord| > 10 km); see A2 HANDOFF
+
+
 def read_scan(seq_dir, name):
+    """points (N,4), semantic (N,), instance (N,). Corrupt points (non-finite or beyond
+    MAX_VALID_RANGE_M) are kept in place, so indices still match the file, but get semantic 0 and
+    instance 0, so they are ignored everywhere downstream."""
     pts = np.fromfile(os.path.join(seq_dir, "velodyne", name + ".bin"), np.float32).reshape(-1, 4)
     lab = np.fromfile(os.path.join(seq_dir, "labels", name + ".label"), np.uint32)
     if len(lab) != len(pts):
         raise ValueError(f"{seq_dir} scan {name}: {len(pts)} points but {len(lab)} labels")
-    return pts, (lab & 0xFFFF).astype(np.uint16), (lab >> 16).astype(np.uint16)
+    sem, inst = (lab & 0xFFFF).astype(np.uint16), (lab >> 16).astype(np.uint16)
+    with np.errstate(invalid="ignore", over="ignore"):
+        bad = ~(np.isfinite(pts[:, :3]).all(1) & (np.abs(pts[:, :3]).max(1) < MAX_VALID_RANGE_M))
+    sem[bad] = 0
+    inst[bad] = 0
+    return pts, sem, inst
 
 
 def read_poses(seq_dir):
@@ -68,13 +79,17 @@ def instance_centroids(seq_dir, names, movable, poses):
     return out
 
 
-def moving_mask(centroids, threshold_m, half_window):
+def moving_mask(centroids, threshold_m, half_window, min_track_m=None):
     """{frame: set of (semantic, instance)} moving in that frame: the centroid's displacement between
-    the first and last frame it is seen in [t - h, t + h] exceeds threshold_m."""
+    the first and last frame it is seen in [t - h, t + h] exceeds threshold_m, AND the whole track's
+    net displacement (first to last sighting) exceeds min_track_m[semantic] (if given)."""
     moving = {}
+    min_track_m = {int(k): float(v) for k, v in (min_track_m or {}).items()}
     for key, track in centroids.items():
         fs = np.array(sorted(track))
         xyz = np.stack([track[f] for f in fs])
+        if np.linalg.norm(xyz[-1] - xyz[0]) <= min_track_m.get(key[0], 0.0):
+            continue
         for i, t in enumerate(fs):
             w = np.flatnonzero(np.abs(fs - t) <= half_window)
             if len(w) >= 2 and np.linalg.norm(xyz[w[-1]] - xyz[w[0]]) > threshold_m:
@@ -85,7 +100,9 @@ def moving_mask(centroids, threshold_m, half_window):
 def sample_points(points, crop_m, voxel_m, num_points, rng):
     """Indices into `points`: horizontal crop, one point per voxel, then exactly num_points
     (random subset, or padded by repeats when fewer). Returns (idx, n_after_voxel)."""
-    keep = np.flatnonzero(np.hypot(points[:, 0], points[:, 1]) <= crop_m)
+    with np.errstate(invalid="ignore", over="ignore"):
+        ok = np.isfinite(points[:, :3]).all(1) & (np.abs(points[:, :3]).max(1) < MAX_VALID_RANGE_M)
+        keep = np.flatnonzero(ok & (np.hypot(points[:, 0], points[:, 1]) <= crop_m))
     vox = np.floor(points[keep, :3] / voxel_m).astype(np.int64) + (1 << 20)   # 21 bits per axis
     _, first = np.unique(vox[:, 0] << 42 | vox[:, 1] << 21 | vox[:, 2], return_index=True)
     keep = keep[np.sort(first)]
@@ -117,7 +134,7 @@ class KittiFormatDataset:
         self._moving = {}
         self.names = {}
         self.items = []
-        seqs = s["test"] if split == "test" else s["train"]
+        seqs = {"test": s["test"], "test_static": s.get("test_static", [])}.get(split, s["train"])
         for seq in seqs:
             self.names[seq] = frame_names(os.path.join(self.root, seq))
             n = len(self.names[seq])
@@ -126,7 +143,7 @@ class KittiFormatDataset:
                 frames = range(n - n_val)
             elif split == "val":
                 frames = range(n - n_val, n)
-            elif split == "test":
+            elif split in ("test", "test_static"):
                 frames = range(n)
             else:
                 raise ValueError(split)
@@ -142,7 +159,8 @@ class KittiFormatDataset:
             poses = read_poses(d)
             cents = instance_centroids(d, self.names[seq], self.movable, poses)
             mv = self.cfg["moving"]
-            self._moving[seq] = moving_mask(cents, mv["threshold_m"], mv["half_window"])
+            self._moving[seq] = moving_mask(cents, mv["threshold_m"], mv["half_window"],
+                                            mv.get("min_track_displacement_m"))
         return self._moving[seq]
 
     def full_labels(self, i, scan=None):

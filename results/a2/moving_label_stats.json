@@ -1,0 +1,113 @@
+{
+  "config": "configs/remap_semposs.yaml",
+  "rule": {
+    "threshold_m": 0.3,
+    "half_window": 2,
+    "min_track_displacement_m": {
+      "7": 5.0,
+      "4": 2.0,
+      "5": 2.0,
+      "6": 2.0,
+      "21": 2.0
+    }
+  },
+  "sequences": {
+    "00": {
+      "2+ person": {
+        "moving_instances": 3,
+        "moving_instance_frames": 113
+      },
+      "car": {
+        "moving_instances": 1,
+        "moving_instance_frames": 32
+      },
+      "person": {
+        "moving_instances": 13,
+        "moving_instance_frames": 615
+      },
+      "rider": {
+        "moving_instances": 5,
+        "moving_instance_frames": 402
+      }
+    },
+    "01": {
+      "2+ person": {
+        "moving_instances": 2,
+        "moving_instance_frames": 28
+      },
+      "car": {
+        "moving_instances": 2,
+        "moving_instance_frames": 75
+      },
+      "person": {
+        "moving_instances": 86,
+        "moving_instance_frames": 3534
+      },
+      "rider": {
+        "moving_instances": 19,
+        "moving_instance_frames": 688
+      }
+    },
+    "02": {
+      "2+ person": {
+        "moving_instances": 28,
+        "moving_instance_frames": 999
+      },
+      "car": {
+        "moving_instances": 2,
+        "moving_instance_frames": 157
+      },
+      "person": {
+        "moving_instances": 75,
+        "moving_instance_frames": 2928
+      },
+      "rider": {
+        "moving_instances": 8,
+        "moving_instance_frames": 286
+      }
+    },
+    "03": {},
+    "04": {
+      "2+ person": {
+        "moving_instances": 4,
+        "moving_instance_frames": 105
+      },
+      "car": {
+        "moving_instances": 1,
+        "moving_instance_frames": 76
+      },
+      "person": {
+        "moving_instances": 35,
+        "moving_instance_frames": 1362
+      },
+      "rider": {
+        "moving_instances": 5,
+        "moving_instance_frames": 577
+      }
+    },
+    "05": {
+      "2+ person": {
+        "moving_instances": 14,
+        "moving_instance_frames": 530
+      },
+      "car": {
+        "moving_instances": 2,
+        "moving_instance_frames": 133
+      },
+      "person": {
+        "moving_instances": 37,
+        "moving_instance_frames": 1828
+      },
+      "rider": {
+        "moving_instances": 23,
+        "moving_instance_frames": 1471
+      }
+    }
+  },
+  "total_moving_instances": {
+    "2+ person": 51,
+    "car": 8,
+    "person": 246,
+    "rider": 60
+  }
+}

@@ -101,3 +101,18 @@ scripts/compare_slamlab.py compares SLAMLab with SemanticPOSS poses (rigid SE(3)
 - seq 02 (196.6 m): ATE rmse 0.193 m (max 0.405); RPE 1 frame median 2.14 cm / 0.074 deg; RPE 1 s median 4.32 cm; end gap 1.36%
 Interpretation: two independent estimates agree to ~0.2-0.3 m over ~200 m and ~2 cm per frame. Neither is ground truth (dataset has no per-point timestamps, so no deskewing). Use: (1) supports the pose-based moving labels; (2) gives a realistic pose-error level for the A5 pose-noise sweep; also run A5 with SLAMLab poses as a "real alternative pose source" condition. Seq 02 shows a short spike to ~40 cm at ~36 s (see results/a2/slamlab_vs_dataset.png); not yet investigated.
 Credit: cite SLAMLab / acknowledge C. Hofbauer and AIT (permission requested 2026-12-12).
+
+### HANDOFF — A2 — 2026-12-12
+Status: DONE
+Decisions (user approved 2026-12-12; deviations from SPEC A2):
+- Split: train 00, 01, 04, 05; test 02; 03 reported as "test_static" (ground/static only). Reason: sequence 03 has no instance ids, so moving vs parked cannot be labelled there. SemanticPOSS paper names "part 3" as test; the paper must state this deviation.
+- Moving rule: windowed rule (> 0.3 m over +-2 frames) AND whole-track net displacement > 5 m (car) / 2 m (people, rider, bike). Reason: parked cars' partial-view centroids drift 1-3 m; old rule flagged ~all parked cars (seq 00: 75 of 76 car tracks).
+- Corrupt points: 1,919 points in seqs 03-05 (1,903 in 05) have |coord| > 10 km; loader keeps them in place but labels them ignore and never samples them (MAX_VALID_RANGE_M = 1000).
+Tests: pytest -q -> 56 passed (new: parked-car drift case, which fails without the track rule; split test; corrupt-point test).
+Key numbers (results/a2/class_stats.json, results/a2/moving_label_stats.json):
+- frames: train 1789, val 199, test 500 (seq 02), test_static 500 (seq 03)
+- dynamic share of labelled points: train 1.17%, val 1.46%, test 1.43%
+- median points per scan after 50 m crop + 0.1 m voxel: train 47,456, test 51,580 (all frames above N = 16,384)
+- moving instances (all seqs): person 246, 2+ person 51, rider 60, car 8
+Eyeball check: results/a2/moving_frames.png (seq 02 scans 000051/000251/000451): dynamic points are person-sized blobs on paths; parked cars static.
+Next: A3 (training harness + ANN twin) on the user's RTX 4070 via Claude Code.

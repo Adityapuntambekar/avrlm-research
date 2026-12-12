@@ -62,9 +62,10 @@ def main():
     parts = os.path.join(a.out, "parts")
     os.makedirs(parts, exist_ok=True)
 
-    splits = {s: KittiFormatDataset(a.root, a.config, split=s) for s in ("train", "val", "test")}
+    splits = {s: KittiFormatDataset(a.root, a.config, split=s) for s in ("train", "val", "test", "test_static")}
     ds_all = splits["train"]
     ds_all.names.update(splits["test"].names)
+    ds_all.names.update(splits["test_static"].names)
     seqs = sorted(ds_all.names)
     for seq in ([a.seq] if a.seq else seqs):
         part = os.path.join(parts, f"{seq}.npz")

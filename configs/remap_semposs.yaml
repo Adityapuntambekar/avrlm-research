@@ -18,12 +18,25 @@ ignore_label: 255                         # unlabeled (0) and every id not liste
 moving:
   threshold_m: 0.3                        # centroid displacement over the window (world frame)
   half_window: 2                          # +-2 frames (0.3 m / 0.4 s = 0.75 m/s at 10 Hz)
+  # Whole-track rule (added 2026-12-12): a parked car's visible centroid drifts 1-3 m as the UGV
+  # passes (partial views), so the windowed test alone flags almost every parked car. An instance
+  # counts as moving only if its track's net displacement (first to last sighting, world frame)
+  # also exceeds this per-class distance. Values from per-track displacement stats on seq 00/01/04.
+  min_track_displacement_m:
+    7: 5.0                                # car
+    4: 2.0                                # person
+    5: 2.0                                # 2+ person
+    6: 2.0                                # rider
+    21: 2.0                               # bike (no instance ids in SemanticPOSS: never moving)
 splits:
-  # SemanticPOSS paper (Pan et al., IV 2020, arXiv:2002.09147): "Data part 3 is defined as test set,
-  # and the others are training set." Parts map to sequences 00..05; we take part 3 = sequence 03
-  # (0-indexed, as in docs/v2/SPEC.md). OPEN: if the authors count parts from 1, part 3 = sequence 02.
-  train: ["00", "01", "02", "04", "05"]
-  test: ["03"]
+  # Changed 2026-12-12: sequence 03 has no instance ids (every movable point has instance 0), so
+  # moving vs parked cannot be labelled there. Test on 02 (instance ids, many moving people).
+  # 03 is still reported for ground / static obstacles only ("test_static" split).
+  # The SemanticPOSS paper (Pan et al., IV 2020) names "part 3" as its test set; we deviate and say
+  # so in the paper.
+  train: ["00", "01", "04", "05"]
+  test: ["02"]
+  test_static: ["03"]
   val_fraction: 0.10                      # last 10% of each training sequence, one contiguous block
 sampling:
   crop_m: 50.0                            # horizontal range crop around the UGV at (0,0,0)
