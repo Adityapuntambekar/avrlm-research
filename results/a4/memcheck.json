@@ -1,0 +1,78 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "total_GB": 6.44,
+  "rows": [
+    {
+      "model": "pointnet2_snn",
+      "num_points": 16384,
+      "batch": 4,
+      "train_step_s": 1.111,
+      "train_peak_GB": 3.07,
+      "infer_frame_s": 1.829,
+      "ok": true
+    },
+    {
+      "model": "pointnet2_snn",
+      "num_points": 16384,
+      "batch": 2,
+      "train_step_s": 0.997,
+      "train_peak_GB": 1.82,
+      "infer_frame_s": 0.862,
+      "ok": true
+    },
+    {
+      "model": "pointnet2_snn",
+      "num_points": 8192,
+      "batch": 4,
+      "train_step_s": 0.903,
+      "train_peak_GB": 3.39,
+      "infer_frame_s": 0.862,
+      "ok": true
+    },
+    {
+      "model": "pointnet2_snn",
+      "num_points": 8192,
+      "batch": 2,
+      "train_step_s": 1.319,
+      "train_peak_GB": 2.25,
+      "infer_frame_s": 0.778,
+      "ok": true
+    },
+    {
+      "model": "pointnet2_ann",
+      "num_points": 16384,
+      "batch": 4,
+      "train_step_s": 0.991,
+      "train_peak_GB": 1.85,
+      "infer_frame_s": 0.986,
+      "ok": true
+    },
+    {
+      "model": "pointnet2_ann",
+      "num_points": 16384,
+      "batch": 2,
+      "train_step_s": 1.143,
+      "train_peak_GB": 1.48,
+      "infer_frame_s": 0.926,
+      "ok": true
+    },
+    {
+      "model": "pointnet2_ann",
+      "num_points": 8192,
+      "batch": 4,
+      "train_step_s": 0.865,
+      "train_peak_GB": 1.77,
+      "infer_frame_s": 0.717,
+      "ok": true
+    },
+    {
+      "model": "pointnet2_ann",
+      "num_points": 8192,
+      "batch": 2,
+      "train_step_s": 0.646,
+      "train_peak_GB": 1.44,
+      "infer_frame_s": 0.649,
+      "ok": true
+    }
+  ]
+}

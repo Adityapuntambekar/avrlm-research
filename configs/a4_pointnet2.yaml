@@ -26,8 +26,8 @@ data:
   num_workers: 2
   limit_frames: null
 train:
-  epochs: 20
-  batch_size: 2
+  epochs: 12                   # ~10 min/epoch on the RTX 4050 (memcheck): 12 x 6 runs ~ 12 h
+  batch_size: 4                # N=16384, batch 4: 3.07 GB peak of 6 GB (results/a4/memcheck.json)
   lr: 0.002
   weight_decay: 0.0001
   grad_clip: 1.0
