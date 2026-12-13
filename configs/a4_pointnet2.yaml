@@ -1,0 +1,34 @@
+# A4: Spiking PointNet++ vs its ANN twin on SemanticPOSS (SPEC A4).
+# Run:  python scripts/run_a3.py --tag a4 --config configs/a4_pointnet2.yaml --models pointnet2_snn pointnet2_ann
+# GPU: RTX 4050 Laptop, 6 GB. Batch size and N set from scripts/a4_memcheck.py (see PROGRESS).
+run_name: a4_pointnet2_snn_s0
+seed: 0
+device: auto
+model:
+  name: pointnet2_snn          # pointnet2_snn | pointnet2_ann
+  beta: 0.9
+  threshold: 0.5
+  train_T: 1                   # Spiking PointNet trick: train with T=1 ...
+  infer_T: 4                   # ... infer with T=4
+  npoints: [4096, 1024, 256]
+  radii_m: [0.5, 1.0, 2.0]
+  k: 32
+  coord_scale_m: 50.0          # inputs are xyz / 50 m crop
+  widths: [[32, 32, 64], [64, 64, 128], [128, 128, 256]]
+  fp_widths: [[256, 256], [128, 128], [128, 128]]
+  readout_beta: 0.9
+  chunk: 1024
+data:
+  root: data/semanticposs/dataset
+  config: configs/remap_semposs.yaml
+  class_stats: results/a2/class_stats.json
+  num_points: 16384
+  num_workers: 2
+  limit_frames: null
+train:
+  epochs: 20
+  batch_size: 2
+  lr: 0.002
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  amp: true                    # bf16 for the ANN twin only

@@ -22,6 +22,7 @@ import yaml
 from avrlm.data import KittiFormatDataset
 from avrlm.energy import EnergyMeter
 from avrlm.models import PointwiseSNN
+from avrlm.models.pointnet2_snn import PointNet2SNN
 from avrlm.models.twins import make_ann_twin
 
 CLASSES = ["drivable", "static", "dynamic"]
@@ -61,13 +62,24 @@ def _worker_init(worker_id):
 
 
 def build_model(cfg):
-    m = cfg["model"]
-    snn_model = PointwiseSNN(beta=m.get("beta", 0.9), num_steps=m.get("num_steps", 10))
-    if m["name"] == "pointwise_snn":
+    m = dict(cfg["model"])
+    name = m.pop("name")
+    family, kind = name.rsplit("_", 1)
+    if family == "pointwise":
+        snn_model = PointwiseSNN(beta=m.get("beta", 0.9), num_steps=m.get("num_steps", 10))
+    elif family == "pointnet2":
+        m.pop("num_steps", None)
+        for key in ("npoints", "radii_m"):
+            if key in m:
+                m[key] = tuple(m[key])
+        snn_model = PointNet2SNN(**m)
+    else:
+        raise ValueError(name)
+    if kind == "snn":
         return snn_model
-    if m["name"] == "pointwise_ann":
+    if kind == "ann":
         return make_ann_twin(snn_model)
-    raise ValueError(m["name"])
+    raise ValueError(name)
 
 
 def logits_of(model, x):
@@ -151,7 +163,8 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
     dsets = {s: KittiFormatDataset(data_cfg["root"], data_cfg["config"], split=s, num_points=n_pts,
                                    seed=cfg["seed"] + k)
              for k, s in enumerate(("train", "val", "test"))}
-    for ds in dsets.values():              # compute motion labels once, before workers fork/spawn
+    dsets["val"]._moving = dsets["train"]._moving   # same sequences: compute motion labels once
+    for ds in dsets.values():              # before workers fork/spawn
         for seq in ds.names:
             ds.moving(seq)
     lim = data_cfg.get("limit_frames")

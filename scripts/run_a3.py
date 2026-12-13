@@ -1,8 +1,9 @@
-"""A3: PointwiseSNN vs PointwiseANN, 3 seeds each, then results/a3/summary.json (mean +- std).
+"""SNN vs ANN twin, 3 seeds each, then results/<tag>/summary.json (mean +- std).
 
-    python scripts/run_a3.py                       # full run (6 trainings)
+    python scripts/run_a3.py                       # A3: PointwiseSNN vs twin (6 trainings)
     python scripts/run_a3.py --smoke               # 20 frames, 1 epoch, 1 seed: checks the setup
-Each run writes results/a3/<run>.json; a log goes to runs/a3_log.txt. Re-running skips finished runs.
+    python scripts/run_a3.py --tag a4 --config configs/a4_pointnet2.yaml --models pointnet2_snn pointnet2_ann
+Each run writes results/<tag>/<run>.json; a log goes to runs/<tag>_log.txt. Re-running skips finished runs.
 """
 import argparse
 import json
@@ -21,10 +22,14 @@ if __name__ == "__main__":
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--workers", type=int)
+    ap.add_argument("--tag", default="a3")
+    ap.add_argument("--models", nargs="+", default=["pointwise_snn", "pointwise_ann"])
+    ap.add_argument("--batch-size", type=int)
+    ap.add_argument("--num-points", type=int)
     a = ap.parse_args()
-    out_dir = "results/a3_smoke" if a.smoke else "results/a3"
+    out_dir = f"results/{a.tag}_smoke" if a.smoke else f"results/{a.tag}"
     os.makedirs("runs", exist_ok=True)
-    logf = open(os.path.join("runs", "a3_smoke_log.txt" if a.smoke else "a3_log.txt"), "a")
+    logf = open(os.path.join("runs", f"{a.tag}_smoke_log.txt" if a.smoke else f"{a.tag}_log.txt"), "a")
 
     def log(msg):
         line = f"{time.strftime('%H:%M:%S')} {msg}"
@@ -34,12 +39,13 @@ if __name__ == "__main__":
 
     seeds = [0] if a.smoke else a.seeds
     results = {}
-    for model in ("pointwise_snn", "pointwise_ann"):
+    for model in a.models:
         for seed in seeds:
-            cfg = load_cfg(a.config, **{"model.name": model, "seed": seed, "data.num_workers": a.workers})
+            cfg = load_cfg(a.config, **{"model.name": model, "seed": seed, "data.num_workers": a.workers,
+                                        "train.batch_size": a.batch_size, "data.num_points": a.num_points})
             if a.smoke:
                 cfg["data"]["limit_frames"], cfg["train"]["epochs"] = 20, 1
-            cfg["run_name"] = f"a3_{model}_s{seed}"
+            cfg["run_name"] = f"{a.tag}_{model}_s{seed}"
             path = os.path.join(out_dir, cfg["run_name"] + ".json")
             if os.path.exists(path):
                 log(f"skip {cfg['run_name']} (done)")

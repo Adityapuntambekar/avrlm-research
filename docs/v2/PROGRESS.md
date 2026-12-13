@@ -139,3 +139,13 @@ Note: summary.json's energy fields use seed 0 only; the mean +- std above is com
 Surprises: none for accuracy (dynamic IoU ~0.11 for both, as SPEC predicted: pointwise models cannot see motion). Energy: as in A1, the SNN costs more than its twin once memory is counted.
 Known inefficiency: val dataset recomputes motion labels already computed for train (same sequences): ~2-3 min per run. Fix before A4.
 Next: A4 (Spiking PointNet++ backbone).
+
+### In progress — A4 — 2026-12-13
+GPU confirmed by user (nvidia-smi): RTX 4050 Laptop, 6,141 MiB. Plan sized for 6 GB.
+Done in the cloud (CPU), pytest -q -> 69 passed:
+- avrlm/models/pointnet2_snn.py: PointNet2SNN, pure torch (chunked cdist, no torch_cluster). SA x3 (FPS -> ball query r = 0.5/1/2 m, K=32 -> Conv2d+BN+LIF MLP -> max over K), FP x3 (3-NN inverse-distance + skip + Conv1d+BN+LIF), head + non-spiking leaky-integrator readout (membrane averaged over T). Geometry computed once per forward (time-independent). train_T=1 / infer_T=4 (Spiking PointNet trick). 344k params. LIF reset done per module (snntorch.utils.reset misses LIFs nested in Sequential).
+- twins.py: resets LIF membranes before deepcopy; ANN twin of PointNet2SNN sets train_T = infer_T = 1.
+- train.py: builds pointnet2_snn / pointnet2_ann; val shares train's motion labels (fixes A3 double computation).
+- configs/a4_pointnet2.yaml (20 epochs, batch 2, N 16384); scripts/a4_memcheck.py (peak memory + step time for N 16384/8192 x batch 4/2); scripts/run_a3.py generalised (--tag, --models, --batch-size, --num-points).
+- tests/v2/test_pointnet2_snn.py: FPS, ball query, 3-NN, shapes + timestep trick + twin, overfit 10 synthetic frames > 90% for SNN and ANN (CPU). Harness end-to-end test covers pointnet2_snn/ann.
+Next (user, laptop GPU): python scripts/a4_memcheck.py; then pick batch/N; then smoke and full run.

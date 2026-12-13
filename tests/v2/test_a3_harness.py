@@ -70,10 +70,15 @@ def tiny_root(tmp_path):
     return tmp_path
 
 
-@pytest.mark.parametrize("model", ["pointwise_snn", "pointwise_ann"])
+P2 = {"npoints": [32, 16, 8], "radii_m": [5.0, 10.0, 20.0], "k": 8, "widths": [[16], [16], [32]],
+      "fp_widths": [[32], [16], [16]], "train_T": 1, "infer_T": 4}
+
+
+@pytest.mark.parametrize("model", ["pointwise_snn", "pointwise_ann", "pointnet2_snn", "pointnet2_ann"])
 def test_tiny_end_to_end_run(tiny_root, model):
+    extra = P2 if model.startswith("pointnet2") else {"num_steps": 4}
     cfg = {"run_name": f"t_{model}", "seed": 0, "device": "cpu",
-           "model": {"name": model, "num_steps": 4, "beta": 0.9},
+           "model": {"name": model, "beta": 0.9, **extra},
            "data": {"root": str(tiny_root), "config": str(tiny_root / "remap.yaml"),
                     "class_stats": str(tiny_root / "stats.json"), "num_points": 64, "num_workers": 0},
            "train": {"epochs": 2, "batch_size": 2, "lr": 0.01, "grad_clip": 1.0}}

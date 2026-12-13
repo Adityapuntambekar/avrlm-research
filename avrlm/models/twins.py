@@ -22,6 +22,9 @@ class _OutputIdentity(nn.Module):
 
 
 def make_ann_twin(snn_model: nn.Module) -> nn.Module:
+    for mod in snn_model.modules():       # drop membrane state from earlier forwards (not deep-copyable)
+        if isinstance(mod, snn.Leaky):
+            mod.reset_mem()
     twin = copy.deepcopy(snn_model)
 
     def swap(module):
