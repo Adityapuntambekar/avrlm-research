@@ -94,6 +94,84 @@ class SpikingMLP(nn.Module):
         return self.net(x)
 
 
+class Blend(nn.Module):
+    """3-NN inverse-distance interpolation: feat (B, C, S) -> (B, C, N). No parameters.
+    count_macs tells avrlm.energy.EnergyMeter the work (whole batch; the meter divides by B):
+    k multiply-adds per channel per output point."""
+
+    def forward(self, feat, idx, w):
+        return (gather(feat, idx) * w.unsqueeze(1)).sum(-1)
+
+    @staticmethod
+    def count_macs(inputs, output):
+        return output.numel() * inputs[1].shape[-1]             # whole batch: B * C * N * k
+
+
+def _sub_conv(conv, cols):
+    """A 1x1 conv holding the given input-channel columns of `conv` (no bias, as in SpikingMLP)."""
+    sub = type(conv)(len(cols), conv.out_channels, 1, bias=False).to(conv.weight.device, conv.weight.dtype)
+    with torch.no_grad():
+        sub.weight.copy_(conv.weight[:, cols])
+    return sub
+
+
+class SplitSA(nn.Module):
+    """First conv of an SA block, split by input kind (exact: a 1x1 conv is a sum over input channels).
+    `spk` sees only the gathered spikes; `stat` sees the time-invariant analog inputs (relative xyz,
+    and at level 0 the raw intensity) and is computed once per forward, then reused every timestep."""
+
+    def __init__(self, conv, n_spike):
+        super().__init__()
+        c_in = conv.in_channels
+        self.spk = _sub_conv(conv, list(range(n_spike))) if n_spike else None
+        self.stat = _sub_conv(conv, list(range(n_spike, c_in)))
+        self.cache = None
+
+    def forward(self, spikes, static):
+        if self.cache is None:
+            self.cache = self.stat(static)
+        return self.cache if self.spk is None else self.cache + self.spk(spikes)
+
+
+class SplitFP(nn.Module):
+    """First conv of an FP block. Original: conv(cat[blend(up), skip, (xyz)]). Here, exactly:
+    blend(conv_up(up)) + conv_skip(skip) [+ conv_stat(cat[skip, xyz]) when skip is analog].
+    conv_up runs on the S coarse points' spikes (cheap accumulates); the blend weights sum to 1
+    and both maps are linear, so W @ blend(up) == blend(W @ up)."""
+
+    def __init__(self, conv, c_up, skip_static):
+        super().__init__()
+        c_in = conv.in_channels
+        self.up = _sub_conv(conv, list(range(c_up)))
+        self.blend = Blend()
+        rest = list(range(c_up, c_in))
+        self.spk = None if skip_static else _sub_conv(conv, rest)
+        self.stat = _sub_conv(conv, rest) if skip_static else None
+        self.cache = None
+
+    def forward(self, up, idx, w, skip, static):
+        z = self.blend(self.up(up), idx, w)
+        if self.stat is not None:
+            if self.cache is None:
+                self.cache = self.stat(static)
+            return z + self.cache
+        return z + self.spk(skip)
+
+
+def split_spiking_inputs(model):
+    """Convert a trained PointNet2SNN in place so every synaptic layer after the input sees only
+    spikes, and time-invariant analog inputs are multiplied once per forward (see SplitSA, SplitFP).
+    The outputs are unchanged (tests/v2/test_split_exact.py). Returns the model."""
+    for i, mlp in enumerate(model.sa):
+        n_spike = 0 if i == 0 else mlp.net[0].in_channels - 3
+        mlp.net[0] = SplitSA(mlp.net[0], n_spike)
+    for lvl, mlp in enumerate(model.fp):
+        c_up = (model.sa[-1] if lvl == 0 else model.fp[lvl - 1]).net[-2].num_features
+        mlp.net[0] = SplitFP(mlp.net[0], c_up, skip_static=lvl == len(model.fp) - 1)
+    model.split = True
+    return model
+
+
 class PointNet2SNN(nn.Module):
     def __init__(self, n_classes=3, in_features=4, beta=0.9, threshold=0.5, train_T=1, infer_T=4,
                  npoints=(4096, 1024, 256), radii_m=(0.5, 1.0, 2.0), k=32, coord_scale_m=50.0,
@@ -118,6 +196,8 @@ class PointNet2SNN(nn.Module):
             c_up = w[-1]
         self.head = nn.Conv1d(c_up, n_classes, 1)
         self.readout_beta = readout_beta
+        self.fp_blend = nn.ModuleList(Blend() for _ in fp_widths)    # no parameters: checkpoints unchanged
+        self.split = False                                           # set by split_spiking_inputs
 
     @property
     def num_steps(self):
@@ -145,12 +225,16 @@ class PointNet2SNN(nn.Module):
         for mod in self.modules():
             if isinstance(mod, snn.Leaky):
                 mod.reset_mem()
+            elif isinstance(mod, (SplitSA, SplitFP)):
+                mod.cache = None
 
     def forward(self, x):
         self.reset_state()
         xyz = x[:, :3].transpose(1, 2).contiguous()                # (B, N, 3)
         feat0 = x[:, 3:]                                           # (B, extra, N)
         levels, interp = self._geometry(xyz)
+        if self.split:
+            return self._forward_split(x, feat0, levels, interp)
         mem = None
         T = self.num_steps
         acc = 0
@@ -164,9 +248,34 @@ class PointNet2SNN(nn.Module):
             up = f
             for lvl, ((idx, w), mlp) in enumerate(zip(interp, self.fp)):
                 skip = feats[-2 - lvl]
-                up = (gather(up, idx) * w.unsqueeze(1)).sum(-1)    # (B, C, N_level)
+                up = self.fp_blend[lvl](up, idx, w)                # (B, C, N_level)
                 parts = [up, skip] + ([x[:, :3]] if lvl == len(self.fp) - 1 else [])
                 up = mlp(torch.cat(parts, 1))
+            cur = self.head(up)
+            mem = cur if mem is None else self.readout_beta * mem + cur
+            acc = acc + mem
+        return (acc / T).unsqueeze(0)
+
+    def _forward_split(self, x, feat0, levels, interp):
+        """Same maths as forward(), after split_spiking_inputs: analog inputs only reach the cached
+        `stat` convs; everything recomputed per timestep sees spikes."""
+        static = []
+        for i, (pts, ci, cxyz, nb) in enumerate(levels):           # time-invariant analog inputs
+            rel = gather(pts.transpose(1, 2), nb) - cxyz.transpose(1, 2).unsqueeze(-1)
+            static.append(torch.cat([gather(feat0, nb), rel], 1) if i == 0 else rel)
+        fp_static = torch.cat([feat0, x[:, :3]], 1)                # skip of the last FP level + xyz
+        mem, acc, T = None, 0, self.num_steps
+        for _ in range(T):
+            feats, f = [None], None
+            for i, ((pts, ci, cxyz, nb), mlp) in enumerate(zip(levels, self.sa)):
+                z = mlp.net[0](None if i == 0 else gather(f, nb), static[i])
+                f = mlp.net[1:](z).amax(-1)
+                feats.append(f)
+            up = f
+            last = len(self.fp) - 1
+            for lvl, ((idx, w), mlp) in enumerate(zip(interp, self.fp)):
+                z = mlp.net[0](up, idx, w, feats[-2 - lvl], fp_static if lvl == last else None)
+                up = mlp.net[1:](z)
             cur = self.head(up)
             mem = cur if mem is None else self.readout_beta * mem + cur
             acc = acc + mem

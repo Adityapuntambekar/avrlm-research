@@ -1,0 +1,159 @@
+{
+  "what": "PointNet2SNN argmax changes vs full fp32 (same weights, same input)",
+  "checkpoint": "runs/a4quick_pointnet2_snn_s0/best.pt",
+  "frames": [
+    0,
+    125,
+    250,
+    375,
+    499
+  ],
+  "mean_argmax_changed_fraction": {
+    "conv_tf32_T1": 0.028125,
+    "conv_tf32_T4": 0.01512451171875,
+    "all_tf32_T1": 0.09219970703125,
+    "all_tf32_T4": 0.054248046875
+  },
+  "rows": [
+    {
+      "frame": 0,
+      "T": 1,
+      "setting": "conv_tf32",
+      "argmax_changed_fraction": 0.03179931640625,
+      "max_abs_logit_diff": 2.7671351432800293
+    },
+    {
+      "frame": 0,
+      "T": 1,
+      "setting": "all_tf32",
+      "argmax_changed_fraction": 0.1209716796875,
+      "max_abs_logit_diff": 5.057168960571289
+    },
+    {
+      "frame": 0,
+      "T": 4,
+      "setting": "conv_tf32",
+      "argmax_changed_fraction": 0.0186767578125,
+      "max_abs_logit_diff": 4.649319648742676
+    },
+    {
+      "frame": 0,
+      "T": 4,
+      "setting": "all_tf32",
+      "argmax_changed_fraction": 0.07318115234375,
+      "max_abs_logit_diff": 10.572595596313477
+    },
+    {
+      "frame": 125,
+      "T": 1,
+      "setting": "conv_tf32",
+      "argmax_changed_fraction": 0.0245361328125,
+      "max_abs_logit_diff": 2.9727609157562256
+    },
+    {
+      "frame": 125,
+      "T": 1,
+      "setting": "all_tf32",
+      "argmax_changed_fraction": 0.0770263671875,
+      "max_abs_logit_diff": 4.751223087310791
+    },
+    {
+      "frame": 125,
+      "T": 4,
+      "setting": "conv_tf32",
+      "argmax_changed_fraction": 0.013671875,
+      "max_abs_logit_diff": 3.722964286804199
+    },
+    {
+      "frame": 125,
+      "T": 4,
+      "setting": "all_tf32",
+      "argmax_changed_fraction": 0.04766845703125,
+      "max_abs_logit_diff": 9.348238945007324
+    },
+    {
+      "frame": 250,
+      "T": 1,
+      "setting": "conv_tf32",
+      "argmax_changed_fraction": 0.0296630859375,
+      "max_abs_logit_diff": 3.4658825397491455
+    },
+    {
+      "frame": 250,
+      "T": 1,
+      "setting": "all_tf32",
+      "argmax_changed_fraction": 0.08447265625,
+      "max_abs_logit_diff": 4.957855701446533
+    },
+    {
+      "frame": 250,
+      "T": 4,
+      "setting": "conv_tf32",
+      "argmax_changed_fraction": 0.0164794921875,
+      "max_abs_logit_diff": 4.173641681671143
+    },
+    {
+      "frame": 250,
+      "T": 4,
+      "setting": "all_tf32",
+      "argmax_changed_fraction": 0.0543212890625,
+      "max_abs_logit_diff": 11.24089241027832
+    },
+    {
+      "frame": 375,
+      "T": 1,
+      "setting": "conv_tf32",
+      "argmax_changed_fraction": 0.033447265625,
+      "max_abs_logit_diff": 3.1016347408294678
+    },
+    {
+      "frame": 375,
+      "T": 1,
+      "setting": "all_tf32",
+      "argmax_changed_fraction": 0.087890625,
+      "max_abs_logit_diff": 5.169740676879883
+    },
+    {
+      "frame": 375,
+      "T": 4,
+      "setting": "conv_tf32",
+      "argmax_changed_fraction": 0.01409912109375,
+      "max_abs_logit_diff": 4.892378330230713
+    },
+    {
+      "frame": 375,
+      "T": 4,
+      "setting": "all_tf32",
+      "argmax_changed_fraction": 0.04486083984375,
+      "max_abs_logit_diff": 10.909374237060547
+    },
+    {
+      "frame": 499,
+      "T": 1,
+      "setting": "conv_tf32",
+      "argmax_changed_fraction": 0.02117919921875,
+      "max_abs_logit_diff": 3.1169211864471436
+    },
+    {
+      "frame": 499,
+      "T": 1,
+      "setting": "all_tf32",
+      "argmax_changed_fraction": 0.09063720703125,
+      "max_abs_logit_diff": 4.863417148590088
+    },
+    {
+      "frame": 499,
+      "T": 4,
+      "setting": "conv_tf32",
+      "argmax_changed_fraction": 0.0126953125,
+      "max_abs_logit_diff": 3.935683250427246
+    },
+    {
+      "frame": 499,
+      "T": 4,
+      "setting": "all_tf32",
+      "argmax_changed_fraction": 0.05120849609375,
+      "max_abs_logit_diff": 10.484047889709473
+    }
+  ]
+}

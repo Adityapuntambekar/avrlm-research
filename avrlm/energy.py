@@ -56,6 +56,17 @@ CONSTANTS = {
               "SRAM = half of 10 pJ per 64-bit 8 KB SRAM access",
 }
 
+# 8-bit deployment variant (same source, 45 nm): int8 weights and activations, int32 accumulators
+# and membranes. MAC = 8-bit mult 0.2 + 32-bit add 0.1; AC = 32-bit add 0.1; weight read = 8 bits
+# of the 10 pJ / 64-bit SRAM access; membrane read/write stays 32-bit (5.0 pJ). A neuron update
+# (decay multiply + add on a 32-bit membrane) is priced as a 32-bit int mult + add (3.1 + 0.1),
+# which is conservative for the SNN. Activation reads are not counted (as in the 32-bit model).
+CONSTANTS_INT8 = dict(CONSTANTS, **{
+    "E_MAC_pJ": 0.3, "E_AC_pJ": 0.1, "E_WEIGHT_READ_pJ": 1.25, "E_NEURON_pJ": 3.2,
+    "source": "Horowitz ISSCC 2014 (45 nm): 8b mult 0.2, 32b add 0.1, 32b mult 3.1 pJ; "
+              "SRAM 10 pJ per 64-bit 8 KB access (1.25 pJ per 8-bit weight, 5.0 pJ per 32-bit membrane word)",
+})
+
 _SYNAPTIC_TYPES = (nn.Conv1d, nn.Conv2d, nn.Linear)
 
 
@@ -108,6 +119,10 @@ class EnergyMeter:
                 rec = _LayerCalls(name, "neuron", m)
                 self._layers.append(rec)
                 self._handles.append(m.register_forward_hook(self._make_neuron_hook(rec)))
+            elif hasattr(m, "count_macs"):      # parameter-free arithmetic, e.g. interpolation
+                rec = _LayerCalls(name, "extra", m)
+                self._layers.append(rec)
+                self._handles.append(m.register_forward_hook(self._make_extra_hook(rec)))
 
     # ---------------- hooks ----------------
     def _on_model_start(self, _module, args):
@@ -138,21 +153,40 @@ class EnergyMeter:
             rec.calls.append({"neurons": int(spk.numel()), "spikes": float(spk.sum())})
         return hook
 
+    def _make_extra_hook(self, rec: _LayerCalls):
+        def hook(m, inputs, output):
+            rec.calls.append({"macs": int(m.count_macs(inputs, output))})
+        return hook
+
     def detach(self):
         for h in self._handles:
             h.remove()
         self._handles.clear()
 
     # ---------------- report ----------------
-    def report(self) -> dict:
+    def report(self, constants: dict | None = None) -> dict:
+        """Per-layer table + totals for the last forward. `constants` (e.g. CONSTANTS_INT8) prices
+        the same counts with another energy table. Layers with count_macs (no weights) add their
+        MACs per call to the SNN and once to the ANN twin, with one 32-bit operand read per MAC."""
         B = max(self._batch or 1, 1)
-        k = self.k
+        k = dict(self.k, **(constants or {}))
+        e_wr = k.get("E_WEIGHT_READ_pJ", k["E_SRAM32_pJ"])
+        e_nu = k.get("E_NEURON_pJ", k["E_MAC_pJ"])
+        extra = {"snn_mac": 0.0, "ann_mac": 0.0}
         layers = []
         T = max((len(r.calls) for r in self._layers if r.kind == "synaptic"), default=0)
         tot = {"snn_mac": 0.0, "snn_ac": 0.0, "snn_neuron_updates": 0.0, "snn_weight_reads": 0.0,
                "snn_membrane_accesses": 0.0, "ann_mac": 0.0}
         for rec in self._layers:
             if not rec.calls:
+                continue
+            if rec.kind == "extra":
+                snn_m = sum(c["macs"] for c in rec.calls) / B
+                ann_m = rec.calls[0]["macs"] / B
+                layers.append({"layer": rec.name, "type": type(rec.module).__name__, "timesteps": len(rec.calls),
+                               "input": "parameter-free MACs", "snn_mac": snn_m, "snn_ac": 0.0, "ann_mac": ann_m})
+                extra["snn_mac"] += snn_m
+                extra["ann_mac"] += ann_m
                 continue
             if rec.kind == "synaptic":
                 m = rec.module
@@ -170,7 +204,7 @@ class EnergyMeter:
                     ac = 0.0
                     mac = dense * (1 if (self.cache_static_input and static) else len(rec.calls))
                     rate = None
-                r_star = (k["E_MAC_pJ"] + k["E_SRAM32_pJ"]) / (len(rec.calls) * (k["E_AC_pJ"] + k["E_SRAM32_pJ"]))
+                r_star = (k["E_MAC_pJ"] + e_wr) / (len(rec.calls) * (k["E_AC_pJ"] + e_wr))
                 layers.append({
                     "layer": rec.name, "type": type(m).__name__, "timesteps": len(rec.calls),
                     "input": "spikes" if binary else ("analog, static" if static else "analog"),
@@ -190,10 +224,14 @@ class EnergyMeter:
                 tot["snn_neuron_updates"] += updates
                 tot["snn_membrane_accesses"] += 2 * updates
 
-        e_snn_ops = (tot["snn_mac"] + tot["snn_neuron_updates"]) * k["E_MAC_pJ"] + tot["snn_ac"] * k["E_AC_pJ"]
-        e_snn_mem = e_snn_ops + k["E_SRAM32_pJ"] * (tot["snn_weight_reads"] + tot["snn_membrane_accesses"])
-        e_ann_ops = tot["ann_mac"] * k["E_MAC_pJ"]
-        e_ann_mem = e_ann_ops + k["E_SRAM32_pJ"] * tot["ann_mac"]
+        e_snn_ops = (tot["snn_mac"] * k["E_MAC_pJ"] + tot["snn_neuron_updates"] * e_nu + tot["snn_ac"] * k["E_AC_pJ"]
+                     + extra["snn_mac"] * k["E_MAC_pJ"])
+        e_snn_mem = (e_snn_ops + e_wr * tot["snn_weight_reads"] + k["E_SRAM32_pJ"] * tot["snn_membrane_accesses"]
+                     + k["E_SRAM32_pJ"] * extra["snn_mac"])
+        e_ann_ops = (tot["ann_mac"] + extra["ann_mac"]) * k["E_MAC_pJ"]
+        e_ann_mem = e_ann_ops + e_wr * tot["ann_mac"] + k["E_SRAM32_pJ"] * extra["ann_mac"]
+        tot["snn_mac_parameter_free"] = extra["snn_mac"]
+        tot["ann_mac_parameter_free"] = extra["ann_mac"]
         hidden = [l for l in layers if "output_firing_rate" in l]
         totals = dict(tot, timesteps=T,
                       snn_energy_ops_pJ=e_snn_ops, snn_energy_mem_pJ=e_snn_mem,

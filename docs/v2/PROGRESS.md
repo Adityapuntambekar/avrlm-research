@@ -175,3 +175,31 @@ Next: stop here per the handout. Aditya + paper chat rethink the A5 story before
 
 ## Open question for the paper chat (2026-12-14)
 - A5 go/no-go was NO-GO at 0.1 m voxels: 73% of voxels are "new" every sweep (results/a5/gonogo_events.json). Options to discuss (none tried): coarser event voxels (0.5 m gave 8-18% ON on 3 frames, results/a5/gonogo_diagnostic.json), events over k>1 sweeps / persistence, distance-dependent voxels, or a different energy story. Any change to the rule or the voxel size is Aditya's call.
+
+### HANDOFF — A4 energy fixes (exact rewrite, T sweep, 8-bit) — 2026-12-14
+Status: DONE up to (not including) the firing-rate penalty, as agreed with the paper chat. No retraining; checkpoint runs/a4quick_pointnet2_snn_s0/best.pt (trained with train_T=1).
+1) Inference-T sweep (results/a4/tsweep.json; all 500 test scans of seq 02, same sampled points for every T; energy = A1 meter, 32-bit, mean of 10 scans, blending NOT counted in this file):
+- T=1: mIoU 0.550 (drivable 0.653, static 0.879, dynamic 0.119); SNN/twin with memory 0.49; firing 0.310
+- T=2: mIoU 0.566 (0.667 / 0.894 / 0.135); SNN/twin 0.99; firing 0.332
+- T=4: mIoU 0.573 (0.675 / 0.903 / 0.142); SNN/twin 2.02; firing 0.351
+2) Exact rewrite `split_spiking_inputs` (avrlm/models/pointnet2_snn.py): first conv of each block split into a spike part (accumulates every timestep) and a time-invariant analog part (relative xyz, raw intensity, xyz skip; multiplied once per forward and cached); decoder applies the conv to the coarse points' spikes before the 3-NN blend (W @ blend(up) == blend(W @ up)). Same weights, no new parameters. tests/v2/test_split_exact.py: identical outputs at T=1/2/4 and for the ANN twin; after the split only cached layers see analog input. On real scans (results/a4/energy_compare.json "exactness_on_real_scans"): argmax agreement 1.0, max logit difference 0.0, with TF32 off.
+3) Energy meter (avrlm/energy.py): parameter-free arithmetic (3-NN blend) now counted via `count_macs` (per timestep for the SNN, once for the twin, one 32-bit operand read per MAC); `report(constants=CONSTANTS_INT8)` prices the same counts at 8 bit (int8 weights/activations, int32 accumulators + membranes, neuron update priced as 32-bit int mult+add; documented in the file). Default 32-bit numbers unchanged for models without a blend.
+Key numbers (results/a4/energy_compare.json; 10 test scans; SNN / ANN twin of the same structure, energy with memory per frame):
+| variant | T | fp32 SNN uJ | fp32 SNN/twin | int8 SNN uJ | int8 SNN/twin |
+|---|---|---|---|---|---|
+| original | 4 | 47,978 | 2.03 | 10,318 | 2.67 |
+| split | 4 | 21,224 | 1.05 | 6,327 | 1.91 |
+| original | 2 | 23,647 | 1.00 | 5,081 | 1.32 |
+| split | 2 | 10,366 | 0.51 | 3,096 | 0.94 |
+| original | 1 | 11,586 | 0.49 | 2,486 | 0.64 |
+| split | 1 | 5,082 | 0.25 | 1,514 | 0.46 |
+Twin of the same structure: 23,684 uJ (original) / 20,286 uJ (split, conv-before-blend is exact for the twin too) at fp32; 3,862 / 3,308 uJ at int8.
+- SNN analog MACs fall from 3.36 G (results/a4quick) to 0.035 G per frame after the split (energy_compare, split T=1).
+- Where the split T=1 SNN's energy goes (computed from energy_compare.json counts x constants): fp32 weight reads 73%, accumulates 12%, membrane accesses 7%; int8 weight reads 61%, membrane accesses 23%, neuron updates 7%.
+Caveats for the paper (must appear in the text):
+- **Uncounted cost:** geometry (FPS, ball query, 3-NN search, distance matrices), activation reads and max-pooling are not counted for either network. Same for both, so the ratio is fair, but absolute uJ are lower bounds.
+- **1-timestep caveat:** at T=1 every spiking layer is a binary-activation layer with a leak that never acts; the saving vs the twin then comes from binary activations + sparsity, not temporal dynamics. Say so; T=1 costs 0.023 mIoU and 0.023 dynamic IoU vs T=4 (tsweep.json).
+- **Memory model dominates:** one weight read per synaptic op, no reuse (A1 rule). 61-74% of the split SNN's energy is weight reads; a weight-stationary accelerator would cut both networks' reads. Report sensitivity to this assumption.
+- **8-bit = pricing only:** accuracy at int8 is not measured. Numerical sensitivity is real (results/a4/rounding_sensitivity.json, 5 test scans, argmax changes vs full fp32): PyTorch-default TF32 convolutions change 2.8% (T=1) / 1.5% (T=4) of point predictions; TF32 also in matmuls (which moves torch.cdist, i.e. the neighbours picked) changes 9.2% / 5.4%. Overall accuracy is stable despite the flips (results/a4/tsweep_fp32.json, full fp32, all 500 scans: T=1 mIoU 0.550, dynamic 0.119; T=4 mIoU 0.572, dynamic 0.139 vs 0.573 / 0.142 with default TF32 convs in tsweep.json), so the flips are on borderline points. Measure int8 accuracy before claiming it; geometry should stay in fp32.
+- tsweep.json: PyTorch default (TF32 convs); tsweep_fp32.json and energy_compare.json: full fp32. tsweep_fp32.json counts the 3-NN blend (SNN/twin 0.49 at T=1, 2.03 at T=4); tsweep.json does not.
+Next (paper chat to confirm): firing-rate penalty retrain (~30 min), then the full A4 run with the chosen T.
