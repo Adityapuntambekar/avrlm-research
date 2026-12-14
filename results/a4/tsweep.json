@@ -1,0 +1,88 @@
+{
+  "checkpoint": "runs/a4quick_pointnet2_snn_s0/best.pt",
+  "config": "configs/a4_pointnet2.yaml",
+  "train_T": 1,
+  "test_frames": 500,
+  "eval_points": "sampled points, identical for every T (fixed seed, no workers)",
+  "energy_note": "A1 EnergyMeter (32-bit constants), mean over every energy_every-th test scan; geometry (FPS, ball query, 3-NN) and interpolation not counted",
+  "energy_every": 50,
+  "rows": [
+    {
+      "T": 1,
+      "miou": 0.5503356233932494,
+      "iou": {
+        "drivable": 0.653250265606677,
+        "static": 0.8786415246952993,
+        "dynamic": 0.11911507987777213
+      },
+      "energy_frames": 10,
+      "energy_per_frame_mean": {
+        "snn_mac": 839909376.0,
+        "snn_ac": 494132623.2,
+        "snn_neuron_updates": 35127296.0,
+        "snn_weight_reads": 1334041999.2,
+        "snn_membrane_accesses": 70254592.0,
+        "ann_mac": 2456813568.0,
+        "snn_energy_ops_pJ": 4469888052.08,
+        "snn_energy_mem_pJ": 11491371008.08,
+        "ann_energy_ops_pJ": 11301342412.8,
+        "ann_energy_mem_pJ": 23585410252.799995,
+        "mean_firing_rate": 0.31037683566411334,
+        "snn_over_ann_ops": 0.39551832771807405,
+        "snn_over_ann_mem": 0.4872237067284329
+      }
+    },
+    {
+      "T": 2,
+      "miou": 0.565454485728793,
+      "iou": {
+        "drivable": 0.6672842253494593,
+        "static": 0.8935949159718687,
+        "dynamic": 0.13548431586505114
+      },
+      "energy_frames": 10,
+      "energy_per_frame_mean": {
+        "snn_mac": 1679818752.0,
+        "snn_ac": 1068331442.9,
+        "snn_neuron_updates": 70254592.0,
+        "snn_weight_reads": 2748150194.9,
+        "snn_membrane_accesses": 140509184.0,
+        "ann_mac": 2456813568.0,
+        "snn_energy_ops_pJ": 9011835681.01,
+        "snn_energy_mem_pJ": 23455132575.51,
+        "ann_energy_ops_pJ": 11301342412.8,
+        "ann_energy_mem_pJ": 23585410252.799995,
+        "mean_firing_rate": 0.33249315301577254,
+        "snn_over_ann_ops": 0.7974128516629243,
+        "snn_over_ann_mem": 0.9944763446599564
+      }
+    },
+    {
+      "T": 4,
+      "miou": 0.5732743681957324,
+      "iou": {
+        "drivable": 0.6745588341972917,
+        "static": 0.9028318537130812,
+        "dynamic": 0.14243241667682427
+      },
+      "energy_frames": 10,
+      "energy_per_frame_mean": {
+        "snn_mac": 3359637504.0,
+        "snn_ac": 2251780178.5,
+        "snn_neuron_updates": 140509184.0,
+        "snn_weight_reads": 5611417682.5,
+        "snn_membrane_accesses": 281018368.0,
+        "ann_mac": 2456813568.0,
+        "snn_energy_ops_pJ": 18127276925.45,
+        "snn_energy_mem_pJ": 47589457177.95,
+        "ann_energy_ops_pJ": 11301342412.8,
+        "ann_energy_mem_pJ": 23585410252.799995,
+        "mean_firing_rate": 0.3511914078394572,
+        "snn_over_ann_ops": 1.6039932481754458,
+        "snn_over_ann_mem": 2.0177498151553377
+      }
+    }
+  ],
+  "minutes": 19.405160971482594,
+  "created": "2026-12-14 19:55:34"
+}

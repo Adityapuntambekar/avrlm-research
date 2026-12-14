@@ -1,0 +1,64 @@
+{
+  "checkpoint": "runs/a4quick_pointnet2_snn_s0/best.pt",
+  "tf32": false,
+  "config": "configs/a4_pointnet2.yaml",
+  "train_T": 1,
+  "test_frames": 500,
+  "eval_points": "sampled points, identical for every T (fixed seed, no workers)",
+  "energy_note": "A1 EnergyMeter (32-bit constants), mean over every energy_every-th test scan; geometry (FPS, ball query, 3-NN search) not counted; 3-NN blend IS counted in this file (snn_mac_parameter_free); results/a4/tsweep.json does not count it",
+  "energy_every": 50,
+  "rows": [
+    {
+      "T": 1,
+      "miou": 0.550297034067487,
+      "iou": {
+        "drivable": 0.6531861777936651,
+        "static": 0.8786605238212337,
+        "dynamic": 0.11904440058756206
+      },
+      "energy_frames": 10,
+      "energy_per_frame_mean": {
+        "snn_mac": 839909376.0,
+        "snn_ac": 494214020.9,
+        "snn_neuron_updates": 35127296.0,
+        "snn_weight_reads": 1334123396.9,
+        "snn_membrane_accesses": 70254592.0,
+        "ann_mac": 2456813568.0,
+        "snn_energy_ops_pJ": 4516989943.61,
+        "snn_energy_mem_pJ": 11589997968.109999,
+        "ann_energy_ops_pJ": 11348371046.399998,
+        "ann_energy_mem_pJ": 23683556966.4,
+        "mean_firing_rate": 0.31038421869277955,
+        "snn_over_ann_ops": 0.3980298075504773,
+        "snn_over_ann_mem": 0.4893689737801123
+      }
+    },
+    {
+      "T": 4,
+      "miou": 0.5723123843641246,
+      "iou": {
+        "drivable": 0.6748861749551598,
+        "static": 0.9028733695845126,
+        "dynamic": 0.13917760855270137
+      },
+      "energy_frames": 10,
+      "energy_per_frame_mean": {
+        "snn_mac": 3359637504.0,
+        "snn_ac": 2251889133.9,
+        "snn_neuron_updates": 140509184.0,
+        "snn_weight_reads": 5611526637.9,
+        "snn_membrane_accesses": 281018368.0,
+        "ann_mac": 2456813568.0,
+        "snn_energy_ops_pJ": 18315489519.71,
+        "snn_energy_mem_pJ": 47982686869.21001,
+        "ann_energy_ops_pJ": 11348371046.399998,
+        "ann_energy_mem_pJ": 23683556966.4,
+        "mean_firing_rate": 0.35119769593079886,
+        "snn_over_ann_ops": 1.613931148781054,
+        "snn_over_ann_mem": 2.0259915745461425
+      }
+    }
+  ],
+  "minutes": 13.098754064242046,
+  "created": "2026-12-14 20:11:25"
+}
