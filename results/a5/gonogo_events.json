@@ -1,0 +1,2468 @@
+{
+  "question": "Feed only ON events (voxels newly occupied vs the pose-aligned previous sweep): does energy with memory drop >= 5x while >= 70% of moving points are events?",
+  "decision": "NO-GO",
+  "rule": {
+    "energy_mem_ratio_max": 0.2,
+    "dynamic_recall_min": 0.7
+  },
+  "energy_mem_ratio_on_over_full": 0.999581890308996,
+  "energy_ops_ratio_on_over_full": 0.9998325300309925,
+  "dynamic_recall_in_on": 0.7541736353960773,
+  "dynamic_recall_in_on_mean_per_frame": 0.7728403440418394,
+  "mean_per_frame": {
+    "full": {
+      "points_fed": 16384.0,
+      "firing_rate": 0.35144162454207745,
+      "energy_ops_uJ": 18129.452826586996,
+      "energy_mem_uJ": 47603.72141873701
+    },
+    "on": {
+      "points_fed": 16384.0,
+      "firing_rate": 0.3503731274207433,
+      "energy_ops_uJ": 18126.416687684003,
+      "energy_mem_uJ": 47583.817841483986
+    },
+    "on_voxels": 37736.66,
+    "off_voxels": 37722.43,
+    "points_after_voxel": 51893.71
+  },
+  "iou_full_scan": {
+    "miou": 0.5772869446956601,
+    "iou": {
+      "drivable": 0.6751190288319244,
+      "static": 0.9040104786106856,
+      "dynamic": 0.1527313266443701
+    }
+  },
+  "iou_on_points": {
+    "miou": 0.5807821806568524,
+    "iou": {
+      "drivable": 0.6931471588149587,
+      "static": 0.8859560317258117,
+      "dynamic": 0.1632433514297866
+    }
+  },
+  "iou_full_scan_restricted_to_on_voxels": {
+    "drivable": 0.6919363081309341,
+    "static": 0.888557728892471,
+    "dynamic": 0.1632825070875795
+  },
+  "notes": [
+    "Checkpoint trained on full scans, not on events: accuracy on the ON set is a lower bound.",
+    "Energy from avrlm/energy.py EnergyMeter (A1), one eval forward per input, infer_T timesteps; energy_mem includes weight reads and membrane accesses.",
+    "Dynamic recall counts every raw ground-truth dynamic point inside the crop whose 0.1 m voxel is ON, pooled over frames.",
+    "ON input = one point per ON voxel, capped at N (random subset), never padded; full input = sample_points as in training.",
+    "IoU pooled over frames on the points fed (ignore label excluded)."
+  ],
+  "checkpoint": "runs/a4quick_pointnet2_snn_s0/best.pt",
+  "config": "configs/a4_pointnet2.yaml",
+  "sequence": "02",
+  "frames": [
+    1,
+    6,
+    11,
+    16,
+    21,
+    26,
+    31,
+    36,
+    41,
+    46,
+    51,
+    56,
+    61,
+    66,
+    71,
+    76,
+    81,
+    87,
+    92,
+    97,
+    102,
+    107,
+    112,
+    117,
+    122,
+    127,
+    132,
+    137,
+    142,
+    147,
+    152,
+    157,
+    162,
+    167,
+    172,
+    177,
+    182,
+    187,
+    192,
+    197,
+    202,
+    207,
+    212,
+    217,
+    222,
+    227,
+    232,
+    237,
+    242,
+    247,
+    253,
+    258,
+    263,
+    268,
+    273,
+    278,
+    283,
+    288,
+    293,
+    298,
+    303,
+    308,
+    313,
+    318,
+    323,
+    328,
+    333,
+    338,
+    343,
+    348,
+    353,
+    358,
+    363,
+    368,
+    373,
+    378,
+    383,
+    388,
+    393,
+    398,
+    403,
+    408,
+    413,
+    419,
+    424,
+    429,
+    434,
+    439,
+    444,
+    449,
+    454,
+    459,
+    464,
+    469,
+    474,
+    479,
+    484,
+    489,
+    494,
+    499
+  ],
+  "device": "cuda",
+  "torch": "2.13.0+cu126",
+  "minutes": 2.79170184135437,
+  "created": "2026-12-14 19:18:35",
+  "per_frame": [
+    {
+      "frame": 1,
+      "scan": "000002",
+      "points_after_voxel": 47786,
+      "on_voxels": 41061,
+      "off_voxels": 41008,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1152,
+      "dynamic_points_in_on": 1084,
+      "full": {
+        "mean_firing_rate": 0.34748801589012146,
+        "snn_energy_ops_pJ": 18108100518.8,
+        "snn_energy_mem_pJ": 47463745178.8,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34816292524337766,
+        "snn_energy_ops_pJ": 18111754228.1,
+        "snn_energy_mem_pJ": 47487697273.1,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 6,
+      "scan": "000007",
+      "points_after_voxel": 48746,
+      "on_voxels": 40830,
+      "off_voxels": 40689,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 2365,
+      "dynamic_points_in_on": 1785,
+      "full": {
+        "mean_firing_rate": 0.34856974681218467,
+        "snn_energy_ops_pJ": 18117626762.3,
+        "snn_energy_mem_pJ": 47526194997.3,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3476885437965393,
+        "snn_energy_ops_pJ": 18107230092.8,
+        "snn_energy_mem_pJ": 47458039052.8,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 11,
+      "scan": "000012",
+      "points_after_voxel": 49533,
+      "on_voxels": 42325,
+      "off_voxels": 42455,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 2835,
+      "dynamic_points_in_on": 2035,
+      "full": {
+        "mean_firing_rate": 0.34855614105860394,
+        "snn_energy_ops_pJ": 18116290715.899998,
+        "snn_energy_mem_pJ": 47517436470.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34861116607983905,
+        "snn_energy_ops_pJ": 18117734167.399998,
+        "snn_energy_mem_pJ": 47526899097.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 16,
+      "scan": "000017",
+      "points_after_voxel": 49685,
+      "on_voxels": 42575,
+      "off_voxels": 42436,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 2300,
+      "dynamic_points_in_on": 1653,
+      "full": {
+        "mean_firing_rate": 0.34910665154457093,
+        "snn_energy_ops_pJ": 18118293842.3,
+        "snn_energy_mem_pJ": 47530568077.3,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3487338602542877,
+        "snn_energy_ops_pJ": 18117234125.6,
+        "snn_energy_mem_pJ": 47523621045.6,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 21,
+      "scan": "000022",
+      "points_after_voxel": 49585,
+      "on_voxels": 40843,
+      "off_voxels": 41007,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 2085,
+      "dynamic_points_in_on": 1440,
+      "full": {
+        "mean_firing_rate": 0.34898678461710614,
+        "snn_energy_ops_pJ": 18118529129.3,
+        "snn_energy_mem_pJ": 47532110514.3,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3482106844584147,
+        "snn_energy_ops_pJ": 18110549745.5,
+        "snn_energy_mem_pJ": 47479801220.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 26,
+      "scan": "000027",
+      "points_after_voxel": 48895,
+      "on_voxels": 37396,
+      "off_voxels": 37596,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1567,
+      "dynamic_points_in_on": 1172,
+      "full": {
+        "mean_firing_rate": 0.3493961691856384,
+        "snn_energy_ops_pJ": 18120972550.1,
+        "snn_energy_mem_pJ": 47548128495.1,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3496637801329295,
+        "snn_energy_ops_pJ": 18126628441.7,
+        "snn_energy_mem_pJ": 47585206006.7,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 31,
+      "scan": "000032",
+      "points_after_voxel": 48898,
+      "on_voxels": 40030,
+      "off_voxels": 39988,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1998,
+      "dynamic_points_in_on": 1351,
+      "full": {
+        "mean_firing_rate": 0.35021074016888937,
+        "snn_energy_ops_pJ": 18124677600.8,
+        "snn_energy_mem_pJ": 47572417160.8,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3502209464708964,
+        "snn_energy_ops_pJ": 18124936212.2,
+        "snn_energy_mem_pJ": 47574112502.2,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 36,
+      "scan": "000037",
+      "points_after_voxel": 48284,
+      "on_voxels": 39477,
+      "off_voxels": 39273,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1417,
+      "dynamic_points_in_on": 1094,
+      "full": {
+        "mean_firing_rate": 0.3509133736292521,
+        "snn_energy_ops_pJ": 18127380340.399998,
+        "snn_energy_mem_pJ": 47590135120.399994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.351011860370636,
+        "snn_energy_ops_pJ": 18131849071.7,
+        "snn_energy_mem_pJ": 47619430136.7,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 41,
+      "scan": "000042",
+      "points_after_voxel": 48785,
+      "on_voxels": 39149,
+      "off_voxels": 39094,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1275,
+      "dynamic_points_in_on": 1002,
+      "full": {
+        "mean_firing_rate": 0.35096890330314634,
+        "snn_energy_ops_pJ": 18128984282.6,
+        "snn_energy_mem_pJ": 47600649852.6,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3495714207490285,
+        "snn_energy_ops_pJ": 18121777938.5,
+        "snn_energy_mem_pJ": 47553408263.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 46,
+      "scan": "000047",
+      "points_after_voxel": 48799,
+      "on_voxels": 38280,
+      "off_voxels": 38315,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1026,
+      "dynamic_points_in_on": 746,
+      "full": {
+        "mean_firing_rate": 0.3515845358371735,
+        "snn_energy_ops_pJ": 18132109026.8,
+        "snn_energy_mem_pJ": 47621134286.8,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.350627734263738,
+        "snn_energy_ops_pJ": 18128067354.5,
+        "snn_energy_mem_pJ": 47594638879.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 51,
+      "scan": "000052",
+      "points_after_voxel": 48915,
+      "on_voxels": 39474,
+      "off_voxels": 39495,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 769,
+      "dynamic_points_in_on": 602,
+      "full": {
+        "mean_firing_rate": 0.35177308122316997,
+        "snn_energy_ops_pJ": 18133922540.3,
+        "snn_energy_mem_pJ": 47633022875.3,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3505946973959605,
+        "snn_energy_ops_pJ": 18124830036.5,
+        "snn_energy_mem_pJ": 47573416461.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 56,
+      "scan": "000057",
+      "points_after_voxel": 49205,
+      "on_voxels": 36136,
+      "off_voxels": 35882,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1160,
+      "dynamic_points_in_on": 897,
+      "full": {
+        "mean_firing_rate": 0.3512106438477834,
+        "snn_energy_ops_pJ": 18128731446.5,
+        "snn_energy_mem_pJ": 47598992371.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3510563373565674,
+        "snn_energy_ops_pJ": 18131523227.6,
+        "snn_energy_mem_pJ": 47617294047.6,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 61,
+      "scan": "000062",
+      "points_after_voxel": 49308,
+      "on_voxels": 34279,
+      "off_voxels": 34381,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1048,
+      "dynamic_points_in_on": 854,
+      "full": {
+        "mean_firing_rate": 0.3515555461247762,
+        "snn_energy_ops_pJ": 18129417762.2,
+        "snn_energy_mem_pJ": 47603491552.2,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3504182040691376,
+        "snn_energy_ops_pJ": 18130516373.3,
+        "snn_energy_mem_pJ": 47610693558.3,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 66,
+      "scan": "000067",
+      "points_after_voxel": 49715,
+      "on_voxels": 34680,
+      "off_voxels": 34838,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 938,
+      "dynamic_points_in_on": 743,
+      "full": {
+        "mean_firing_rate": 0.3518158237139384,
+        "snn_energy_ops_pJ": 18128273996.3,
+        "snn_energy_mem_pJ": 47595993531.3,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35006728370984397,
+        "snn_energy_ops_pJ": 18123688011.2,
+        "snn_energy_mem_pJ": 47565929851.2,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 71,
+      "scan": "000072",
+      "points_after_voxel": 49665,
+      "on_voxels": 34366,
+      "off_voxels": 34255,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 578,
+      "dynamic_points_in_on": 524,
+      "full": {
+        "mean_firing_rate": 0.35218936403592427,
+        "snn_energy_ops_pJ": 18133383488.899998,
+        "snn_energy_mem_pJ": 47629489093.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35088441570599876,
+        "snn_energy_ops_pJ": 18131277632.899998,
+        "snn_energy_mem_pJ": 47615684037.899994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 76,
+      "scan": "000077",
+      "points_after_voxel": 49886,
+      "on_voxels": 34284,
+      "off_voxels": 34027,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 492,
+      "dynamic_points_in_on": 440,
+      "full": {
+        "mean_firing_rate": 0.35307811697324115,
+        "snn_energy_ops_pJ": 18141373079.6,
+        "snn_energy_mem_pJ": 47681865299.6,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3514955461025238,
+        "snn_energy_ops_pJ": 18132248596.1,
+        "snn_energy_mem_pJ": 47622049241.1,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 81,
+      "scan": "000082",
+      "points_after_voxel": 49903,
+      "on_voxels": 33303,
+      "off_voxels": 33364,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 845,
+      "dynamic_points_in_on": 687,
+      "full": {
+        "mean_firing_rate": 0.35265392263730366,
+        "snn_energy_ops_pJ": 18136969723.399998,
+        "snn_energy_mem_pJ": 47652998853.399994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3512378772099813,
+        "snn_energy_ops_pJ": 18131883325.7,
+        "snn_energy_mem_pJ": 47619654690.7,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 87,
+      "scan": "000088",
+      "points_after_voxel": 49717,
+      "on_voxels": 30540,
+      "off_voxels": 30547,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 809,
+      "dynamic_points_in_on": 689,
+      "full": {
+        "mean_firing_rate": 0.35184654394785564,
+        "snn_energy_ops_pJ": 18129776805.5,
+        "snn_energy_mem_pJ": 47605845280.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3508861760298411,
+        "snn_energy_ops_pJ": 18131395073.0,
+        "snn_energy_mem_pJ": 47616453923.0,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 92,
+      "scan": "000093",
+      "points_after_voxel": 49708,
+      "on_voxels": 33443,
+      "off_voxels": 33424,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 799,
+      "dynamic_points_in_on": 660,
+      "full": {
+        "mean_firing_rate": 0.35075949827829994,
+        "snn_energy_ops_pJ": 18123460505.6,
+        "snn_energy_mem_pJ": 47564438425.6,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35061372121175133,
+        "snn_energy_ops_pJ": 18133213802.0,
+        "snn_energy_mem_pJ": 47628376702.0,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 97,
+      "scan": "000098",
+      "points_after_voxel": 50565,
+      "on_voxels": 40001,
+      "off_voxels": 40116,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1122,
+      "dynamic_points_in_on": 955,
+      "full": {
+        "mean_firing_rate": 0.35088510711987814,
+        "snn_energy_ops_pJ": 18128735368.7,
+        "snn_energy_mem_pJ": 47599018083.7,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35031437277793886,
+        "snn_energy_ops_pJ": 18124025707.399998,
+        "snn_energy_mem_pJ": 47568143637.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 102,
+      "scan": "000103",
+      "points_after_voxel": 49818,
+      "on_voxels": 35824,
+      "off_voxels": 35573,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1264,
+      "dynamic_points_in_on": 961,
+      "full": {
+        "mean_firing_rate": 0.351091068983078,
+        "snn_energy_ops_pJ": 18127644870.2,
+        "snn_energy_mem_pJ": 47591869260.2,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35021925369898477,
+        "snn_energy_ops_pJ": 18129953457.5,
+        "snn_energy_mem_pJ": 47607003332.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 107,
+      "scan": "000108",
+      "points_after_voxel": 50133,
+      "on_voxels": 33241,
+      "off_voxels": 33072,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1289,
+      "dynamic_points_in_on": 924,
+      "full": {
+        "mean_firing_rate": 0.35197385350863136,
+        "snn_energy_ops_pJ": 18132182206.7,
+        "snn_energy_mem_pJ": 47621614021.7,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3504716436068217,
+        "snn_energy_ops_pJ": 18131201710.7,
+        "snn_energy_mem_pJ": 47615186325.7,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 112,
+      "scan": "000113",
+      "points_after_voxel": 50261,
+      "on_voxels": 37347,
+      "off_voxels": 37215,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1590,
+      "dynamic_points_in_on": 1065,
+      "full": {
+        "mean_firing_rate": 0.35082341035207115,
+        "snn_energy_ops_pJ": 18125800081.7,
+        "snn_energy_mem_pJ": 47579775646.7,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34961478114128114,
+        "snn_energy_ops_pJ": 18120554501.0,
+        "snn_energy_mem_pJ": 47545387951.0,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 117,
+      "scan": "000118",
+      "points_after_voxel": 50531,
+      "on_voxels": 37600,
+      "off_voxels": 37421,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1654,
+      "dynamic_points_in_on": 1115,
+      "full": {
+        "mean_firing_rate": 0.3502309461434682,
+        "snn_energy_ops_pJ": 18120916164.2,
+        "snn_energy_mem_pJ": 47547758854.2,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3489292760690053,
+        "snn_energy_ops_pJ": 18119282018.0,
+        "snn_energy_mem_pJ": 47537046118.0,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 122,
+      "scan": "000123",
+      "points_after_voxel": 50819,
+      "on_voxels": 36008,
+      "off_voxels": 35875,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1199,
+      "dynamic_points_in_on": 887,
+      "full": {
+        "mean_firing_rate": 0.3502083599567413,
+        "snn_energy_ops_pJ": 18122053022.6,
+        "snn_energy_mem_pJ": 47555211592.6,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34914168119430544,
+        "snn_energy_ops_pJ": 18121532036.899998,
+        "snn_energy_mem_pJ": 47551796241.899994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 127,
+      "scan": "000128",
+      "points_after_voxel": 50888,
+      "on_voxels": 33257,
+      "off_voxels": 33196,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 944,
+      "dynamic_points_in_on": 748,
+      "full": {
+        "mean_firing_rate": 0.3505274474620819,
+        "snn_energy_ops_pJ": 18124249067.6,
+        "snn_energy_mem_pJ": 47569607887.6,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3491101404031118,
+        "snn_energy_ops_pJ": 18121306015.399998,
+        "snn_energy_mem_pJ": 47550314545.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 132,
+      "scan": "000133",
+      "points_after_voxel": 50703,
+      "on_voxels": 35432,
+      "off_voxels": 35601,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1375,
+      "dynamic_points_in_on": 940,
+      "full": {
+        "mean_firing_rate": 0.35047725041707356,
+        "snn_energy_ops_pJ": 18122699944.399998,
+        "snn_energy_mem_pJ": 47559452524.399994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3491604566574097,
+        "snn_energy_ops_pJ": 18120044926.399998,
+        "snn_energy_mem_pJ": 47542047406.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 137,
+      "scan": "000138",
+      "points_after_voxel": 50909,
+      "on_voxels": 36822,
+      "off_voxels": 36676,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 817,
+      "dynamic_points_in_on": 588,
+      "full": {
+        "mean_firing_rate": 0.350457763671875,
+        "snn_energy_ops_pJ": 18121500005.899998,
+        "snn_energy_mem_pJ": 47551586260.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3483348886171977,
+        "snn_energy_ops_pJ": 18114255285.8,
+        "snn_energy_mem_pJ": 47504093095.8,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 142,
+      "scan": "000143",
+      "points_after_voxel": 51191,
+      "on_voxels": 37094,
+      "off_voxels": 37026,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 622,
+      "dynamic_points_in_on": 462,
+      "full": {
+        "mean_firing_rate": 0.3505854626496633,
+        "snn_energy_ops_pJ": 18125979214.1,
+        "snn_energy_mem_pJ": 47580949959.1,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3488929092884064,
+        "snn_energy_ops_pJ": 18115236019.399998,
+        "snn_energy_mem_pJ": 47510522349.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 147,
+      "scan": "000148",
+      "points_after_voxel": 51540,
+      "on_voxels": 35635,
+      "off_voxels": 35464,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 782,
+      "dynamic_points_in_on": 576,
+      "full": {
+        "mean_firing_rate": 0.3499340534210205,
+        "snn_energy_ops_pJ": 18120900794.899998,
+        "snn_energy_mem_pJ": 47547658099.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34887449940045673,
+        "snn_energy_ops_pJ": 18115596914.899998,
+        "snn_energy_mem_pJ": 47512888219.899994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 152,
+      "scan": "000153",
+      "points_after_voxel": 51605,
+      "on_voxels": 37283,
+      "off_voxels": 37169,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 854,
+      "dynamic_points_in_on": 696,
+      "full": {
+        "mean_firing_rate": 0.3501718997955322,
+        "snn_energy_ops_pJ": 18121793963.0,
+        "snn_energy_mem_pJ": 47553513313.0,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3491547962029775,
+        "snn_energy_ops_pJ": 18117754867.399998,
+        "snn_energy_mem_pJ": 47527034797.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 157,
+      "scan": "000158",
+      "points_after_voxel": 51674,
+      "on_voxels": 36583,
+      "off_voxels": 36487,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 868,
+      "dynamic_points_in_on": 637,
+      "full": {
+        "mean_firing_rate": 0.35032685796419777,
+        "snn_energy_ops_pJ": 18123780234.2,
+        "snn_energy_mem_pJ": 47566534424.2,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34852906266848244,
+        "snn_energy_ops_pJ": 18117708638.899998,
+        "snn_energy_mem_pJ": 47526731743.899994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 162,
+      "scan": "000163",
+      "points_after_voxel": 51188,
+      "on_voxels": 36442,
+      "off_voxels": 36532,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1002,
+      "dynamic_points_in_on": 791,
+      "full": {
+        "mean_firing_rate": 0.3498035967350006,
+        "snn_energy_ops_pJ": 18117297566.6,
+        "snn_energy_mem_pJ": 47524036936.6,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3493221600850423,
+        "snn_energy_ops_pJ": 18118643756.0,
+        "snn_energy_mem_pJ": 47532861956.0,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 167,
+      "scan": "000168",
+      "points_after_voxel": 50877,
+      "on_voxels": 36112,
+      "off_voxels": 36249,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 955,
+      "dynamic_points_in_on": 628,
+      "full": {
+        "mean_firing_rate": 0.35112743576367694,
+        "snn_energy_ops_pJ": 18126289049.0,
+        "snn_energy_mem_pJ": 47582981099.0,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3503279308478037,
+        "snn_energy_ops_pJ": 18126602720.6,
+        "snn_energy_mem_pJ": 47585037390.6,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 172,
+      "scan": "000173",
+      "points_after_voxel": 49641,
+      "on_voxels": 35352,
+      "off_voxels": 35655,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 903,
+      "dynamic_points_in_on": 664,
+      "full": {
+        "mean_firing_rate": 0.3510715564092,
+        "snn_energy_ops_pJ": 18127300016.3,
+        "snn_energy_mem_pJ": 47589608551.3,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35037960211435953,
+        "snn_energy_ops_pJ": 18128239823.3,
+        "snn_energy_mem_pJ": 47595769508.3,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 177,
+      "scan": "000178",
+      "points_after_voxel": 49613,
+      "on_voxels": 33260,
+      "off_voxels": 33486,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1180,
+      "dynamic_points_in_on": 937,
+      "full": {
+        "mean_firing_rate": 0.3521785398324331,
+        "snn_energy_ops_pJ": 18131372975.3,
+        "snn_energy_mem_pJ": 47616309060.3,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3501981993516286,
+        "snn_energy_ops_pJ": 18119453044.1,
+        "snn_energy_mem_pJ": 47538167289.1,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 182,
+      "scan": "000183",
+      "points_after_voxel": 48733,
+      "on_voxels": 34893,
+      "off_voxels": 35292,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1123,
+      "dynamic_points_in_on": 882,
+      "full": {
+        "mean_firing_rate": 0.35288067658742267,
+        "snn_energy_ops_pJ": 18131876769.2,
+        "snn_energy_mem_pJ": 47619611709.2,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3515050828456879,
+        "snn_energy_ops_pJ": 18127342906.7,
+        "snn_energy_mem_pJ": 47589889721.7,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 187,
+      "scan": "000188",
+      "points_after_voxel": 48456,
+      "on_voxels": 37029,
+      "off_voxels": 37045,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 960,
+      "dynamic_points_in_on": 737,
+      "full": {
+        "mean_firing_rate": 0.3520106514294942,
+        "snn_energy_ops_pJ": 18125462840.899998,
+        "snn_energy_mem_pJ": 47577564845.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3512444297472636,
+        "snn_energy_ops_pJ": 18123148614.2,
+        "snn_energy_mem_pJ": 47562393804.2,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 192,
+      "scan": "000193",
+      "points_after_voxel": 48128,
+      "on_voxels": 33429,
+      "off_voxels": 33454,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 744,
+      "dynamic_points_in_on": 460,
+      "full": {
+        "mean_firing_rate": 0.3520354906717936,
+        "snn_energy_ops_pJ": 18124275155.899998,
+        "snn_energy_mem_pJ": 47569778910.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3512185533841451,
+        "snn_energy_ops_pJ": 18125912678.0,
+        "snn_energy_mem_pJ": 47580513778.0,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 197,
+      "scan": "000198",
+      "points_after_voxel": 47963,
+      "on_voxels": 32884,
+      "off_voxels": 32851,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 915,
+      "dynamic_points_in_on": 539,
+      "full": {
+        "mean_firing_rate": 0.35304208199183146,
+        "snn_energy_ops_pJ": 18129630984.8,
+        "snn_energy_mem_pJ": 47604889344.8,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35229668219884236,
+        "snn_energy_ops_pJ": 18131923427.0,
+        "snn_energy_mem_pJ": 47619917577.0,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 202,
+      "scan": "000203",
+      "points_after_voxel": 48567,
+      "on_voxels": 32828,
+      "off_voxels": 32628,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 813,
+      "dynamic_points_in_on": 588,
+      "full": {
+        "mean_firing_rate": 0.3536216537157694,
+        "snn_energy_ops_pJ": 18129031839.5,
+        "snn_energy_mem_pJ": 47600961614.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3523571968078613,
+        "snn_energy_ops_pJ": 18131779617.8,
+        "snn_energy_mem_pJ": 47618974827.8,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 207,
+      "scan": "000208",
+      "points_after_voxel": 49158,
+      "on_voxels": 33233,
+      "off_voxels": 32814,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 695,
+      "dynamic_points_in_on": 352,
+      "full": {
+        "mean_firing_rate": 0.3555375834306081,
+        "snn_energy_ops_pJ": 18142532358.8,
+        "snn_energy_mem_pJ": 47689465018.8,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3522462069988251,
+        "snn_energy_ops_pJ": 18133237161.5,
+        "snn_energy_mem_pJ": 47628529836.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 212,
+      "scan": "000213",
+      "points_after_voxel": 49261,
+      "on_voxels": 30956,
+      "off_voxels": 30816,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 724,
+      "dynamic_points_in_on": 488,
+      "full": {
+        "mean_firing_rate": 0.35548798441886903,
+        "snn_energy_ops_pJ": 18145846132.7,
+        "snn_energy_mem_pJ": 47711188647.7,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3522978107134501,
+        "snn_energy_ops_pJ": 18131921473.1,
+        "snn_energy_mem_pJ": 47619904768.1,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 217,
+      "scan": "000218",
+      "points_after_voxel": 49403,
+      "on_voxels": 33102,
+      "off_voxels": 33162,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 830,
+      "dynamic_points_in_on": 633,
+      "full": {
+        "mean_firing_rate": 0.35583197077115375,
+        "snn_energy_ops_pJ": 18146626027.7,
+        "snn_energy_mem_pJ": 47716301292.7,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3539245009422302,
+        "snn_energy_ops_pJ": 18136788636.2,
+        "snn_energy_mem_pJ": 47651811726.2,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 222,
+      "scan": "000223",
+      "points_after_voxel": 49733,
+      "on_voxels": 32047,
+      "off_voxels": 32050,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1695,
+      "dynamic_points_in_on": 1237,
+      "full": {
+        "mean_firing_rate": 0.3545359392960866,
+        "snn_energy_ops_pJ": 18141433285.1,
+        "snn_energy_mem_pJ": 47682259980.1,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3527158280213674,
+        "snn_energy_ops_pJ": 18134972964.5,
+        "snn_energy_mem_pJ": 47639908989.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 227,
+      "scan": "000228",
+      "points_after_voxel": 49707,
+      "on_voxels": 33425,
+      "off_voxels": 33491,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1378,
+      "dynamic_points_in_on": 958,
+      "full": {
+        "mean_firing_rate": 0.354631503423055,
+        "snn_energy_ops_pJ": 18138487758.8,
+        "snn_energy_mem_pJ": 47662950418.8,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35311642090479534,
+        "snn_energy_ops_pJ": 18136204340.899998,
+        "snn_energy_mem_pJ": 47647981345.899994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 232,
+      "scan": "000233",
+      "points_after_voxel": 50376,
+      "on_voxels": 31256,
+      "off_voxels": 31167,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 841,
+      "dynamic_points_in_on": 643,
+      "full": {
+        "mean_firing_rate": 0.3539782285690308,
+        "snn_energy_ops_pJ": 18137828239.7,
+        "snn_energy_mem_pJ": 47658626904.7,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35217198729515076,
+        "snn_energy_ops_pJ": 18131861100.2,
+        "snn_energy_mem_pJ": 47619508990.2,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 237,
+      "scan": "000238",
+      "points_after_voxel": 50796,
+      "on_voxels": 31694,
+      "off_voxels": 31581,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1779,
+      "dynamic_points_in_on": 1037,
+      "full": {
+        "mean_firing_rate": 0.3539162079493205,
+        "snn_energy_ops_pJ": 18136817384.0,
+        "snn_energy_mem_pJ": 47652000184.0,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.350711723168691,
+        "snn_energy_ops_pJ": 18129387805.7,
+        "snn_energy_mem_pJ": 47603295170.7,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 242,
+      "scan": "000243",
+      "points_after_voxel": 51117,
+      "on_voxels": 34825,
+      "off_voxels": 35039,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1064,
+      "dynamic_points_in_on": 881,
+      "full": {
+        "mean_firing_rate": 0.3532352308432261,
+        "snn_energy_ops_pJ": 18134283014.6,
+        "snn_energy_mem_pJ": 47635385984.6,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35203805367151897,
+        "snn_energy_ops_pJ": 18132549576.8,
+        "snn_energy_mem_pJ": 47624022336.8,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 247,
+      "scan": "000248",
+      "points_after_voxel": 51273,
+      "on_voxels": 33525,
+      "off_voxels": 33347,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 828,
+      "dynamic_points_in_on": 644,
+      "full": {
+        "mean_firing_rate": 0.3529831329981486,
+        "snn_energy_ops_pJ": 18132298889.899998,
+        "snn_energy_mem_pJ": 47622378944.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35139984289805093,
+        "snn_energy_ops_pJ": 18134033831.6,
+        "snn_energy_mem_pJ": 47633752451.6,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 253,
+      "scan": "000254",
+      "points_after_voxel": 51519,
+      "on_voxels": 33516,
+      "off_voxels": 33432,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 620,
+      "dynamic_points_in_on": 533,
+      "full": {
+        "mean_firing_rate": 0.35330995519955954,
+        "snn_energy_ops_pJ": 18140476970.3,
+        "snn_energy_mem_pJ": 47675990805.3,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35034673611323036,
+        "snn_energy_ops_pJ": 18121034378.3,
+        "snn_energy_mem_pJ": 47548533813.3,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 258,
+      "scan": "000259",
+      "points_after_voxel": 51670,
+      "on_voxels": 40313,
+      "off_voxels": 40256,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 840,
+      "dynamic_points_in_on": 757,
+      "full": {
+        "mean_firing_rate": 0.35174126823743185,
+        "snn_energy_ops_pJ": 18126663264.5,
+        "snn_energy_mem_pJ": 47585434289.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35016624530156454,
+        "snn_energy_ops_pJ": 18122804917.7,
+        "snn_energy_mem_pJ": 47560140682.7,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 263,
+      "scan": "000264",
+      "points_after_voxel": 52503,
+      "on_voxels": 38155,
+      "off_voxels": 38010,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 794,
+      "dynamic_points_in_on": 672,
+      "full": {
+        "mean_firing_rate": 0.35231098731358845,
+        "snn_energy_ops_pJ": 18132475019.0,
+        "snn_energy_mem_pJ": 47623533569.0,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3505411525567373,
+        "snn_energy_ops_pJ": 18127625188.1,
+        "snn_energy_mem_pJ": 47591740233.1,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 268,
+      "scan": "000269",
+      "points_after_voxel": 52661,
+      "on_voxels": 33187,
+      "off_voxels": 33393,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1211,
+      "dynamic_points_in_on": 901,
+      "full": {
+        "mean_firing_rate": 0.3519297460714976,
+        "snn_energy_ops_pJ": 18129565660.1,
+        "snn_energy_mem_pJ": 47604461105.1,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3499960958957672,
+        "snn_energy_ops_pJ": 18126241650.5,
+        "snn_energy_mem_pJ": 47582670375.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 273,
+      "scan": "000274",
+      "points_after_voxel": 52836,
+      "on_voxels": 39059,
+      "off_voxels": 39205,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1035,
+      "dynamic_points_in_on": 797,
+      "full": {
+        "mean_firing_rate": 0.3509956955909729,
+        "snn_energy_ops_pJ": 18124682418.5,
+        "snn_energy_mem_pJ": 47572448743.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34977728724479673,
+        "snn_energy_ops_pJ": 18122890545.5,
+        "snn_energy_mem_pJ": 47560702020.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 278,
+      "scan": "000279",
+      "points_after_voxel": 53270,
+      "on_voxels": 40099,
+      "off_voxels": 40043,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1361,
+      "dynamic_points_in_on": 930,
+      "full": {
+        "mean_firing_rate": 0.3506982664267222,
+        "snn_energy_ops_pJ": 18121134679.7,
+        "snn_energy_mem_pJ": 47549191344.7,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3497033337752024,
+        "snn_energy_ops_pJ": 18122633819.6,
+        "snn_energy_mem_pJ": 47559019039.6,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 283,
+      "scan": "000284",
+      "points_after_voxel": 53765,
+      "on_voxels": 36638,
+      "off_voxels": 36551,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1699,
+      "dynamic_points_in_on": 1010,
+      "full": {
+        "mean_firing_rate": 0.35078710317611694,
+        "snn_energy_ops_pJ": 18125519319.5,
+        "snn_energy_mem_pJ": 47577935094.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34858645995457965,
+        "snn_energy_ops_pJ": 18112155547.1,
+        "snn_energy_mem_pJ": 47490328142.1,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 288,
+      "scan": "000289",
+      "points_after_voxel": 54232,
+      "on_voxels": 39275,
+      "off_voxels": 39023,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1321,
+      "dynamic_points_in_on": 815,
+      "full": {
+        "mean_firing_rate": 0.3501433789730072,
+        "snn_energy_ops_pJ": 18122890197.2,
+        "snn_energy_mem_pJ": 47560699737.2,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34932621717453005,
+        "snn_energy_ops_pJ": 18119688353.6,
+        "snn_energy_mem_pJ": 47539709873.6,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 293,
+      "scan": "000294",
+      "points_after_voxel": 54362,
+      "on_voxels": 40574,
+      "off_voxels": 40785,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1250,
+      "dynamic_points_in_on": 905,
+      "full": {
+        "mean_firing_rate": 0.3509342193603516,
+        "snn_energy_ops_pJ": 18126190769.899998,
+        "snn_energy_mem_pJ": 47582336824.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35016345779101055,
+        "snn_energy_ops_pJ": 18128450280.2,
+        "snn_energy_mem_pJ": 47597149170.2,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 298,
+      "scan": "000299",
+      "points_after_voxel": 53746,
+      "on_voxels": 39699,
+      "off_voxels": 39832,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1218,
+      "dynamic_points_in_on": 978,
+      "full": {
+        "mean_firing_rate": 0.35159030357996623,
+        "snn_energy_ops_pJ": 18127481513.0,
+        "snn_energy_mem_pJ": 47590798363.0,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.350822110970815,
+        "snn_energy_ops_pJ": 18127973491.7,
+        "snn_energy_mem_pJ": 47594023556.7,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 303,
+      "scan": "000304",
+      "points_after_voxel": 53627,
+      "on_voxels": 39708,
+      "off_voxels": 39599,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1178,
+      "dynamic_points_in_on": 937,
+      "full": {
+        "mean_firing_rate": 0.35168479283650717,
+        "snn_energy_ops_pJ": 18125871317.6,
+        "snn_energy_mem_pJ": 47580242637.6,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3502015471458435,
+        "snn_energy_ops_pJ": 18120587466.2,
+        "snn_energy_mem_pJ": 47545604056.2,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 308,
+      "scan": "000309",
+      "points_after_voxel": 54200,
+      "on_voxels": 42269,
+      "off_voxels": 42201,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1414,
+      "dynamic_points_in_on": 991,
+      "full": {
+        "mean_firing_rate": 0.35217469135920204,
+        "snn_energy_ops_pJ": 18131344630.7,
+        "snn_energy_mem_pJ": 47616123245.7,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3503212253252665,
+        "snn_energy_ops_pJ": 18120123086.899998,
+        "snn_energy_mem_pJ": 47542559791.899994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 313,
+      "scan": "000314",
+      "points_after_voxel": 54717,
+      "on_voxels": 39962,
+      "off_voxels": 39719,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 793,
+      "dynamic_points_in_on": 601,
+      "full": {
+        "mean_firing_rate": 0.35191001892089846,
+        "snn_energy_ops_pJ": 18130700853.5,
+        "snn_energy_mem_pJ": 47611902928.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3510499437650045,
+        "snn_energy_ops_pJ": 18130479573.2,
+        "snn_energy_mem_pJ": 47610452313.2,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 318,
+      "scan": "000319",
+      "points_after_voxel": 54119,
+      "on_voxels": 39227,
+      "off_voxels": 39428,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1041,
+      "dynamic_points_in_on": 872,
+      "full": {
+        "mean_firing_rate": 0.3527964214483897,
+        "snn_energy_ops_pJ": 18133857765.5,
+        "snn_energy_mem_pJ": 47632598240.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3503235618273417,
+        "snn_energy_ops_pJ": 18120825896.899998,
+        "snn_energy_mem_pJ": 47547167101.899994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 323,
+      "scan": "000324",
+      "points_after_voxel": 54010,
+      "on_voxels": 38642,
+      "off_voxels": 38561,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 572,
+      "dynamic_points_in_on": 528,
+      "full": {
+        "mean_firing_rate": 0.3520336985588074,
+        "snn_energy_ops_pJ": 18128436616.399998,
+        "snn_energy_mem_pJ": 47597059596.399994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3502004086971283,
+        "snn_energy_ops_pJ": 18119001466.399998,
+        "snn_energy_mem_pJ": 47535206946.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 328,
+      "scan": "000329",
+      "points_after_voxel": 53223,
+      "on_voxels": 38877,
+      "off_voxels": 39009,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1041,
+      "dynamic_points_in_on": 856,
+      "full": {
+        "mean_firing_rate": 0.3515598297119141,
+        "snn_energy_ops_pJ": 18132280326.5,
+        "snn_energy_mem_pJ": 47622257251.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.351179560025533,
+        "snn_energy_ops_pJ": 18129839417.6,
+        "snn_energy_mem_pJ": 47606255737.6,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 333,
+      "scan": "000334",
+      "points_after_voxel": 53368,
+      "on_voxels": 39757,
+      "off_voxels": 39776,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 887,
+      "dynamic_points_in_on": 714,
+      "full": {
+        "mean_firing_rate": 0.350745298465093,
+        "snn_energy_ops_pJ": 18124317135.5,
+        "snn_energy_mem_pJ": 47570054110.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34931375781695045,
+        "snn_energy_ops_pJ": 18115820073.5,
+        "snn_energy_mem_pJ": 47514351148.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 338,
+      "scan": "000339",
+      "points_after_voxel": 53802,
+      "on_voxels": 40573,
+      "off_voxels": 40469,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 759,
+      "dynamic_points_in_on": 673,
+      "full": {
+        "mean_firing_rate": 0.3510408202807109,
+        "snn_energy_ops_pJ": 18129801972.2,
+        "snn_energy_mem_pJ": 47606010262.2,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3505233347415924,
+        "snn_energy_ops_pJ": 18125571332.3,
+        "snn_energy_mem_pJ": 47578276067.3,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 343,
+      "scan": "000344",
+      "points_after_voxel": 53389,
+      "on_voxels": 39902,
+      "off_voxels": 40113,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 727,
+      "dynamic_points_in_on": 533,
+      "full": {
+        "mean_firing_rate": 0.352292001247406,
+        "snn_energy_ops_pJ": 18133608058.7,
+        "snn_energy_mem_pJ": 47630961273.7,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3502038260300954,
+        "snn_energy_ops_pJ": 18120749460.8,
+        "snn_energy_mem_pJ": 47546666020.8,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 348,
+      "scan": "000349",
+      "points_after_voxel": 53555,
+      "on_voxels": 40868,
+      "off_voxels": 40753,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 341,
+      "dynamic_points_in_on": 328,
+      "full": {
+        "mean_firing_rate": 0.35137106776237487,
+        "snn_energy_ops_pJ": 18124408877.899998,
+        "snn_energy_mem_pJ": 47570655532.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3508164664109548,
+        "snn_energy_ops_pJ": 18128586080.3,
+        "snn_energy_mem_pJ": 47598039415.3,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 353,
+      "scan": "000354",
+      "points_after_voxel": 53780,
+      "on_voxels": 42595,
+      "off_voxels": 42589,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 373,
+      "dynamic_points_in_on": 264,
+      "full": {
+        "mean_firing_rate": 0.35039297143618264,
+        "snn_energy_ops_pJ": 18121663220.0,
+        "snn_energy_mem_pJ": 47552656220.0,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35022801359494526,
+        "snn_energy_ops_pJ": 18125537707.399998,
+        "snn_energy_mem_pJ": 47578055637.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 358,
+      "scan": "000359",
+      "points_after_voxel": 53807,
+      "on_voxels": 42512,
+      "off_voxels": 42644,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 476,
+      "dynamic_points_in_on": 437,
+      "full": {
+        "mean_firing_rate": 0.35036097367604574,
+        "snn_energy_ops_pJ": 18121841106.8,
+        "snn_energy_mem_pJ": 47553822366.8,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35003052751223246,
+        "snn_energy_ops_pJ": 18123676068.2,
+        "snn_energy_mem_pJ": 47565851558.2,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 363,
+      "scan": "000364",
+      "points_after_voxel": 54237,
+      "on_voxels": 41189,
+      "off_voxels": 41149,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1108,
+      "dynamic_points_in_on": 744,
+      "full": {
+        "mean_firing_rate": 0.3510047992070516,
+        "snn_energy_ops_pJ": 18124957598.899998,
+        "snn_energy_mem_pJ": 47574252703.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3503482222557068,
+        "snn_energy_ops_pJ": 18123892543.399998,
+        "snn_energy_mem_pJ": 47567270673.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 368,
+      "scan": "000369",
+      "points_after_voxel": 54523,
+      "on_voxels": 40397,
+      "off_voxels": 40259,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 701,
+      "dynamic_points_in_on": 560,
+      "full": {
+        "mean_firing_rate": 0.351118137439092,
+        "snn_energy_ops_pJ": 18125892453.2,
+        "snn_energy_mem_pJ": 47580381193.2,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35025320450464886,
+        "snn_energy_ops_pJ": 18122761565.6,
+        "snn_energy_mem_pJ": 47559856485.6,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 373,
+      "scan": "000374",
+      "points_after_voxel": 54510,
+      "on_voxels": 36615,
+      "off_voxels": 36698,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 538,
+      "dynamic_points_in_on": 445,
+      "full": {
+        "mean_firing_rate": 0.35152649879455566,
+        "snn_energy_ops_pJ": 18127143986.899998,
+        "snn_energy_mem_pJ": 47588585691.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3500652770201365,
+        "snn_energy_ops_pJ": 18125777565.5,
+        "snn_energy_mem_pJ": 47579628040.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 378,
+      "scan": "000379",
+      "points_after_voxel": 54862,
+      "on_voxels": 45169,
+      "off_voxels": 44882,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 486,
+      "dynamic_points_in_on": 467,
+      "full": {
+        "mean_firing_rate": 0.3511260350545247,
+        "snn_energy_ops_pJ": 18126256793.0,
+        "snn_energy_mem_pJ": 47582769643.0,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34966324766476947,
+        "snn_energy_ops_pJ": 18117765539.6,
+        "snn_energy_mem_pJ": 47527104759.6,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 383,
+      "scan": "000384",
+      "points_after_voxel": 54656,
+      "on_voxels": 39181,
+      "off_voxels": 39308,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 615,
+      "dynamic_points_in_on": 495,
+      "full": {
+        "mean_firing_rate": 0.35088691910107933,
+        "snn_energy_ops_pJ": 18126213404.0,
+        "snn_energy_mem_pJ": 47582485204.0,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3504151880741119,
+        "snn_energy_ops_pJ": 18126945980.6,
+        "snn_energy_mem_pJ": 47587287650.6,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 388,
+      "scan": "000389",
+      "points_after_voxel": 55113,
+      "on_voxels": 40490,
+      "off_voxels": 40548,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 694,
+      "dynamic_points_in_on": 544,
+      "full": {
+        "mean_firing_rate": 0.3504242360591888,
+        "snn_energy_ops_pJ": 18124073661.2,
+        "snn_energy_mem_pJ": 47568458001.2,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34996176362037656,
+        "snn_energy_ops_pJ": 18120864631.1,
+        "snn_energy_mem_pJ": 47547421026.1,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 393,
+      "scan": "000394",
+      "points_after_voxel": 55057,
+      "on_voxels": 43943,
+      "off_voxels": 44017,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 627,
+      "dynamic_points_in_on": 522,
+      "full": {
+        "mean_firing_rate": 0.3504757265249888,
+        "snn_energy_ops_pJ": 18124002730.399998,
+        "snn_energy_mem_pJ": 47567993010.399994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3499172627925873,
+        "snn_energy_ops_pJ": 18124147503.5,
+        "snn_energy_mem_pJ": 47568942078.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 398,
+      "scan": "000399",
+      "points_after_voxel": 54980,
+      "on_voxels": 40738,
+      "off_voxels": 40706,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 656,
+      "dynamic_points_in_on": 542,
+      "full": {
+        "mean_firing_rate": 0.351474670569102,
+        "snn_energy_ops_pJ": 18134644443.8,
+        "snn_energy_mem_pJ": 47637755353.8,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35029805103937783,
+        "snn_energy_ops_pJ": 18130342957.7,
+        "snn_energy_mem_pJ": 47609556722.7,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 403,
+      "scan": "000404",
+      "points_after_voxel": 54653,
+      "on_voxels": 36423,
+      "off_voxels": 36344,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 605,
+      "dynamic_points_in_on": 480,
+      "full": {
+        "mean_firing_rate": 0.35031838218371075,
+        "snn_energy_ops_pJ": 18128934437.899998,
+        "snn_energy_mem_pJ": 47600323092.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34894134203592936,
+        "snn_energy_ops_pJ": 18121475511.5,
+        "snn_energy_mem_pJ": 47551425686.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 408,
+      "scan": "000409",
+      "points_after_voxel": 54753,
+      "on_voxels": 36666,
+      "off_voxels": 36704,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 697,
+      "dynamic_points_in_on": 592,
+      "full": {
+        "mean_firing_rate": 0.3503094772497813,
+        "snn_energy_ops_pJ": 18126892082.3,
+        "snn_energy_mem_pJ": 47586934317.3,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3495303610960642,
+        "snn_energy_ops_pJ": 18127804315.1,
+        "snn_energy_mem_pJ": 47592914510.1,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 413,
+      "scan": "000414",
+      "points_after_voxel": 54839,
+      "on_voxels": 38549,
+      "off_voxels": 38534,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 441,
+      "dynamic_points_in_on": 390,
+      "full": {
+        "mean_firing_rate": 0.350423663854599,
+        "snn_energy_ops_pJ": 18128747611.399998,
+        "snn_energy_mem_pJ": 47599098341.399994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34936637481053673,
+        "snn_energy_ops_pJ": 18121297868.6,
+        "snn_energy_mem_pJ": 47550261138.6,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 419,
+      "scan": "000420",
+      "points_after_voxel": 55119,
+      "on_voxels": 38028,
+      "off_voxels": 37901,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 681,
+      "dynamic_points_in_on": 528,
+      "full": {
+        "mean_firing_rate": 0.34936876893043517,
+        "snn_energy_ops_pJ": 18120036261.2,
+        "snn_energy_mem_pJ": 47541990601.2,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.34994112849235537,
+        "snn_energy_ops_pJ": 18132760972.399998,
+        "snn_energy_mem_pJ": 47625408152.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 424,
+      "scan": "000425",
+      "points_after_voxel": 55719,
+      "on_voxels": 40475,
+      "off_voxels": 40449,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 577,
+      "dynamic_points_in_on": 441,
+      "full": {
+        "mean_firing_rate": 0.35035557945569357,
+        "snn_energy_ops_pJ": 18128620257.8,
+        "snn_energy_mem_pJ": 47598263467.8,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3503239889939626,
+        "snn_energy_ops_pJ": 18132379670.3,
+        "snn_energy_mem_pJ": 47622908505.3,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 429,
+      "scan": "000430",
+      "points_after_voxel": 56147,
+      "on_voxels": 41518,
+      "off_voxels": 41351,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 591,
+      "dynamic_points_in_on": 400,
+      "full": {
+        "mean_firing_rate": 0.3516862372557322,
+        "snn_energy_ops_pJ": 18139427061.8,
+        "snn_energy_mem_pJ": 47669108071.8,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3496155321598053,
+        "snn_energy_ops_pJ": 18123267160.399998,
+        "snn_energy_mem_pJ": 47563170940.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 434,
+      "scan": "000435",
+      "points_after_voxel": 56085,
+      "on_voxels": 41560,
+      "off_voxels": 41576,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 646,
+      "dynamic_points_in_on": 530,
+      "full": {
+        "mean_firing_rate": 0.3503844221433004,
+        "snn_energy_ops_pJ": 18132522962.0,
+        "snn_energy_mem_pJ": 47623847862.0,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35150696635246276,
+        "snn_energy_ops_pJ": 18141524712.5,
+        "snn_energy_mem_pJ": 47682859337.5,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 439,
+      "scan": "000440",
+      "points_after_voxel": 55749,
+      "on_voxels": 41345,
+      "off_voxels": 41466,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 622,
+      "dynamic_points_in_on": 538,
+      "full": {
+        "mean_firing_rate": 0.3508742352326711,
+        "snn_energy_ops_pJ": 18134183691.5,
+        "snn_energy_mem_pJ": 47634734866.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3495686650276184,
+        "snn_energy_ops_pJ": 18126486263.3,
+        "snn_energy_mem_pJ": 47584273948.3,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 444,
+      "scan": "000445",
+      "points_after_voxel": 55668,
+      "on_voxels": 40926,
+      "off_voxels": 41098,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 539,
+      "dynamic_points_in_on": 446,
+      "full": {
+        "mean_firing_rate": 0.3502319633960724,
+        "snn_energy_ops_pJ": 18130437284.899998,
+        "snn_energy_mem_pJ": 47610175089.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3501650472482046,
+        "snn_energy_ops_pJ": 18129078227.3,
+        "snn_energy_mem_pJ": 47601265712.3,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 449,
+      "scan": "000450",
+      "points_after_voxel": 55456,
+      "on_voxels": 39062,
+      "off_voxels": 39096,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 507,
+      "dynamic_points_in_on": 448,
+      "full": {
+        "mean_firing_rate": 0.35004972815513613,
+        "snn_energy_ops_pJ": 18129298455.5,
+        "snn_energy_mem_pJ": 47602709430.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35084102948506674,
+        "snn_energy_ops_pJ": 18140167986.8,
+        "snn_energy_mem_pJ": 47673965246.8,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 454,
+      "scan": "000455",
+      "points_after_voxel": 54634,
+      "on_voxels": 40716,
+      "off_voxels": 40640,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 471,
+      "dynamic_points_in_on": 440,
+      "full": {
+        "mean_firing_rate": 0.3517303009827932,
+        "snn_energy_ops_pJ": 18138551648.899998,
+        "snn_energy_mem_pJ": 47663369253.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3505380868911743,
+        "snn_energy_ops_pJ": 18133202350.399998,
+        "snn_energy_mem_pJ": 47628301630.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 459,
+      "scan": "000460",
+      "points_after_voxel": 53332,
+      "on_voxels": 40450,
+      "off_voxels": 40617,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 472,
+      "dynamic_points_in_on": 402,
+      "full": {
+        "mean_firing_rate": 0.35069749553998314,
+        "snn_energy_ops_pJ": 18129444238.399998,
+        "snn_energy_mem_pJ": 47603665118.399994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3505669911702474,
+        "snn_energy_ops_pJ": 18130331747.3,
+        "snn_energy_mem_pJ": 47609483232.3,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 464,
+      "scan": "000465",
+      "points_after_voxel": 52852,
+      "on_voxels": 38961,
+      "off_voxels": 39057,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 494,
+      "dynamic_points_in_on": 456,
+      "full": {
+        "mean_firing_rate": 0.35343193809191387,
+        "snn_energy_ops_pJ": 18150867614.3,
+        "snn_energy_mem_pJ": 47744107249.3,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3518269975980123,
+        "snn_energy_ops_pJ": 18139652888.899998,
+        "snn_energy_mem_pJ": 47670588493.899994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 469,
+      "scan": "000470",
+      "points_after_voxel": 52594,
+      "on_voxels": 39507,
+      "off_voxels": 39599,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 587,
+      "dynamic_points_in_on": 547,
+      "full": {
+        "mean_firing_rate": 0.3518809199333191,
+        "snn_energy_ops_pJ": 18136755821.3,
+        "snn_energy_mem_pJ": 47651596606.3,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.352163165807724,
+        "snn_energy_ops_pJ": 18141667984.399998,
+        "snn_energy_mem_pJ": 47683798564.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 474,
+      "scan": "000475",
+      "points_after_voxel": 52458,
+      "on_voxels": 39688,
+      "off_voxels": 39724,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 828,
+      "dynamic_points_in_on": 661,
+      "full": {
+        "mean_firing_rate": 0.35272280176480614,
+        "snn_energy_ops_pJ": 18144240866.6,
+        "snn_energy_mem_pJ": 47700665236.6,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35139999985694886,
+        "snn_energy_ops_pJ": 18138003157.399998,
+        "snn_energy_mem_pJ": 47659773587.399994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 479,
+      "scan": "000480",
+      "points_after_voxel": 52152,
+      "on_voxels": 37854,
+      "off_voxels": 37902,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1110,
+      "dynamic_points_in_on": 946,
+      "full": {
+        "mean_firing_rate": 0.35273630619049073,
+        "snn_energy_ops_pJ": 18144189469.399998,
+        "snn_energy_mem_pJ": 47700328299.399994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35115387439727785,
+        "snn_energy_ops_pJ": 18133573343.899998,
+        "snn_energy_mem_pJ": 47630733698.899994,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 484,
+      "scan": "000485",
+      "points_after_voxel": 52678,
+      "on_voxels": 37244,
+      "off_voxels": 37240,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 949,
+      "dynamic_points_in_on": 738,
+      "full": {
+        "mean_firing_rate": 0.35232862234115603,
+        "snn_energy_ops_pJ": 18139848613.7,
+        "snn_energy_mem_pJ": 47671871578.7,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3509915689627329,
+        "snn_energy_ops_pJ": 18135641213.6,
+        "snn_energy_mem_pJ": 47644289733.6,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 489,
+      "scan": "000490",
+      "points_after_voxel": 53467,
+      "on_voxels": 40735,
+      "off_voxels": 40555,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1263,
+      "dynamic_points_in_on": 793,
+      "full": {
+        "mean_firing_rate": 0.3514798780282338,
+        "snn_energy_ops_pJ": 18132598121.899998,
+        "snn_energy_mem_pJ": 47624340576.899994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.3524223645528158,
+        "snn_energy_ops_pJ": 18144294392.3,
+        "snn_energy_mem_pJ": 47701016127.3,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 494,
+      "scan": "000495",
+      "points_after_voxel": 53743,
+      "on_voxels": 40212,
+      "off_voxels": 40029,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 1270,
+      "dynamic_points_in_on": 851,
+      "full": {
+        "mean_firing_rate": 0.3521522283554077,
+        "snn_energy_ops_pJ": 18143047387.399998,
+        "snn_energy_mem_pJ": 47692841317.399994,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35094581842422484,
+        "snn_energy_ops_pJ": 18136055776.1,
+        "snn_energy_mem_pJ": 47647007421.1,
+        "timesteps": 4
+      }
+    },
+    {
+      "frame": 499,
+      "scan": "000500",
+      "points_after_voxel": 53529,
+      "on_voxels": 39728,
+      "off_voxels": 39779,
+      "on_points_fed": 16384,
+      "full_points_fed": 16384,
+      "dynamic_points": 662,
+      "dynamic_points_in_on": 314,
+      "full": {
+        "mean_firing_rate": 0.35189242362976075,
+        "snn_energy_ops_pJ": 18143042661.5,
+        "snn_energy_mem_pJ": 47692810336.5,
+        "timesteps": 4
+      },
+      "on": {
+        "mean_firing_rate": 0.35078279773394266,
+        "snn_energy_ops_pJ": 18137416102.7,
+        "snn_energy_mem_pJ": 47655925117.7,
+        "timesteps": 4
+      }
+    }
+  ]
+}

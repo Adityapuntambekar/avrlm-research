@@ -160,3 +160,18 @@ Key numbers (results/a4quick/a4quick_pointnet2_snn_s0.json; test = seq 02, 500 s
 - energy per frame (A1 meter, one test frame, T=4): SNN 18,112 uJ ops / 47,490 uJ with memory; its ANN twin 11,301 / 23,585 uJ -> SNN/ANN = 1.60 (ops), 2.01 (with memory). That is ~21x the A3 PointwiseSNN's 2,233 uJ with memory: PointNet++ is a much bigger network per frame.
 - latency 702 ms/frame on the GPU (batch 1; geometry in python, not optimised; not the target metric)
 Note: the SNN costs 2x its twin once memory is counted, so energy has to come from feeding fewer points (A5 events) or lower firing, not from spikes alone. Task 2 (go/no-go on ON events) tests exactly that.
+
+### HANDOFF — A5 go/no-go (ON events) — 2026-12-14
+Status: DONE — decision **NO-GO** (rule fixed in advance, not tuned).
+Run: scripts/gonogo_events.py, checkpoint runs/a4quick_pointnet2_snn_s0/best.pt (trained on full scans, so ON-set accuracy is a lower bound), seq 02, 100 evenly spaced frames, 0.1 m voxels, dataset poses, N cap 16384, eval infer_T=4, A1 EnergyMeter per forward. Unit test tests/v2/test_events.py (static wall + moving blob + moving robot) passes.
+Key numbers (results/a5/gonogo_events.json, figure results/a5/gonogo_events.png):
+- energy with memory per frame: full 47,604 uJ, ON only 47,584 uJ -> ratio 1.000 (GO needs <= 0.2). Ops ratio 1.000. Firing rate 0.351 vs 0.350.
+- why: per frame 37,737 of 51,894 occupied 0.1 m voxels are ON on average (73%), so the ON set always exceeds the 16,384 cap (100/100 frames fed exactly 16,384 points). OFF voxels 37,722/frame.
+- dynamic recall in ON: 0.754 pooled (0.773 mean per frame) -> passes the >= 0.7 half.
+- dynamic IoU on the points fed: full scan 0.153, ON points 0.163 (full-scan predictions restricted to ON voxels: 0.163).
+Diagnostic, not part of the decision (results/a5/gonogo_diagnostic.json, scripts/gonogo_diagnose.py, frames 51/253/454): pose alignment works (median nearest-neighbour distance scan t -> t-1 drops from 19.0/6.9/16.9 cm unaligned to 10.1/6.0/8.1 cm aligned), but that residual is about one 0.1 m voxel, so the LiDAR resampling surfaces differently each sweep makes most voxels flip. ON fraction aligned: 0.79/0.59/0.70 at 0.1 m, 0.50/0.31/0.42 at 0.2 m, 0.18/0.08/0.15 at 0.5 m; at 0.1 m it rises with range (e.g. frame 51: 0.72 at 0-10 m, 0.88 at 20-50 m).
+Code fact relevant to the rethink: PointNet2SNN's SA levels keep fixed centroid counts (4096/1024/256, min'd with the input size), so energy will not fall in proportion to points fed unless the input is well below 4096.
+Next: stop here per the handout. Aditya + paper chat rethink the A5 story before Task 3 (full A4, ~12 h).
+
+## Open question for the paper chat (2026-12-14)
+- A5 go/no-go was NO-GO at 0.1 m voxels: 73% of voxels are "new" every sweep (results/a5/gonogo_events.json). Options to discuss (none tried): coarser event voxels (0.5 m gave 8-18% ON on 3 frames, results/a5/gonogo_diagnostic.json), events over k>1 sweeps / persistence, distance-dependent voxels, or a different energy story. Any change to the rule or the voxel size is Aditya's call.
