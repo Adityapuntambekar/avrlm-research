@@ -150,3 +150,13 @@ Done in the cloud (CPU), pytest -q -> 69 passed:
 - tests/v2/test_pointnet2_snn.py: FPS, ball query, 3-NN, shapes + timestep trick + twin, overfit 10 synthetic frames > 90% for SNN and ANN (CPU). Harness end-to-end test covers pointnet2_snn/ann.
 Next (user, laptop GPU): python scripts/a4_memcheck.py; then pick batch/N; then smoke and full run.
 A4 memcheck (results/a4/memcheck.json, RTX 4050 Laptop 6 GB): every setting fits. N=16384 batch 4: SNN 3.07 GB peak, 1.11 s/train step; ANN 1.85 GB, 0.99 s/step. Step time barely changes with batch or N, so the cost is likely the per-forward geometry (FPS python loop, chunked cdist/topk), not the MLPs. Chosen: N=16384, batch 4, 12 epochs (SPEC asked for 16384 if it fits). Estimated ~10 min/epoch -> ~2 h per run, ~12 h for 2 models x 3 seeds. Possible later speed-up: profile and vectorise the geometry.
+
+### A4 quick run — 2026-12-14
+Run: PointNet2SNN (train_T=1, infer_T=4), seed 0, 6 epochs, every 3rd training scan, batch 4, N=16384, RTX 4050 Laptop. Train 27.5 min (total incl. test ~29 min). Checkpoint runs/a4quick_pointnet2_snn_s0/best.pt (best val epoch 5, val mIoU 0.593).
+Key numbers (results/a4quick/a4quick_pointnet2_snn_s0.json; test = seq 02, 500 scans, sampled points):
+- test mIoU 0.572; IoU drivable 0.674, static 0.903, dynamic 0.138
+- vs A3 PointwiseSNN (results/a3/summary.json, 3 seeds, 8 epochs, all scans): mIoU 0.559, dynamic 0.113 -> A4 quick is +0.013 mIoU and +0.025 dynamic IoU with 1 seed, 6 epochs, 1/3 of the scans. Dynamic IoU is still low: a single-sweep model cannot see motion (as A3).
+- mean firing rate 0.348 (A3 PointwiseSNN 0.225)
+- energy per frame (A1 meter, one test frame, T=4): SNN 18,112 uJ ops / 47,490 uJ with memory; its ANN twin 11,301 / 23,585 uJ -> SNN/ANN = 1.60 (ops), 2.01 (with memory). That is ~21x the A3 PointwiseSNN's 2,233 uJ with memory: PointNet++ is a much bigger network per frame.
+- latency 702 ms/frame on the GPU (batch 1; geometry in python, not optimised; not the target metric)
+Note: the SNN costs 2x its twin once memory is counted, so energy has to come from feeding fewer points (A5 events) or lower firing, not from spikes alone. Task 2 (go/no-go on ON events) tests exactly that.
