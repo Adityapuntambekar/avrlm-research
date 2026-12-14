@@ -26,6 +26,8 @@ if __name__ == "__main__":
     ap.add_argument("--models", nargs="+", default=["pointwise_snn", "pointwise_ann"])
     ap.add_argument("--batch-size", type=int)
     ap.add_argument("--num-points", type=int)
+    ap.add_argument("--epochs", type=int)
+    ap.add_argument("--frame-stride", type=int, help="train on every k-th scan (quick runs)")
     a = ap.parse_args()
     out_dir = f"results/{a.tag}_smoke" if a.smoke else f"results/{a.tag}"
     os.makedirs("runs", exist_ok=True)
@@ -42,7 +44,8 @@ if __name__ == "__main__":
     for model in a.models:
         for seed in seeds:
             cfg = load_cfg(a.config, **{"model.name": model, "seed": seed, "data.num_workers": a.workers,
-                                        "train.batch_size": a.batch_size, "data.num_points": a.num_points})
+                                        "train.batch_size": a.batch_size, "data.num_points": a.num_points,
+                                        "train.epochs": a.epochs, "data.train_frame_stride": a.frame_stride})
             if a.smoke:
                 cfg["data"]["limit_frames"], cfg["train"]["epochs"] = 20, 1
             cfg["run_name"] = f"{a.tag}_{model}_s{seed}"

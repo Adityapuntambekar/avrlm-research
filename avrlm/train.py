@@ -167,6 +167,9 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
     for ds in dsets.values():              # before workers fork/spawn
         for seq in ds.names:
             ds.moving(seq)
+    stride = data_cfg.get("train_frame_stride", 1)   # consecutive 10 Hz scans are near-duplicates
+    if stride and stride > 1:
+        dsets["train"].items = dsets["train"].items[::stride]
     lim = data_cfg.get("limit_frames")
     if lim:
         for ds in dsets.values():
