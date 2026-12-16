@@ -82,8 +82,12 @@ def _in_out(m: nn.Module):
     return m.in_channels // m.groups, m.out_channels
 
 
+MAX_SPIKE_LEVEL = 3   # multi-level spiking layers emit 0..3 spikes per timestep
+
+
 def _is_binary(x: torch.Tensor) -> bool:
-    return bool(((x == 0) | (x == 1)).all())
+    """Spike input: every value is a spike count 0..MAX_SPIKE_LEVEL (0/1 for ordinary spikes)."""
+    return bool(((x >= 0) & (x <= MAX_SPIKE_LEVEL) & (x == torch.round(x))).all())
 
 
 @dataclass
@@ -138,6 +142,7 @@ class EnergyMeter:
             out_positions = output[0].numel() // _in_out(m)[1]
             rec.calls.append({
                 "nnz": int(torch.count_nonzero(x)),
+                "spike_sum": float(x.sum()) if _is_binary(x) else None,   # a count of c = c accumulates
                 "numel": int(x.numel()),
                 "binary": _is_binary(x),
                 "out_positions": int(out_positions),
@@ -200,9 +205,9 @@ class EnergyMeter:
                 binary = all(c["binary"] for c in rec.calls)
                 static = all(c["same_as_first"] for c in rec.calls[1:]) if len(rec.calls) > 1 else True
                 if binary:
-                    ac = sum(c["nnz"] for c in rec.calls) * cout * ka / B
+                    ac = sum(c["spike_sum"] for c in rec.calls) * cout * ka / B
                     mac = 0.0
-                    rate = sum(c["nnz"] for c in rec.calls) / max(sum(c["numel"] for c in rec.calls), 1)
+                    rate = sum(c["spike_sum"] for c in rec.calls) / max(sum(c["numel"] for c in rec.calls), 1)
                 else:
                     ac = 0.0
                     mac = dense * (1 if (self.cache_static_input and static) else len(rec.calls))

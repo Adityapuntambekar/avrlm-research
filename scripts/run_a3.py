@@ -29,6 +29,11 @@ if __name__ == "__main__":
     ap.add_argument("--epochs", type=int)
     ap.add_argument("--frame-stride", type=int, help="train on every k-th scan (quick runs)")
     ap.add_argument("--rate-penalty", type=float, help="firing-rate penalty weight (train.rate_penalty_weight)")
+    ap.add_argument("--init-from", help="checkpoint to start from (train.init_from), e.g. the trained twin")
+    ap.add_argument("--spike-levels", type=int, help="max spikes per neuron per timestep (model.spike_levels)")
+    ap.add_argument("--distill-weight", type=float, help="weight of the distillation loss (train.distill_weight)")
+    ap.add_argument("--distill-temp", type=float, help="distillation temperature (train.distill_temperature)")
+    ap.add_argument("--distill-teacher", help="teacher checkpoint (train.distill_teacher), an ANN twin")
     a = ap.parse_args()
     out_dir = f"results/{a.tag}_smoke" if a.smoke else f"results/{a.tag}"
     os.makedirs("runs", exist_ok=True)
@@ -47,7 +52,11 @@ if __name__ == "__main__":
             cfg = load_cfg(a.config, **{"model.name": model, "seed": seed, "data.num_workers": a.workers,
                                         "train.batch_size": a.batch_size, "data.num_points": a.num_points,
                                         "train.epochs": a.epochs, "data.train_frame_stride": a.frame_stride,
-                                        "train.rate_penalty_weight": a.rate_penalty})
+                                        "train.rate_penalty_weight": a.rate_penalty,
+                                        "train.init_from": a.init_from, "model.spike_levels": a.spike_levels,
+                                        "train.distill_weight": a.distill_weight,
+                                        "train.distill_temperature": a.distill_temp,
+                                        "train.distill_teacher": a.distill_teacher})
             if a.smoke:
                 cfg["data"]["limit_frames"], cfg["train"]["epochs"] = 20, 1
             cfg["run_name"] = f"{a.tag}_{model}_s{seed}"

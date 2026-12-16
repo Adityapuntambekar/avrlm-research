@@ -35,3 +35,17 @@ def test_penalty_zero_below_target():
     m(_x())
     loss, rate = pen()
     assert loss.item() == 0.0 and rate < 0.99
+
+
+def test_distill_loss_zero_iff_same_and_pulls_student_to_teacher():
+    from avrlm.train import distill_loss
+    g = torch.Generator().manual_seed(0)
+    t = torch.randn(2, 3, 50, generator=g)
+    assert distill_loss(t.clone(), t, 2.0).abs() < 1e-6
+    s = torch.randn(2, 3, 50, generator=g, requires_grad=True)
+    loss = distill_loss(s, t, 2.0)
+    assert loss > 0
+    loss.backward()
+    with torch.no_grad():
+        s2 = s - 0.5 * s.grad
+    assert distill_loss(s2, t, 2.0) < loss

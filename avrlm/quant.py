@@ -27,7 +27,8 @@ def quantize_weights_(model):
 
 
 def _binary(x):
-    return bool(((x == 0) | (x == 1)).all())
+    """Spike counts (0..3) are exact in int8: leave them alone."""
+    return bool(((x >= 0) & (x <= 3) & (x == torch.round(x))).all())
 
 
 class ActQuant:

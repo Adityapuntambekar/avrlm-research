@@ -105,6 +105,15 @@ class RatePenalty:
         return self.weight * torch.clamp(r - self.target, min=0).mean(), float(r.mean())
 
 
+def distill_loss(student_logits, teacher_logits, temperature):
+    """Hinton-style KD: T^2 * KL(softmax(teacher / T) || softmax(student / T)), mean over points.
+    logits (B, C, N)."""
+    t = temperature
+    lp_s = torch.log_softmax(student_logits / t, 1)
+    lp_t = torch.log_softmax(teacher_logits / t, 1)
+    return t * t * (lp_t.exp() * (lp_t - lp_s)).sum(1).mean()
+
+
 def class_weights(stats_path, n_classes=3):
     st = json.load(open(stats_path))["splits"]["train"]["fraction_of_labelled"]
     f = np.array([st[c] for c in CLASSES[:n_classes]])
@@ -198,6 +207,14 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
     train_dl, val_dl, test_dl = mk("train", True, bs), mk("val", False, bs), mk("test", False, 1)
 
     model = build_model(cfg).to(device)
+    init = cfg["train"].get("init_from")
+    if init:                               # e.g. the trained ANN twin: same layers, no LIF buffers
+        res = model.load_state_dict(torch.load(init, map_location=device, weights_only=True), strict=False)
+        lif_bufs = ("beta", "threshold", "graded_spikes_factor", "reset_mechanism_val")
+        bad = [k for k in res.missing_keys if k.rsplit(".", 1)[-1] not in lif_bufs]
+        if bad or res.unexpected_keys:
+            raise ValueError(f"init_from {init}: missing {bad}, unexpected {res.unexpected_keys}")
+        log(f"[{name}] initialised from {init} ({len(res.missing_keys)} LIF buffers kept at their defaults)")
     w = torch.tensor(class_weights(data_cfg["class_stats"]), device=device)
     crit = nn.CrossEntropyLoss(weight=w, ignore_index=IGNORE)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg["train"]["lr"], weight_decay=cfg["train"].get("weight_decay", 1e-4))
@@ -208,6 +225,16 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
 
     ckpt_dir = os.path.join(runs_dir, name)
     os.makedirs(ckpt_dir, exist_ok=True)
+    kd_w = float(cfg["train"].get("distill_weight", 0.0))
+    teacher = None
+    if kd_w > 0:                           # frozen trained ANN twin as teacher (off by default)
+        tcfg = json.loads(json.dumps(cfg))
+        tcfg["model"]["name"] = cfg["train"].get("distill_teacher_model", "pointnet2_ann")
+        teacher = build_model(tcfg).to(device)
+        teacher.load_state_dict(torch.load(cfg["train"]["distill_teacher"], map_location=device, weights_only=True))
+        teacher.eval().requires_grad_(False)
+        kd_t = float(cfg["train"].get("distill_temperature", 2.0))
+        log(f"[{name}] distillation from {cfg['train']['distill_teacher']}: weight {kd_w}, temperature {kd_t}")
     rp_w = float(cfg["train"].get("rate_penalty_weight", 0.0))
     penalty = RatePenalty(model, rp_w, float(cfg["train"].get("rate_penalty_target", 0.125))) if rp_w > 0 and not is_ann else None
     best, history, t0 = -1.0, [], time.time()
@@ -217,7 +244,12 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
         for x, y in train_dl:
             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
             with torch.autocast(device.type, dtype=amp_dtype, enabled=amp_dtype is not None):
-                loss = crit(logits_of(model, x).float(), y)
+                logits = logits_of(model, x).float()
+                loss = crit(logits, y)
+            if teacher is not None:
+                with torch.no_grad(), torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
+                    t_logits = logits_of(teacher, x).float()
+                loss = (1 - kd_w) * loss + kd_w * distill_loss(logits, t_logits, kd_t)
             if penalty is not None:
                 pen, rate = penalty()
                 loss = loss + pen

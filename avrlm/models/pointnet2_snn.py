@@ -74,19 +74,44 @@ def gather(feat, idx):
 
 
 # ---------------------------------------------------------------- spiking blocks
-def lif(beta, threshold):
+class MultiLevelLeaky(snn.Leaky):
+    """LIF that emits 0..levels spikes per timestep (multi-level / graded spikes, after Castagnetti
+    et al. 2025, arXiv:2510.24637). The spike count is the sum of `levels` threshold steps at
+    1x..levels x the threshold: forward = clamp(floor(mem / thr), 0, levels) (up to ties), backward =
+    the sum of the surrogate gradients of the steps. Reset by subtraction removes count x threshold.
+    levels=1 is exactly snn.Leaky. Still an snn.Leaky, so resets, the ANN twin and the energy meter
+    treat it as a spiking layer; the meter counts a count of c as c accumulates."""
+
+    def __init__(self, *args, levels=3, **kw):
+        super().__init__(*args, **kw)
+        self.levels = levels
+
+    def _count(self, mem):
+        return sum(self.spike_grad(mem - (l + 1) * self.threshold) for l in range(self.levels))
+
+    def fire(self, mem):
+        return self._count(mem) * self.graded_spikes_factor
+
+    def mem_reset(self, mem):
+        return self._count(mem).clone().detach()
+
+
+def lif(beta, threshold, levels=1):
+    if levels > 1:
+        return MultiLevelLeaky(beta=beta, threshold=threshold, spike_grad=surrogate.fast_sigmoid(),
+                               init_hidden=True, levels=levels)
     return snn.Leaky(beta=beta, threshold=threshold, spike_grad=surrogate.fast_sigmoid(), init_hidden=True)
 
 
 class SpikingMLP(nn.Module):
     """1x1 conv -> BN -> LIF, repeated. conv = Conv2d for grouped (B,C,S,K) input, else Conv1d."""
 
-    def __init__(self, c_in, widths, dims, beta, threshold):
+    def __init__(self, c_in, widths, dims, beta, threshold, levels=1):
         super().__init__()
         Conv, BN = (nn.Conv2d, nn.BatchNorm2d) if dims == 2 else (nn.Conv1d, nn.BatchNorm1d)
         layers = []
         for c in widths:
-            layers += [Conv(c_in, c, 1, bias=False), BN(c), lif(beta, threshold)]
+            layers += [Conv(c_in, c, 1, bias=False), BN(c), lif(beta, threshold, levels)]
             c_in = c
         self.net = nn.Sequential(*layers)
 
@@ -176,7 +201,7 @@ class PointNet2SNN(nn.Module):
     def __init__(self, n_classes=3, in_features=4, beta=0.9, threshold=0.5, train_T=1, infer_T=4,
                  npoints=(4096, 1024, 256), radii_m=(0.5, 1.0, 2.0), k=32, coord_scale_m=50.0,
                  widths=((32, 32, 64), (64, 64, 128), (128, 128, 256)), fp_widths=((256, 256), (128, 128), (128, 128)),
-                 readout_beta=0.9, chunk=1024):
+                 readout_beta=0.9, chunk=1024, spike_levels=1):
         super().__init__()
         self.train_T, self.infer_T = train_T, infer_T
         self.npoints, self.k, self.chunk = npoints, k, chunk
@@ -185,14 +210,14 @@ class PointNet2SNN(nn.Module):
         self.sa = nn.ModuleList()
         c_prev, sa_out = extra, [extra]
         for w in widths:
-            self.sa.append(SpikingMLP(c_prev + 3, w, 2, beta, threshold))   # + relative xyz
+            self.sa.append(SpikingMLP(c_prev + 3, w, 2, beta, threshold, spike_levels))   # + relative xyz
             c_prev = w[-1]
             sa_out.append(c_prev)
         self.fp = nn.ModuleList()
         c_up = sa_out[-1]
         for lvl, w in enumerate(fp_widths):
             skip = sa_out[-2 - lvl]
-            self.fp.append(SpikingMLP(c_up + skip + (3 if lvl == len(fp_widths) - 1 else 0), w, 1, beta, threshold))
+            self.fp.append(SpikingMLP(c_up + skip + (3 if lvl == len(fp_widths) - 1 else 0), w, 1, beta, threshold, spike_levels))
             c_up = w[-1]
         self.head = nn.Conv1d(c_up, n_classes, 1)
         self.readout_beta = readout_beta
