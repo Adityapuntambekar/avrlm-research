@@ -203,3 +203,18 @@ Caveats for the paper (must appear in the text):
 - **8-bit = pricing only:** accuracy at int8 is not measured. Numerical sensitivity is real (results/a4/rounding_sensitivity.json, 5 test scans, argmax changes vs full fp32): PyTorch-default TF32 convolutions change 2.8% (T=1) / 1.5% (T=4) of point predictions; TF32 also in matmuls (which moves torch.cdist, i.e. the neighbours picked) changes 9.2% / 5.4%. Overall accuracy is stable despite the flips (results/a4/tsweep_fp32.json, full fp32, all 500 scans: T=1 mIoU 0.550, dynamic 0.119; T=4 mIoU 0.572, dynamic 0.139 vs 0.573 / 0.142 with default TF32 convs in tsweep.json), so the flips are on borderline points. Measure int8 accuracy before claiming it; geometry should stay in fp32.
 - tsweep.json: PyTorch default (TF32 convs); tsweep_fp32.json and energy_compare.json: full fp32. tsweep_fp32.json counts the 3-NN blend (SNN/twin 0.49 at T=1, 2.03 at T=4); tsweep.json does not.
 Next (paper chat to confirm): firing-rate penalty retrain (~30 min), then the full A4 run with the chosen T.
+
+### HANDOFF — 2026-12-16 plan, step 1 (trained ANN twin) — STOPPED by the plan's rule
+Run: PointNet2 ANN twin, quick settings as the SNN (seed 0, 6 epochs, frame stride 3, N 16384, batch 4, bf16 autocast in training), checkpoint runs/a4quick_pointnet2_ann_s0/best.pt; its own test (bf16, results/a4quick/a4quick_pointnet2_ann_s0.json): mIoU 0.650, dynamic 0.300.
+Full fp32, same 500 test scans and sampled points (results/a4/twin_compare.json):
+| model | mIoU | drivable | static | dynamic |
+|---|---|---|---|---|
+| ANN twin | 0.651 | 0.733 | 0.919 | 0.301 |
+| SNN T=4 | 0.572 | 0.675 | 0.903 | 0.139 |
+| SNN T=2 | 0.565 | 0.667 | 0.894 | 0.135 |
+| SNN T=1 | 0.550 | 0.653 | 0.879 | 0.119 |
+**Stop condition met:** twin is +0.079 mIoU above the SNN at T=4 (rule: stop if > 0.05). Dynamic IoU is 2.2x the SNN's. Steps 2-4 not run; waiting for Aditya / paper chat.
+Energy (twin_compare.json, split structure, 10 scans; twin counts are structural): split SNN / trained twin with memory = 0.25 (T=1) / 0.51 (T=2) / 1.05 (T=4) at fp32; 0.46 / 0.94 / 1.91 at int8. Twin split structure exact (max diff 4e-6, TF32 off).
+Twin ReLU sparsity: only 54.1% of the twin's synaptic ops have a non-zero input (twin_nonzero_input_fraction_of_macs). Computed from those counts x CONSTANTS (preliminary, for step 3, not a separate results file): a zero-skipping twin would cost 11,018 uJ (fp32) / 1,811 uJ (int8), making split SNN / zero-skip twin 0.46 / 0.94 / 1.93 (fp32, T=1/2/4) and 0.84 / 1.71 / 3.49 (int8).
+Validation curves: twin val mIoU 0.646 after epoch 1 and still rising at epoch 6 (0.696); SNN best val 0.593 (runs/a4quick_log.txt).
+Tooling added and unit-tested, not yet used on real runs: firing-rate penalty (avrlm/train.py RatePenalty, train.rate_penalty_weight, default off; tests/v2/test_rate_penalty.py), weight-reuse option report(weight_reads_per_op=...) and nonzero_input_ops in avrlm/energy.py (tests in test_split_exact.py), simulated int8 PTQ avrlm/quant.py (tests/v2/test_quant.py).

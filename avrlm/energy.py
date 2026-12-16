@@ -164,15 +164,18 @@ class EnergyMeter:
         self._handles.clear()
 
     # ---------------- report ----------------
-    def report(self, constants: dict | None = None) -> dict:
+    def report(self, constants: dict | None = None, weight_reads_per_op: float = 1.0) -> dict:
         """Per-layer table + totals for the last forward. `constants` (e.g. CONSTANTS_INT8) prices
         the same counts with another energy table. Layers with count_macs (no weights) add their
-        MACs per call to the SNN and once to the ANN twin, with one 32-bit operand read per MAC."""
+        MACs per call to the SNN and once to the ANN twin, with one 32-bit operand read per MAC.
+        `weight_reads_per_op` < 1 models weight reuse (e.g. 1/16: each fetched weight serves 16 ops);
+        it scales the weight-read energy of both networks equally and nothing else."""
         B = max(self._batch or 1, 1)
         k = dict(self.k, **(constants or {}))
-        e_wr = k.get("E_WEIGHT_READ_pJ", k["E_SRAM32_pJ"])
+        e_wr = k.get("E_WEIGHT_READ_pJ", k["E_SRAM32_pJ"]) * weight_reads_per_op
         e_nu = k.get("E_NEURON_pJ", k["E_MAC_pJ"])
         extra = {"snn_mac": 0.0, "ann_mac": 0.0}
+        nz_ops = 0.0
         layers = []
         T = max((len(r.calls) for r in self._layers if r.kind == "synaptic"), default=0)
         tot = {"snn_mac": 0.0, "snn_ac": 0.0, "snn_neuron_updates": 0.0, "snn_weight_reads": 0.0,
@@ -216,6 +219,9 @@ class EnergyMeter:
                 tot["snn_ac"] += ac
                 tot["snn_weight_reads"] += mac + ac
                 tot["ann_mac"] += dense
+                # synaptic ops whose input is non-zero, every call (for an ANN run at T=1: the MACs a
+                # zero-skipping accelerator would do; not used in any energy formula above)
+                nz_ops += sum(c["nnz"] for c in rec.calls) * cout * ka / B
             else:
                 updates = sum(c["neurons"] for c in rec.calls) / B
                 rate = sum(c["spikes"] for c in rec.calls) / max(sum(c["neurons"] for c in rec.calls), 1)
@@ -231,6 +237,7 @@ class EnergyMeter:
         e_ann_ops = (tot["ann_mac"] + extra["ann_mac"]) * k["E_MAC_pJ"]
         e_ann_mem = e_ann_ops + e_wr * tot["ann_mac"] + k["E_SRAM32_pJ"] * extra["ann_mac"]
         tot["snn_mac_parameter_free"] = extra["snn_mac"]
+        tot["nonzero_input_ops"] = nz_ops
         tot["ann_mac_parameter_free"] = extra["ann_mac"]
         hidden = [l for l in layers if "output_firing_rate" in l]
         totals = dict(tot, timesteps=T,

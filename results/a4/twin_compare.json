@@ -1,0 +1,113 @@
+{
+  "what": "trained ANN twin vs SNN (quick settings: seed 0, 6 epochs, frame stride 3, N 16384, batch 4)",
+  "tf32": false,
+  "test_frames": 500,
+  "twin": {
+    "checkpoint": "runs/a4quick_pointnet2_ann_s0/best.pt",
+    "miou": 0.6509893473151732,
+    "iou": {
+      "drivable": 0.7327515298521321,
+      "static": 0.9190470461984644,
+      "dynamic": 0.30116946589492344
+    }
+  },
+  "snn": {
+    "checkpoint": "runs/a4quick_pointnet2_snn_s0/best.pt",
+    "by_T": {
+      "1": {
+        "miou": 0.550297034067487,
+        "iou": {
+          "drivable": 0.6531861777936651,
+          "static": 0.8786605238212337,
+          "dynamic": 0.11904440058756206
+        }
+      },
+      "2": {
+        "miou": 0.5653775718502291,
+        "iou": {
+          "drivable": 0.6674444613928572,
+          "static": 0.893748132693428,
+          "dynamic": 0.13494012146440215
+        }
+      },
+      "4": {
+        "miou": 0.5723123843641246,
+        "iou": {
+          "drivable": 0.6748861749551598,
+          "static": 0.9028733695845126,
+          "dynamic": 0.13917760855270137
+        }
+      }
+    },
+    "source": "T=1,4 from results/a4/tsweep_fp32.json; T=2 measured here (same scans, same sampling)"
+  },
+  "twin_energy_split_structure": {
+    "fp32": {
+      "ann_energy_mem_uJ": 20286.170726400003,
+      "ann_energy_ops_uJ": 9720.456806399998,
+      "ann_mac": 2104492032.0,
+      "ann_mac_parameter_free": 8650752.0,
+      "nonzero_input_ops": 1139014098.8
+    },
+    "int8": {
+      "ann_energy_mem_uJ": 3307.8116351999997,
+      "ann_energy_ops_uJ": 633.9428351999999,
+      "ann_mac": 2104492032.0,
+      "ann_mac_parameter_free": 8650752.0,
+      "nonzero_input_ops": 1139014098.8
+    }
+  },
+  "twin_split_exact_max_abs_diff": 4.0531158447265625e-06,
+  "twin_nonzero_input_fraction_of_macs": 0.5412299412307777,
+  "split_snn_over_trained_twin": [
+    {
+      "T": 1,
+      "precision": "fp32",
+      "split_snn_energy_mem_uJ": 5081.9267778799995,
+      "trained_twin_energy_mem_uJ": 20286.170726400003,
+      "snn_over_twin_mem": 0.25051188055252266
+    },
+    {
+      "T": 1,
+      "precision": "int8",
+      "split_snn_energy_mem_uJ": 1513.6170766199998,
+      "trained_twin_energy_mem_uJ": 3307.8116351999997,
+      "snn_over_twin_mem": 0.4575886548414303
+    },
+    {
+      "T": 2,
+      "precision": "fp32",
+      "split_snn_energy_mem_uJ": 10366.31965049,
+      "trained_twin_energy_mem_uJ": 20286.170726400003,
+      "snn_over_twin_mem": 0.5110042595175188
+    },
+    {
+      "T": 2,
+      "precision": "int8",
+      "split_snn_energy_mem_uJ": 3095.9357978850003,
+      "trained_twin_energy_mem_uJ": 3307.8116351999997,
+      "snn_over_twin_mem": 0.9359468250669634
+    },
+    {
+      "T": 4,
+      "precision": "fp32",
+      "split_snn_energy_mem_uJ": 21224.27357021,
+      "trained_twin_energy_mem_uJ": 20286.170726400003,
+      "snn_over_twin_mem": 1.0462434658794018
+    },
+    {
+      "T": 4,
+      "precision": "int8",
+      "split_snn_energy_mem_uJ": 6326.738839665,
+      "trained_twin_energy_mem_uJ": 3307.8116351999997,
+      "snn_over_twin_mem": 1.9126659971623408
+    }
+  ],
+  "notes": [
+    "Twin energy counts are structural (dense MACs) and do not depend on its weights, except nonzero_input_ops, which uses the trained twin's real ReLU outputs on the 10 scans.",
+    "SNN energy: split SNN rows of results/a4/energy_compare.json (same 10 scans).",
+    "Twin was trained with bf16 autocast (as A3); evaluated here in full fp32."
+  ],
+  "minutes": 12.77806510925293,
+  "created": "2026-12-16 20:59:40"
+}

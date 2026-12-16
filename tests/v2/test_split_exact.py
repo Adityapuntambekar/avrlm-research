@@ -91,3 +91,21 @@ def test_int8_pricing_same_counts_lower_energy():
     assert r8["totals"]["ann_energy_mem_pJ"] < r32["totals"]["ann_energy_mem_pJ"]
     assert r8["totals"]["snn_energy_mem_pJ"] < r32["totals"]["snn_energy_mem_pJ"]
     assert _report(m, 4, constants=CONSTANTS)["totals"] == r32["totals"]
+
+
+def test_nonzero_input_ops_counts_relu_sparsity():
+    twin = make_ann_twin(_model())
+    rep = _report(twin, 1)
+    t = rep["totals"]
+    assert 0 < t["nonzero_input_ops"] < t["ann_mac"]       # ReLU zeros are skipped, nothing more
+
+
+def test_weight_reuse_scales_only_weight_reads():
+    m = _model()
+    base = _report(m, 2)["totals"]
+    assert _report(m, 2, weight_reads_per_op=1.0)["totals"] == base
+    r = _report(m, 2, weight_reads_per_op=0.25)["totals"]
+    k = CONSTANTS["E_SRAM32_pJ"]
+    assert abs((base["snn_energy_mem_pJ"] - r["snn_energy_mem_pJ"]) - 0.75 * k * base["snn_weight_reads"]) < 1e-3 * base["snn_energy_mem_pJ"]
+    assert abs((base["ann_energy_mem_pJ"] - r["ann_energy_mem_pJ"]) - 0.75 * k * base["ann_mac"]) < 1e-3 * base["ann_energy_mem_pJ"]
+    assert r["snn_energy_ops_pJ"] == base["snn_energy_ops_pJ"]

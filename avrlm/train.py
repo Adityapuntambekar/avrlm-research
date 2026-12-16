@@ -17,6 +17,7 @@ import time
 import numpy as np
 import torch
 import torch.nn as nn
+import snntorch as snn
 import yaml
 
 from avrlm.data import KittiFormatDataset
@@ -86,6 +87,22 @@ def logits_of(model, x):
     """(T, B, C, N) model output -> (B, C, N) logits: spike counts summed over T for an SNN,
     the single pre-activation step for the ANN twin."""
     return model(x).sum(0)
+
+
+class RatePenalty:
+    """Optional firing-rate penalty (off unless train.rate_penalty_weight > 0): weight * mean over
+    hidden LIF layers of max(0, rate - target), where rate = mean spike value of that layer in the
+    current forward. Keeps the graph, so it trains the network to fire less."""
+
+    def __init__(self, model, weight, target):
+        self.weight, self.target, self.rates = weight, target, []
+        self.handles = [m.register_forward_hook(lambda _m, _i, out: self.rates.append(out.float().mean()))
+                        for m in model.modules() if isinstance(m, snn.Leaky) and not m.output]
+
+    def __call__(self):
+        r = torch.stack(self.rates)
+        self.rates = []
+        return self.weight * torch.clamp(r - self.target, min=0).mean(), float(r.mean())
 
 
 def class_weights(stats_path, n_classes=3):
@@ -191,14 +208,20 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
 
     ckpt_dir = os.path.join(runs_dir, name)
     os.makedirs(ckpt_dir, exist_ok=True)
+    rp_w = float(cfg["train"].get("rate_penalty_weight", 0.0))
+    penalty = RatePenalty(model, rp_w, float(cfg["train"].get("rate_penalty_target", 0.125))) if rp_w > 0 and not is_ann else None
     best, history, t0 = -1.0, [], time.time()
     for ep in range(epochs):
         model.train()
-        tot, nb = 0.0, 0
+        tot, nb, rates = 0.0, 0, []
         for x, y in train_dl:
             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
             with torch.autocast(device.type, dtype=amp_dtype, enabled=amp_dtype is not None):
                 loss = crit(logits_of(model, x).float(), y)
+            if penalty is not None:
+                pen, rate = penalty()
+                loss = loss + pen
+                rates.append(rate)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), clip)
@@ -206,8 +229,13 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
             sched.step()
             tot += loss.item()
             nb += 1
+        if penalty is not None:
+            penalty.rates = []                 # drop rates recorded during validation
         _, viou, vmiou = evaluate(model, val_dl, device, amp_dtype)
+        if penalty is not None:
+            penalty.rates = []
         history.append({"epoch": ep + 1, "train_loss": tot / max(1, nb), "val_miou": vmiou,
+                        "train_firing_rate": float(np.mean(rates)) if rates else None,
                         "val_iou": dict(zip(CLASSES, [None if np.isnan(v) else float(v) for v in viou]))})
         log(f"[{name}] epoch {ep + 1}/{epochs} loss {tot / max(1, nb):.4f} val mIoU {vmiou:.4f} "
             f"({', '.join(f'{c} {v:.3f}' for c, v in zip(CLASSES, viou))}) {time.time() - t0:.0f}s")

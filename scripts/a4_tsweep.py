@@ -40,7 +40,7 @@ def run_T(model, ds, T, device, energy_every):
             meter.detach()
         cm += confusion(pred, y.numpy())
     iou, miou = iou_from_conf(cm)
-    e = {k: float(np.mean([t[k] for t in energies])) for k in KEYS}
+    e = {k: None if energies[0][k] is None else float(np.mean([t[k] for t in energies])) for k in KEYS}   # ANN: no firing rate
     e["snn_over_ann_ops"] = e["snn_energy_ops_pJ"] / e["ann_energy_ops_pJ"]
     e["snn_over_ann_mem"] = e["snn_energy_mem_pJ"] / e["ann_energy_mem_pJ"]
     return {"T": T, "miou": miou, "iou": dict(zip(CLASSES, [None if np.isnan(v) else float(v) for v in iou])),

@@ -28,6 +28,7 @@ if __name__ == "__main__":
     ap.add_argument("--num-points", type=int)
     ap.add_argument("--epochs", type=int)
     ap.add_argument("--frame-stride", type=int, help="train on every k-th scan (quick runs)")
+    ap.add_argument("--rate-penalty", type=float, help="firing-rate penalty weight (train.rate_penalty_weight)")
     a = ap.parse_args()
     out_dir = f"results/{a.tag}_smoke" if a.smoke else f"results/{a.tag}"
     os.makedirs("runs", exist_ok=True)
@@ -45,7 +46,8 @@ if __name__ == "__main__":
         for seed in seeds:
             cfg = load_cfg(a.config, **{"model.name": model, "seed": seed, "data.num_workers": a.workers,
                                         "train.batch_size": a.batch_size, "data.num_points": a.num_points,
-                                        "train.epochs": a.epochs, "data.train_frame_stride": a.frame_stride})
+                                        "train.epochs": a.epochs, "data.train_frame_stride": a.frame_stride,
+                                        "train.rate_penalty_weight": a.rate_penalty})
             if a.smoke:
                 cfg["data"]["limit_frames"], cfg["train"]["epochs"] = 20, 1
             cfg["run_name"] = f"{a.tag}_{model}_s{seed}"
