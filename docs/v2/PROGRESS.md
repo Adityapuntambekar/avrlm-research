@@ -258,3 +258,12 @@ Chain: scripts/steps234.sh (penalty sweep scripts/a4_penalty_sweep.py, scripts/a
   8 bit  vs twin 0.650, 0.760, 0.870, 0.920; vs zero-skip twin 1.186, 1.365, 1.536, 1.613
 So at 32 bit more weight reuse widens the SNN advantage, while at 8 bit it erodes it (cause not yet broken down per term; likely the SNN membrane-access cost, which reuse does not reduce): with 1/64 reuse the SNN is only 8% below a dense 8-bit twin and 61% above a zero-skipping one.
 Open for Cowork: penalty with smaller weight (e.g. 0.01) or on fewer layers is a new choice, not run.
+
+### 2026-12-22 — Step 1 (plan of 12-22): membrane accounting at T=1 + energy by part
+avrlm/energy.py: report(..., membrane_in_register=False). True (only valid at T=1, raises otherwise): the membrane is reset every frame and used once, so no membrane SRAM read/write is priced; the neuron update itself still is. Default stays the conservative accounting. totals["parts_pJ"] splits both energies with memory into mac, ac, neuron_update, weight_reads, membrane_sram, parameter_free (tests/v2/test_q2_membrane.py: parts sum to the totals). Script scripts/a4_energy_parts.py, 3 seeds, final SNN vs same-seed twin, 10 energy scans.
+Key numbers (results/a4/energy_parts.json, snn_3seed_summary, mean over seeds 0/1/2, std <= 0.003):
+- 32 bit, reuse 1: /twin 0.388 (membrane SRAM) vs 0.371 (register); /zero-skip twin 0.717 vs 0.685
+- 8 bit,  reuse 1: /twin 0.651 vs 0.545; /zero-skip twin 1.192 vs 0.997
+- 8 bit,  reuse 1/64: /twin 0.921 vs 0.432; /zero-skip twin 1.617 vs 0.758
+Energy shares, seed 0, reuse 1, membrane SRAM (same file, rows snn_s0): 32 bit SNN = weight reads 77.0%, accumulates 13.5%, membrane 4.5%, neuron updates 2.1%, MACs (geometry) 2.0%, blend 1.1%; twin = weight reads 51.9%, MACs 47.7%. 8 bit SNN = weight reads 70.4%, membrane 16.3%, accumulates 5.5%, neuron updates 5.2%.
+So the earlier guess holds: the membrane traffic is what erodes the 8-bit win under weight reuse. If the membrane stays in a register (valid at T=1), the SNN breaks even with the zero-skipping 8-bit twin at reuse 1 (0.997) and is 24% below it at 1/64 reuse; with SRAM membranes it is 19-62% above it.

@@ -29,6 +29,8 @@ if __name__ == "__main__":
     ap.add_argument("--epochs", type=int)
     ap.add_argument("--frame-stride", type=int, help="train on every k-th scan (quick runs)")
     ap.add_argument("--rate-penalty", type=float, help="firing-rate penalty weight (train.rate_penalty_weight)")
+    ap.add_argument("--rate-penalty-relative", type=float,
+                    help="per-layer target = (1 - this) x the layer's starting rate (train.rate_penalty_relative)")
     ap.add_argument("--init-from", help="checkpoint to start from (train.init_from), e.g. the trained twin")
     ap.add_argument("--spike-levels", type=int, help="max spikes per neuron per timestep (model.spike_levels)")
     ap.add_argument("--distill-weight", type=float, help="weight of the distillation loss (train.distill_weight)")
@@ -53,6 +55,7 @@ if __name__ == "__main__":
                                         "train.batch_size": a.batch_size, "data.num_points": a.num_points,
                                         "train.epochs": a.epochs, "data.train_frame_stride": a.frame_stride,
                                         "train.rate_penalty_weight": a.rate_penalty,
+                                        "train.rate_penalty_relative": a.rate_penalty_relative,
                                         "train.init_from": a.init_from, "model.spike_levels": a.spike_levels,
                                         "train.distill_weight": a.distill_weight,
                                         "train.distill_temperature": a.distill_temp,

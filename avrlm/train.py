@@ -24,7 +24,7 @@ from avrlm.data import KittiFormatDataset
 from avrlm.energy import EnergyMeter
 from avrlm.models import PointwiseSNN
 from avrlm.models.pointnet2_snn import PointNet2SNN
-from avrlm.models.twins import make_ann_twin
+from avrlm.models.twins import make_ann_twin, make_q2_twin
 
 CLASSES = ["drivable", "static", "dynamic"]
 IGNORE = 255
@@ -80,6 +80,8 @@ def build_model(cfg):
         return snn_model
     if kind == "ann":
         return make_ann_twin(snn_model)
+    if kind == "q2":                       # 2-bit ANN twin (learned-step activations 0..3)
+        return make_q2_twin(snn_model, 3)
     raise ValueError(name)
 
 
@@ -94,14 +96,22 @@ class RatePenalty:
     hidden LIF layers of max(0, rate - target), where rate = mean spike value of that layer in the
     current forward. Keeps the graph, so it trains the network to fire less."""
 
-    def __init__(self, model, weight, target):
+    def __init__(self, model, weight, target, relative=None, calib_batches=20):
         self.weight, self.target, self.rates = weight, target, []
+        # relative (e.g. 0.2): per-layer target = (1 - relative) x that layer's rate in the first
+        # calib_batches training batches (no penalty during those), i.e. "20% fewer spikes than now"
+        self.relative, self.calib_batches, self.calib = relative, calib_batches, []
         self.handles = [m.register_forward_hook(lambda _m, _i, out: self.rates.append(out.float().mean()))
                         for m in model.modules() if isinstance(m, snn.Leaky) and not m.output]
 
     def __call__(self):
         r = torch.stack(self.rates)
         self.rates = []
+        if self.relative is not None and not torch.is_tensor(self.target):
+            self.calib.append(r.detach())
+            if len(self.calib) == self.calib_batches:
+                self.target = (1 - self.relative) * torch.stack(self.calib).mean(0)
+            return r.sum() * 0.0, float(r.mean())
         return self.weight * torch.clamp(r - self.target, min=0).mean(), float(r.mean())
 
 
@@ -181,7 +191,7 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
     set_seed(cfg["seed"])
     name = cfg["run_name"]
     device = torch.device("cuda" if torch.cuda.is_available() and cfg.get("device", "auto") != "cpu" else "cpu")
-    is_ann = cfg["model"]["name"].endswith("_ann")
+    is_ann = cfg["model"]["name"].endswith(("_ann", "_q2"))
     amp_dtype = torch.bfloat16 if (is_ann and device.type == "cuda" and cfg["train"].get("amp", True)) else None
 
     data_cfg = cfg["data"]
@@ -210,7 +220,7 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
     init = cfg["train"].get("init_from")
     if init:                               # e.g. the trained ANN twin: same layers, no LIF buffers
         res = model.load_state_dict(torch.load(init, map_location=device, weights_only=True), strict=False)
-        lif_bufs = ("beta", "threshold", "graded_spikes_factor", "reset_mechanism_val")
+        lif_bufs = ("beta", "threshold", "graded_spikes_factor", "reset_mechanism_val", "scale", "initialised")
         bad = [k for k in res.missing_keys if k.rsplit(".", 1)[-1] not in lif_bufs]
         if bad or res.unexpected_keys:
             raise ValueError(f"init_from {init}: missing {bad}, unexpected {res.unexpected_keys}")
@@ -236,7 +246,10 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
         kd_t = float(cfg["train"].get("distill_temperature", 2.0))
         log(f"[{name}] distillation from {cfg['train']['distill_teacher']}: weight {kd_w}, temperature {kd_t}")
     rp_w = float(cfg["train"].get("rate_penalty_weight", 0.0))
-    penalty = RatePenalty(model, rp_w, float(cfg["train"].get("rate_penalty_target", 0.125))) if rp_w > 0 and not is_ann else None
+    rp_rel = cfg["train"].get("rate_penalty_relative")
+    penalty = (RatePenalty(model, rp_w, float(cfg["train"].get("rate_penalty_target", 0.125)),
+                           relative=float(rp_rel) if rp_rel is not None else None)
+               if (rp_w > 0 or rp_rel is not None) and not is_ann else None)
     best, history, t0 = -1.0, [], time.time()
     for ep in range(epochs):
         model.train()
@@ -264,10 +277,13 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
         if penalty is not None:
             penalty.rates = []                 # drop rates recorded during validation
         _, viou, vmiou = evaluate(model, val_dl, device, amp_dtype)
+        val_rate = None
         if penalty is not None:
+            val_rate = float(torch.stack(penalty.rates).mean()) if penalty.rates else None
             penalty.rates = []
         history.append({"epoch": ep + 1, "train_loss": tot / max(1, nb), "val_miou": vmiou,
                         "train_firing_rate": float(np.mean(rates)) if rates else None,
+                        "val_firing_rate": val_rate,
                         "val_iou": dict(zip(CLASSES, [None if np.isnan(v) else float(v) for v in viou]))})
         log(f"[{name}] epoch {ep + 1}/{epochs} loss {tot / max(1, nb):.4f} val mIoU {vmiou:.4f} "
             f"({', '.join(f'{c} {v:.3f}' for c, v in zip(CLASSES, viou))}) {time.time() - t0:.0f}s")

@@ -90,6 +90,23 @@ def _is_binary(x: torch.Tensor) -> bool:
     return bool(((x >= 0) & (x <= MAX_SPIKE_LEVEL) & (x == torch.round(x))).all())
 
 
+def _count_scale(x: torch.Tensor, scales=()):
+    """1.0 for spike counts (see _is_binary). For a tensor whose values are all c * s with integer
+    c in 0..MAX_SPIKE_LEVEL and s one of `scales`, the learned steps of the model's own 2-bit
+    activations (avrlm.models.twins.LSQAct): s, since such an input times W equals the counts c
+    times (s W), an exact rewrite, so it costs c accumulates per value like a spike count. Only those
+    exact steps are accepted, so an analog input is never mistaken for counts. None otherwise."""
+    if _is_binary(x):
+        return 1.0
+    if not scales or not bool((x >= 0).all()):
+        return None
+    for s in scales:
+        q = x / s
+        if bool(((q - torch.round(q)).abs() <= 1e-3).all()) and float(q.max()) <= MAX_SPIKE_LEVEL + 1e-3:
+            return s
+    return None
+
+
 @dataclass
 class _LayerCalls:
     name: str
@@ -110,6 +127,8 @@ class EnergyMeter:
         self.model = model
         self.cache_static_input = cache_static_input
         self.k = dict(CONSTANTS, **(constants or {}))
+        # learned steps of 2-bit activations (LSQAct) in the model: their outputs are priced as counts
+        self._scales = [float(m.scale) for m in model.modules() if type(m).__name__ == "LSQAct"]
         self._layers: list[_LayerCalls] = []
         self._handles = []
         self._batch = None
@@ -140,11 +159,12 @@ class EnergyMeter:
             x = inputs[0].detach()
             # output[0] is ONE sample: (C_out, L...) for conv, (out_features,) for linear
             out_positions = output[0].numel() // _in_out(m)[1]
+            sc = _count_scale(x, self._scales)
             rec.calls.append({
                 "nnz": int(torch.count_nonzero(x)),
-                "spike_sum": float(x.sum()) if _is_binary(x) else None,   # a count of c = c accumulates
+                "spike_sum": float(x.sum()) / sc if sc else None,   # a count of c = c accumulates
                 "numel": int(x.numel()),
-                "binary": _is_binary(x),
+                "binary": sc is not None,
                 "out_positions": int(out_positions),
                 "first_input": x if not rec.calls else None,
                 "same_as_first": bool(rec.calls) and torch.equal(x, rec.calls[0]["first_input"]),
@@ -169,12 +189,17 @@ class EnergyMeter:
         self._handles.clear()
 
     # ---------------- report ----------------
-    def report(self, constants: dict | None = None, weight_reads_per_op: float = 1.0) -> dict:
+    def report(self, constants: dict | None = None, weight_reads_per_op: float = 1.0,
+               membrane_in_register: bool = False) -> dict:
         """Per-layer table + totals for the last forward. `constants` (e.g. CONSTANTS_INT8) prices
         the same counts with another energy table. Layers with count_macs (no weights) add their
         MACs per call to the SNN and once to the ANN twin, with one 32-bit operand read per MAC.
         `weight_reads_per_op` < 1 models weight reuse (e.g. 1/16: each fetched weight serves 16 ops);
-        it scales the weight-read energy of both networks equally and nothing else."""
+        it scales the weight-read energy of both networks equally and nothing else.
+        `membrane_in_register` (only valid at T=1): the membrane is reset every frame and used once,
+        so it can stay in a register: no membrane SRAM reads/writes are priced (the neuron update
+        itself still is). Default False = the conservative accounting (one read + one write per
+        neuron per timestep). totals["parts_pJ"] splits both energies with memory into their terms."""
         B = max(self._batch or 1, 1)
         k = dict(self.k, **(constants or {}))
         e_wr = k.get("E_WEIGHT_READ_pJ", k["E_SRAM32_pJ"]) * weight_reads_per_op
@@ -235,12 +260,24 @@ class EnergyMeter:
                 tot["snn_neuron_updates"] += updates
                 tot["snn_membrane_accesses"] += 2 * updates
 
+        if membrane_in_register and T > 1:
+            raise ValueError("membrane_in_register is only valid at T=1 (the membrane carries over between timesteps)")
+        e_mem_word = 0.0 if membrane_in_register else k["E_SRAM32_pJ"]
+        parts_snn = {"mac": tot["snn_mac"] * k["E_MAC_pJ"], "ac": tot["snn_ac"] * k["E_AC_pJ"],
+                     "neuron_update": tot["snn_neuron_updates"] * e_nu,
+                     "weight_reads": e_wr * tot["snn_weight_reads"],
+                     "membrane_sram": e_mem_word * tot["snn_membrane_accesses"],
+                     "parameter_free": extra["snn_mac"] * (k["E_MAC_pJ"] + k["E_SRAM32_pJ"])}
+        parts_ann = {"mac": tot["ann_mac"] * k["E_MAC_pJ"], "weight_reads": e_wr * tot["ann_mac"],
+                     "parameter_free": extra["ann_mac"] * (k["E_MAC_pJ"] + k["E_SRAM32_pJ"])}
         e_snn_ops = (tot["snn_mac"] * k["E_MAC_pJ"] + tot["snn_neuron_updates"] * e_nu + tot["snn_ac"] * k["E_AC_pJ"]
                      + extra["snn_mac"] * k["E_MAC_pJ"])
-        e_snn_mem = (e_snn_ops + e_wr * tot["snn_weight_reads"] + k["E_SRAM32_pJ"] * tot["snn_membrane_accesses"]
+        e_snn_mem = (e_snn_ops + e_wr * tot["snn_weight_reads"] + e_mem_word * tot["snn_membrane_accesses"]
                      + k["E_SRAM32_pJ"] * extra["snn_mac"])
         e_ann_ops = (tot["ann_mac"] + extra["ann_mac"]) * k["E_MAC_pJ"]
         e_ann_mem = e_ann_ops + e_wr * tot["ann_mac"] + k["E_SRAM32_pJ"] * extra["ann_mac"]
+        tot["parts_pJ"] = {"snn": parts_snn, "ann": parts_ann}
+        tot["membrane_in_register"] = bool(membrane_in_register)
         tot["snn_mac_parameter_free"] = extra["snn_mac"]
         tot["nonzero_input_ops"] = nz_ops
         tot["ann_mac_parameter_free"] = extra["ann_mac"]
