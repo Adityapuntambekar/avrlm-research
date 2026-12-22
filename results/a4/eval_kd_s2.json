@@ -1,0 +1,174 @@
+{
+  "name": "kd_s2",
+  "checkpoint": "runs/a4kd_w05_t2_pointnet2_snn_s2/best.pt",
+  "spike_levels": 3,
+  "tf32": false,
+  "twin_file": "results/a4/twin_s2.json",
+  "test_frames": 500,
+  "accuracy": {
+    "1": {
+      "miou": 0.6289324840715523,
+      "iou": {
+        "drivable": 0.7042860068424553,
+        "static": 0.9124022813388781,
+        "dynamic": 0.27010916403332375
+      }
+    }
+  },
+  "confidence": {
+    "1": {
+      "labelled_points": 8188468,
+      "mean_conf": 0.9167671799659729,
+      "by_threshold": [
+        {
+          "threshold": 0.5,
+          "coverage": 0.9937471820125572,
+          "accuracy": 0.9269878940926972,
+          "accuracy_below": 0.4894045038182848,
+          "dynamic_points_covered": 0.9429282898650079,
+          "dynamic_precision_covered": 0.3902620284239884
+        },
+        {
+          "threshold": 0.6,
+          "coverage": 0.9480326478652661,
+          "accuracy": 0.945041791538896,
+          "accuracy_below": 0.5449824102948537,
+          "dynamic_points_covered": 0.7883981409603694,
+          "dynamic_precision_covered": 0.43497020752003285
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.9005566120549046,
+          "accuracy": 0.9602742217133595,
+          "accuracy_below": 0.5980333763565515,
+          "dynamic_points_covered": 0.6250063009748869,
+          "dynamic_precision_covered": 0.47681852214479065
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.8422152959503536,
+          "accuracy": 0.9737183737785207,
+          "accuracy_below": 0.6602113752549312,
+          "dynamic_points_covered": 0.44434474901956833,
+          "dynamic_precision_covered": 0.5270691547749725
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.7429988124762776,
+          "accuracy": 0.9862784848575499,
+          "accuracy_below": 0.7449304947715456,
+          "dynamic_points_covered": 0.202205845288383,
+          "dynamic_precision_covered": 0.6189304243714248
+        },
+        {
+          "threshold": 0.95,
+          "coverage": 0.6443232116190721,
+          "accuracy": 0.992072622924098,
+          "accuracy_below": 0.8013914754872876,
+          "dynamic_points_covered": 0.0544101783427932,
+          "dynamic_precision_covered": 0.5679442508710801
+        },
+        {
+          "threshold": 0.99,
+          "coverage": 0.4232336256305819,
+          "accuracy": 0.9962185862042598,
+          "accuracy_below": 0.8714422042871302,
+          "dynamic_points_covered": 0.006028772771723241,
+          "dynamic_precision_covered": 0.0
+        }
+      ],
+      "by_decile": [
+        {
+          "conf_from": 0.33447265625,
+          "conf_to": 0.701171875,
+          "accuracy": 0.5988383007253002
+        },
+        {
+          "conf_from": 0.701171875,
+          "conf_to": 0.8515625,
+          "accuracy": 0.8014121273231153
+        },
+        {
+          "conf_from": 0.8515625,
+          "conf_to": 0.92578125,
+          "accuracy": 0.9165894032520837
+        },
+        {
+          "conf_from": 0.92578125,
+          "conf_to": 0.9638671875,
+          "accuracy": 0.9651892719052786
+        },
+        {
+          "conf_from": 0.9638671875,
+          "conf_to": 0.98291015625,
+          "accuracy": 0.9838571734017533
+        },
+        {
+          "conf_from": 0.98291015625,
+          "conf_to": 0.9912109375,
+          "accuracy": 0.9913564921703681
+        },
+        {
+          "conf_from": 0.9912109375,
+          "conf_to": 0.99560546875,
+          "accuracy": 0.9946046168481953
+        },
+        {
+          "conf_from": 0.99560546875,
+          "conf_to": 0.99755859375,
+          "accuracy": 0.9958610977705942
+        },
+        {
+          "conf_from": 0.99755859375,
+          "conf_to": 0.9990234375,
+          "accuracy": 0.9969431924248963
+        },
+        {
+          "conf_from": 0.9990234375,
+          "conf_to": 1.0,
+          "accuracy": 0.9982899253089945
+        }
+      ]
+    }
+  },
+  "energy": [
+    {
+      "T": 1,
+      "precision": "fp32",
+      "snn_energy_mem_uJ": 7896.33248051,
+      "snn_energy_ops_uJ": 1423.50439601,
+      "mean_firing_rate": 0.4819799526532491,
+      "snn_ac": 1181057264.9,
+      "snn_over_twin_dense": 0.38924706821252747,
+      "snn_over_twin_zero_skip": 0.7182797619712316
+    },
+    {
+      "T": 1,
+      "precision": "int8",
+      "snn_energy_mem_uJ": 2157.591262815,
+      "snn_energy_ops_uJ": 243.48920169,
+      "mean_firing_rate": 0.4819799526532491,
+      "snn_ac": 1181057264.9,
+      "snn_over_twin_dense": 0.6522715017551312,
+      "snn_over_twin_zero_skip": 1.1937439818925621
+    }
+  ],
+  "twin_energy_uJ": {
+    "fp32": {
+      "dense_uJ": 20286.170726400003,
+      "zero_skip_uJ": 10993.394076479999
+    },
+    "int8": {
+      "dense_uJ": 3307.8116351999997,
+      "zero_skip_uJ": 1807.415405265
+    }
+  },
+  "per_point_file": "runs/eval_kd_s2.npz (not committed)",
+  "notes": [
+    "mean_firing_rate = mean spike count per neuron per timestep (can exceed 1 with multi-level spikes)",
+    "multi-level: a spike count of c is counted as c accumulates (and c weight reads)",
+    "twin zero-skip energy: trained twin's non-zero-input ops x (MAC + weight read) + blend, from results/a4/twin_compare.json counts"
+  ],
+  "minutes": 9.80138905843099,
+  "created": "2026-12-22 11:34:43"
+}

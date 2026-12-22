@@ -1,0 +1,97 @@
+{
+  "T": 1,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "per_seed": [
+    {
+      "seed": 0,
+      "snn_file": "results/a4/eval_kd.json",
+      "twin_file": "results/a4/twin_compare.json",
+      "snn_miou": 0.6481252359908644,
+      "snn_dynamic_iou": 0.29471996661890093,
+      "twin_miou": 0.6509893473151732,
+      "twin_dynamic_iou": 0.30116946589492344,
+      "spike_count_per_neuron": 0.4784286506970724,
+      "vs_twin_fp32": 0.38729150294222375,
+      "vs_twin_int8": 0.649527316804149,
+      "vs_zero_skip_twin_fp32": 0.7131021257437599,
+      "vs_zero_skip_twin_int8": 1.186158724591034
+    },
+    {
+      "seed": 1,
+      "snn_file": "results/a4/eval_kd_s1.json",
+      "twin_file": "results/a4/twin_s1.json",
+      "snn_miou": 0.6443284354638478,
+      "snn_dynamic_iou": 0.2833619831719895,
+      "twin_miou": 0.6584849010831858,
+      "twin_dynamic_iou": 0.31340435592890326,
+      "spike_count_per_neuron": 0.48063763618469235,
+      "vs_twin_fp32": 0.38935586660083676,
+      "vs_twin_int8": 0.6524241752068556,
+      "vs_zero_skip_twin_fp32": 0.7201814730457042,
+      "vs_zero_skip_twin_int8": 1.196799295131521
+    },
+    {
+      "seed": 2,
+      "snn_file": "results/a4/eval_kd_s2.json",
+      "twin_file": "results/a4/twin_s2.json",
+      "snn_miou": 0.6289324840715523,
+      "snn_dynamic_iou": 0.27010916403332375,
+      "twin_miou": 0.644878875013998,
+      "twin_dynamic_iou": 0.2848968109349811,
+      "spike_count_per_neuron": 0.4819799526532491,
+      "vs_twin_fp32": 0.38924706821252747,
+      "vs_twin_int8": 0.6522715017551312,
+      "vs_zero_skip_twin_fp32": 0.7182797619712316,
+      "vs_zero_skip_twin_int8": 1.1937439818925621
+    }
+  ],
+  "mean_std": {
+    "snn_miou": {
+      "mean": 0.6404620518420882,
+      "std": 0.010163765212362105
+    },
+    "snn_dynamic_iou": {
+      "mean": 0.28273037127473805,
+      "std": 0.01231755256404962
+    },
+    "twin_miou": {
+      "mean": 0.6514510411374523,
+      "std": 0.006814752911001443
+    },
+    "twin_dynamic_iou": {
+      "mean": 0.29982354425293595,
+      "std": 0.014301351656221236
+    },
+    "spike_count_per_neuron": {
+      "mean": 0.4803487465116713,
+      "std": 0.0017931897078585345
+    },
+    "vs_twin_fp32": {
+      "mean": 0.38863147925186264,
+      "std": 0.0011617278748139804
+    },
+    "vs_twin_int8": {
+      "mean": 0.6514076645887119,
+      "std": 0.0016302172060490502
+    },
+    "vs_zero_skip_twin_fp32": {
+      "mean": 0.7171877869202318,
+      "std": 0.0036638226880392377
+    },
+    "vs_zero_skip_twin_int8": {
+      "mean": 1.1922340005383723,
+      "std": 0.005478637433182598
+    },
+    "twin_minus_snn_miou": {
+      "mean": 0.010988989295364182,
+      "std": 0.007093038114868728
+    }
+  },
+  "notes": [
+    "3-seed summary at T=1 for the final SNN pipeline (init from twin -> multi-level -> distillation)\nand the ANN twin, from saved results only.\n\n    python scripts/a4_seeds.py   -> results/a4/seeds_T1.json\nSeed 0: results/a4/eval_kd.json + results/a4/twin_compare.json; seeds 1, 2: results/a4/eval_kd_s<k>.json +\nresults/a4/twin_s<k>.json. Each SNN's energy ratios are against the twin of the SAME seed. Std = sample\nstd (ddof=1) over the 3 seeds. All full fp32, same 500 test scans and sampled points."
+  ]
+}

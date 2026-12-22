@@ -1,0 +1,31 @@
+{
+  "twin": {
+    "checkpoint": "runs/a4quick_pointnet2_ann_s2/best.pt",
+    "miou": 0.644878875013998,
+    "iou": {
+      "drivable": 0.7328517081505077,
+      "static": 0.9168881059565053,
+      "dynamic": 0.2848968109349811
+    }
+  },
+  "tf32": false,
+  "twin_energy_split_structure": {
+    "fp32": {
+      "ann_energy_mem_uJ": 20286.170726400003,
+      "ann_energy_ops_uJ": 9720.456806399998,
+      "ann_mac": 2104492032.0,
+      "ann_mac_parameter_free": 8650752.0,
+      "nonzero_input_ops": 1136494464.3
+    },
+    "int8": {
+      "ann_energy_mem_uJ": 3307.8116351999997,
+      "ann_energy_ops_uJ": 633.9428351999999,
+      "ann_mac": 2104492032.0,
+      "ann_mac_parameter_free": 8650752.0,
+      "nonzero_input_ops": 1136494464.3
+    }
+  },
+  "twin_nonzero_input_fraction_of_macs": 0.5400326763033332,
+  "minutes": 8.771855592727661,
+  "created": "2026-12-22 11:24:50"
+}

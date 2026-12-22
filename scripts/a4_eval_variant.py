@@ -34,9 +34,9 @@ TS = (1, 2, 4)
 THRESH = (0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99)
 
 
-def twin_energy():
-    """Dense and zero-skipping twin energy with memory (uJ) from results/a4/twin_compare.json."""
-    e = json.load(open("results/a4/twin_compare.json"))["twin_energy_split_structure"]
+def twin_energy(path="results/a4/twin_compare.json"):
+    """Dense and zero-skipping twin energy with memory (uJ) from a twin_compare-style JSON."""
+    e = json.load(open(path))["twin_energy_split_structure"]
     out = {}
     for p, k in PREC.items():
         t, wr = e[p], k.get("E_WEIGHT_READ_pJ", k["E_SRAM32_pJ"])
@@ -69,7 +69,10 @@ def main():
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--spike-levels", type=int, default=1)
     ap.add_argument("--config", default="configs/a4_pointnet2.yaml")
+    ap.add_argument("--ts", type=int, nargs="+", default=list(TS), help="timesteps to evaluate")
+    ap.add_argument("--twin-file", default="results/a4/twin_compare.json", help="twin energy counts (same seed)")
     a = ap.parse_args()
+    ts_run = tuple(a.ts)
     torch.backends.cudnn.allow_tf32 = False
     torch.backends.cuda.matmul.allow_tf32 = False
     cfg = yaml.safe_load(open(a.config))
@@ -81,8 +84,8 @@ def main():
     ds = TorchFrames(KittiFormatDataset(cfg["data"]["root"], cfg["data"]["config"], split="test",
                                         num_points=cfg["data"]["num_points"], seed=cfg["seed"] + 2))
     t0 = time.time()
-    cms = {T: np.zeros((3, 3), np.int64) for T in TS}
-    store = {T: {"conf": [], "pred": []} for T in TS}
+    cms = {T: np.zeros((3, 3), np.int64) for T in ts_run}
+    store = {T: {"conf": [], "pred": []} for T in ts_run}
     labels = []
     with torch.no_grad():
         for i in range(len(ds)):
@@ -90,7 +93,7 @@ def main():
             x = x.unsqueeze(0).to(dev)
             lab = y.numpy()
             labels.append(lab.astype(np.uint8))
-            for T in TS:
+            for T in ts_run:
                 model.infer_T = T
                 p = torch.softmax(model(x).sum(0), 1)[0]          # (C, N)
                 conf, pred = p.max(0)
@@ -102,24 +105,24 @@ def main():
                 print(f"scan {i}/{len(ds)} ({time.time() - t0:.0f}s)", flush=True)
     lab_all = np.concatenate(labels).astype(np.int64)
     acc, conf_js = {}, {}
-    for T in TS:
+    for T in ts_run:
         iou, miou = iou_from_conf(cms[T])
         acc[str(T)] = {"miou": miou, "iou": dict(zip(CLASSES, [None if np.isnan(v) else float(v) for v in iou]))}
         c, pr = np.concatenate(store[T]["conf"]).astype(np.float32), np.concatenate(store[T]["pred"]).astype(np.int64)
         conf_js[str(T)] = conf_summary(c, pr, lab_all)
     np.savez_compressed(f"runs/eval_{a.name}.npz", label=np.concatenate(labels),
-                        **{f"conf_T{T}": np.concatenate(store[T]["conf"]) for T in TS},
-                        **{f"pred_T{T}": np.concatenate(store[T]["pred"]) for T in TS})
-    print(f"accuracy done ({time.time() - t0:.0f}s): " + ", ".join(f"T={T} {acc[str(T)]['miou']:.4f}/{acc[str(T)]['iou']['dynamic']:.3f}" for T in TS), flush=True)
+                        **{f"conf_T{T}": np.concatenate(store[T]["conf"]) for T in ts_run},
+                        **{f"pred_T{T}": np.concatenate(store[T]["pred"]) for T in ts_run})
+    print(f"accuracy done ({time.time() - t0:.0f}s): " + ", ".join(f"T={T} {acc[str(T)]['miou']:.4f}/{acc[str(T)]['iou']['dynamic']:.3f}" for T in ts_run), flush=True)
 
     split = split_spiking_inputs(copy.deepcopy(model)).eval()
     frames = json.load(open("results/a4/energy_compare.json"))["test_frames_used"]
-    tw = twin_energy()
+    tw = twin_energy(a.twin_file)
     tots = {}
     with torch.no_grad():
         for f in frames:
             x = ds[f][0].unsqueeze(0).to(dev)
-            for T in TS:
+            for T in ts_run:
                 split.infer_T = T
                 meter = EnergyMeter(split)
                 split(x)
@@ -134,7 +137,7 @@ def main():
                        "mean_firing_rate": float(np.mean([t["mean_firing_rate"] for t in ts])),
                        "snn_ac": float(np.mean([t["snn_ac"] for t in ts])),
                        "snn_over_twin_dense": e / tw[p]["dense_uJ"], "snn_over_twin_zero_skip": e / tw[p]["zero_skip_uJ"]})
-    out = {"name": a.name, "checkpoint": a.ckpt, "spike_levels": a.spike_levels, "tf32": False,
+    out = {"name": a.name, "checkpoint": a.ckpt, "spike_levels": a.spike_levels, "tf32": False, "twin_file": a.twin_file,
            "test_frames": len(ds), "accuracy": acc, "confidence": conf_js, "energy": energy, "twin_energy_uJ": tw,
            "per_point_file": f"runs/eval_{a.name}.npz (not committed)",
            "notes": ["mean_firing_rate = mean spike count per neuron per timestep (can exceed 1 with multi-level spikes)",

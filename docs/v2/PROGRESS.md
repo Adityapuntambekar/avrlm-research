@@ -239,3 +239,12 @@ Key numbers (results/a6/foveation.json, figure results/a6/foveation.png; kd mode
 - cell labels are unaffected by refinement (label accuracy 0.896-0.898, moving-object cell IoU 0.308-0.314 for every policy and budget): labels are limited by the network, not by cell size.
 Caveats: absolute height errors are large because the predicted map uses only the 16,384 sampled points (the reference uses all ~68k); one seed; 100 scans; no network energy in this result (same network for every policy), the saving is in fine cells stored and map work. Figure's left panel y-range is tiny (0.308-0.314): read it as "no effect".
 Next: A6.2 gated updates (recompute only changed 50 cm cells across frames; needs a GPU run with the network on changed regions only, for Claude Code).
+
+### 2026-12-22 — 3 seeds of the final pipeline (T=1, full fp32)
+Seeds 1 and 2 trained with the same quick settings and val-chosen distillation (w 0.5, T 2): twin, init from twin, multi-level, distillation (results/a4quick, a4ift, a4ml, a4kd_w05_t2 *_s1/_s2.json; chain scripts/overnight_seeds.sh). Evaluated with scripts/a4_twin_eval.py and scripts/a4_eval_variant.py --ts 1 against the twin of the same seed; combined by scripts/a4_seeds.py.
+Key numbers (results/a4/seeds_T1.json, mean +- std over seeds 0/1/2, 500 test scans):
+- final SNN mIoU 0.640 +- 0.010 (0.648 / 0.644 / 0.629), dynamic IoU 0.283 +- 0.012
+- ANN twin mIoU 0.651 +- 0.007 (0.651 / 0.659 / 0.645), dynamic IoU 0.300 +- 0.014; twin - SNN = 0.011 +- 0.007 mIoU
+- spike count per neuron per step 0.480 +- 0.002
+- split SNN / twin energy with memory: 0.389 +- 0.001 (32 bit), 0.651 +- 0.002 (8 bit); vs zero-skipping twin 0.717 +- 0.004 (32 bit), 1.192 +- 0.005 (8 bit)
+So the seed-0 "tie" was the good end: on average the SNN is 0.011 mIoU below the twin at 0.39x its energy (32 bit); against a zero-skipping 8-bit twin it costs 19% more.
