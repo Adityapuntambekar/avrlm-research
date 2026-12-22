@@ -68,6 +68,7 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--spike-levels", type=int, default=1)
+    ap.add_argument("--model", default="pointnet2_snn", help="pointnet2_snn, or pointnet2_q2 (2-bit ANN twin; use --ts 1)")
     ap.add_argument("--config", default="configs/a4_pointnet2.yaml")
     ap.add_argument("--ts", type=int, nargs="+", default=list(TS), help="timesteps to evaluate")
     ap.add_argument("--twin-file", default="results/a4/twin_compare.json", help="twin energy counts (same seed)")
@@ -77,6 +78,7 @@ def main():
     torch.backends.cuda.matmul.allow_tf32 = False
     cfg = yaml.safe_load(open(a.config))
     cfg["model"]["spike_levels"] = a.spike_levels
+    cfg["model"]["name"] = a.model
     dev = torch.device("cuda")
     model = build_model(cfg).to(dev)
     model.load_state_dict(torch.load(a.ckpt, map_location=dev, weights_only=True))
@@ -134,10 +136,11 @@ def main():
         e = float(np.mean([t["snn_energy_mem_pJ"] for t in ts])) / 1e6
         energy.append({"T": T, "precision": p, "snn_energy_mem_uJ": e,
                        "snn_energy_ops_uJ": float(np.mean([t["snn_energy_ops_pJ"] for t in ts])) / 1e6,
-                       "mean_firing_rate": float(np.mean([t["mean_firing_rate"] for t in ts])),
+                       "mean_firing_rate": (float(np.mean([t["mean_firing_rate"] for t in ts]))
+                                            if ts[0]["mean_firing_rate"] is not None else None),
                        "snn_ac": float(np.mean([t["snn_ac"] for t in ts])),
                        "snn_over_twin_dense": e / tw[p]["dense_uJ"], "snn_over_twin_zero_skip": e / tw[p]["zero_skip_uJ"]})
-    out = {"name": a.name, "checkpoint": a.ckpt, "spike_levels": a.spike_levels, "tf32": False, "twin_file": a.twin_file,
+    out = {"name": a.name, "model": a.model, "checkpoint": a.ckpt, "spike_levels": a.spike_levels, "tf32": False, "twin_file": a.twin_file,
            "test_frames": len(ds), "accuracy": acc, "confidence": conf_js, "energy": energy, "twin_energy_uJ": tw,
            "per_point_file": f"runs/eval_{a.name}.npz (not committed)",
            "notes": ["mean_firing_rate = mean spike count per neuron per timestep (can exceed 1 with multi-level spikes)",
@@ -148,7 +151,7 @@ def main():
     json.dump(out, open(f"results/a4/eval_{a.name}.json", "w"), indent=2)
     for r in energy:
         print(f"T={r['T']} {r['precision']}: SNN {r['snn_energy_mem_uJ']:.0f} uJ, /twin {r['snn_over_twin_dense']:.3f}, "
-              f"/zero-skip twin {r['snn_over_twin_zero_skip']:.3f}, firing {r['mean_firing_rate']:.3f}")
+              f"/zero-skip twin {r['snn_over_twin_zero_skip']:.3f}, firing {r['mean_firing_rate']}")
 
 
 if __name__ == "__main__":

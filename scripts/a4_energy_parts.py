@@ -82,6 +82,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--q2", nargs="*", default=[], help="name=checkpoint:seed of a 2-bit ANN twin")
     ap.add_argument("--snn-extra", nargs="*", default=[], help="name=checkpoint:seed of another SNN (3 levels)")
+    ap.add_argument("--out", default="results/a4/energy_parts.json")
     a = ap.parse_args()
     torch.backends.cudnn.allow_tf32 = False
     torch.backends.cuda.matmul.allow_tf32 = False
@@ -140,7 +141,7 @@ def main():
                           f"+-{d['over_twin_zero_skip']['std']:.3f}")
     json.dump({"scans": frames, "rows": rows, "snn_3seed_summary": summary, "notes": [__doc__.strip()],
                "minutes": (time.time() - t0) / 60, "created": time.strftime("%Y-%m-%d %H:%M:%S")},
-              open("results/a4/energy_parts.json", "w"), indent=2)
+              open(a.out, "w"), indent=2)
 
 
 if __name__ == "__main__":
