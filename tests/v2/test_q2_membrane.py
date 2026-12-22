@@ -24,12 +24,13 @@ def _x():
 
 
 def test_lsq_outputs_four_levels_and_trains_scale():
+    torch.manual_seed(0)
     q = LSQAct(3)
     x = torch.randn(4, 8, 50, requires_grad=True)
     y = q(x)
     c = y / q.scale
     assert bool(q.initialised)
-    assert torch.allclose(c, torch.round(c), atol=1e-5) and c.min() >= 0 and c.max() <= 3
+    assert torch.allclose(c, torch.round(c), atol=1e-5) and set(torch.round(c).unique().tolist()) == {0, 1, 2, 3}
     y.sum().backward()
     assert q.scale.grad is not None and q.scale.grad.abs() > 0 and x.grad.abs().sum() > 0
 

@@ -267,3 +267,14 @@ Key numbers (results/a4/energy_parts.json, snn_3seed_summary, mean over seeds 0/
 - 8 bit,  reuse 1/64: /twin 0.921 vs 0.432; /zero-skip twin 1.617 vs 0.758
 Energy shares, seed 0, reuse 1, membrane SRAM (same file, rows snn_s0): 32 bit SNN = weight reads 77.0%, accumulates 13.5%, membrane 4.5%, neuron updates 2.1%, MACs (geometry) 2.0%, blend 1.1%; twin = weight reads 51.9%, MACs 47.7%. 8 bit SNN = weight reads 70.4%, membrane 16.3%, accumulates 5.5%, neuron updates 5.2%.
 So the earlier guess holds: the membrane traffic is what erodes the 8-bit win under weight reuse. If the membrane stays in a register (valid at T=1), the SNN breaks even with the zero-skipping 8-bit twin at reuse 1 (0.997) and is 24% below it at 1/64 reuse; with SRAM membranes it is 19-62% above it.
+
+### 2026-12-23 — Step 2 (plan of 12-22): fair 2-bit ANN twin, 3 seeds, and the framing decision
+Twin with every hidden ReLU replaced by a learned-step 2-bit activation, values 0..3 (LSQAct), init from the trained twin of the same seed, distillation from it (w 0.5, T 2), 6 quick epochs. Seed 0 was within 0.01 of the SNN, so seeds 1 and 2 were run (rule fixed in advance). Pricing: a value c costs c accumulates and c weight reads, exactly like a spike count of c; no neuron state. Energy uses 8-bit or 32-bit weight prices; accuracy is with fp32 weights (no 8-bit weight test of this network yet).
+Accuracy, 500 test scans, T=1, fp32 (results/a4/eval_q2_s{0,1,2}.json; SNN and twin from results/a4/seeds_T1.json), mean +- std over 3 seeds:
+- 2-bit ANN mIoU 0.648 +- 0.001 (0.648 / 0.647 / 0.649), dynamic IoU 0.304 +- 0.005
+- final SNN 0.640 +- 0.010, dynamic 0.283 +- 0.012; full twin 0.651 +- 0.007, dynamic 0.300 +- 0.014
+Energy with memory over the same-seed twin, reuse 1 (results/a4/energy_parts.json, mean of 3 seeds):
+- 32 bit: 2-bit ANN 0.312; SNN 0.371 (membrane in register) / 0.388 (membrane SRAM)
+- 8 bit: 2-bit ANN 0.439; SNN 0.545 / 0.651. Against the zero-skipping twin: 2-bit ANN 0.803; SNN 0.997 / 1.192
+- 2-bit ANN without zero-skipping (a weight read for every op): 0.575 (32 bit), 0.843 (8 bit) of the dense twin
+FRAMING DECISION (agreed by Aditya on 12-22, condition now met): the 2-bit ANN matches the SNN in accuracy (mean 0.007 higher, within seed spread) and costs less in every accounting above. So the paper does not claim that spiking itself beats a good low-bit network. The savings come from low-bit, mostly-zero activations. The novelty rests on the map side: spike-driven foveation and gated updates. The 2-bit network is reported next to the SNN in the main table.
