@@ -1,0 +1,17 @@
+{
+  "rule": "Firing-rate penalty on the final SNN (seed 0), weight chosen on VALIDATION only.\n\n    python scripts/a4_penalty_sweep.py\nEach candidate: fine-tune runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt for 6 quick epochs with the same\nmulti-level spikes and distillation (w 0.5, T 2, seed-0 twin) plus train.rate_penalty_weight = w\n(target 0.125 spikes per neuron per step). Rule fixed in advance: keep the LARGEST w whose best val mIoU\nis >= the unpenalised model's best val mIoU - 0.01; candidates run in increasing order and the sweep\nstops at the first that fails. Writes results/a4/penalty_choice.json. Test scans are never used here.",
+  "reference_best_val_miou": 0.6867847815620252,
+  "reference_file": "results/a4kd_w05_t2/a4kd_w05_t2_pointnet2_snn_s0.json",
+  "candidates": [
+    {
+      "weight": 0.05,
+      "tag": "a4rp_w005",
+      "best_val_miou": 0.6489337299321727,
+      "within_0.01": false,
+      "train_firing_rate_last_epoch": 0.13487499192257055,
+      "checkpoint": "runs/a4rp_w005_pointnet2_snn_s0/best.pt"
+    }
+  ],
+  "chosen": null,
+  "created": "2026-12-22 13:21:44"
+}

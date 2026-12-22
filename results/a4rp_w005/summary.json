@@ -1,0 +1,22 @@
+{
+  "created": "2026-12-22 13:21:42",
+  "smoke": false,
+  "models": {
+    "pointnet2_snn": {
+      "runs": [
+        "a4rp_w005_pointnet2_snn_s0"
+      ],
+      "test_miou_mean": 0.6370737860464354,
+      "test_miou_std": 0.0,
+      "test_iou_mean": {
+        "drivable": 0.7433890542598768,
+        "static": 0.9220982792651288,
+        "dynamic": 0.24573402461430047
+      },
+      "latency_ms_mean": 1153.51650500088,
+      "energy_uJ_per_frame_ops": 17905.8364145,
+      "energy_uJ_per_frame_with_mem": 45297.1831795,
+      "mean_firing_rate": 0.2606777449448903
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "method": "8-bit post-training quantisation accuracy (avrlm/quant.py) vs full fp32, same model, same scans.",
+  "rows": [
+    {
+      "name": "kd_s0",
+      "model": "pointnet2_snn",
+      "checkpoint": "runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt",
+      "spike_levels": 3,
+      "T": 1,
+      "fp32": {
+        "miou": 0.6481252359908644,
+        "iou": {
+          "drivable": 0.7287504222621501,
+          "static": 0.9209053190915419,
+          "dynamic": 0.29471996661890093
+        }
+      },
+      "int8": {
+        "miou": 0.6302635436560206,
+        "iou": {
+          "drivable": 0.7020163192305211,
+          "static": 0.9142837811380728,
+          "dynamic": 0.2744905305994678
+        }
+      },
+      "miou_drop": 0.017861692334843804,
+      "dynamic_drop": 0.02022943601943311,
+      "argmax_changed_fraction": 0.045084716796875,
+      "quantised_analog_layers": 6,
+      "calibration": "20 evenly spaced validation scans",
+      "tf32": false,
+      "minutes": 18.2438712199529,
+      "created": "2026-12-22 13:40:02"
+    },
+    {
+      "name": "twin_s0",
+      "model": "pointnet2_ann",
+      "checkpoint": "runs/a4quick_pointnet2_ann_s0/best.pt",
+      "spike_levels": 1,
+      "T": 1,
+      "fp32": {
+        "miou": 0.6509893473151732,
+        "iou": {
+          "drivable": 0.7327515298521321,
+          "static": 0.9190470461984644,
+          "dynamic": 0.30116946589492344
+        }
+      },
+      "int8": {
+        "miou": 0.627876328922677,
+        "iou": {
+          "drivable": 0.6867531192549033,
+          "static": 0.9079391856618465,
+          "dynamic": 0.2889366818512811
+        }
+      },
+      "miou_drop": 0.023113018392496243,
+      "dynamic_drop": 0.012232784043642364,
+      "argmax_changed_fraction": 0.043364501953125,
+      "quantised_analog_layers": 16,
+      "calibration": "20 evenly spaced validation scans",
+      "tf32": false,
+      "minutes": 17.243469444910684,
+      "created": "2026-12-22 13:57:20"
+    }
+  ]
+}

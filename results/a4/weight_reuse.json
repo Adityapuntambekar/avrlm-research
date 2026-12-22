@@ -1,0 +1,118 @@
+{
+  "twin": "runs/a4quick_pointnet2_ann_s0/best.pt",
+  "scans": [
+    0,
+    55,
+    111,
+    166,
+    222,
+    277,
+    333,
+    388,
+    444,
+    499
+  ],
+  "rows": [
+    {
+      "snn": "kd",
+      "checkpoint": "runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt",
+      "T": 1,
+      "weight_reads_per_op": 1.0,
+      "precision": "fp32",
+      "snn_uJ": 7856.30782982,
+      "twin_dense_uJ": 20286.170726400003,
+      "twin_zero_skip_uJ": 11017.582567680001,
+      "snn_over_twin_dense": 0.3872740664454708,
+      "snn_over_twin_zero_skip": 0.71307002072001
+    },
+    {
+      "snn": "kd",
+      "checkpoint": "runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt",
+      "T": 1,
+      "weight_reads_per_op": 1.0,
+      "precision": "int8",
+      "snn_uJ": 2148.43308003,
+      "twin_dense_uJ": 3307.8116351999997,
+      "twin_zero_skip_uJ": 1811.3208387399998,
+      "snn_over_twin_dense": 0.6495028487013891,
+      "snn_over_twin_zero_skip": 1.1861140412454505
+    },
+    {
+      "snn": "kd",
+      "checkpoint": "runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt",
+      "T": 1,
+      "weight_reads_per_op": 0.25,
+      "precision": "fp32",
+      "snn_uJ": 3323.02120307,
+      "twin_dense_uJ": 12394.325606399998,
+      "twin_zero_skip_uJ": 6746.279697179998,
+      "snn_over_twin_dense": 0.2681082705584326,
+      "snn_over_twin_zero_skip": 0.4925709208971948
+    },
+    {
+      "snn": "kd",
+      "checkpoint": "runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt",
+      "T": 1,
+      "weight_reads_per_op": 0.25,
+      "precision": "int8",
+      "snn_uJ": 1015.1114233425,
+      "twin_dense_uJ": 1334.8503552,
+      "twin_zero_skip_uJ": 743.4951211150001,
+      "snn_over_twin_dense": 0.7604683321902449,
+      "snn_over_twin_zero_skip": 1.3653235838591167
+    },
+    {
+      "snn": "kd",
+      "checkpoint": "runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt",
+      "T": 1,
+      "weight_reads_per_op": 0.0625,
+      "precision": "fp32",
+      "snn_uJ": 2189.6995463825,
+      "twin_dense_uJ": 10421.364326399998,
+      "twin_zero_skip_uJ": 5678.453979554998,
+      "snn_over_twin_dense": 0.21011639913935526,
+      "snn_over_twin_zero_skip": 0.3856154429121744
+    },
+    {
+      "snn": "kd",
+      "checkpoint": "runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt",
+      "T": 1,
+      "weight_reads_per_op": 0.0625,
+      "precision": "int8",
+      "snn_uJ": 731.781009170625,
+      "twin_dense_uJ": 841.6100352,
+      "twin_zero_skip_uJ": 476.5386917087501,
+      "snn_over_twin_dense": 0.8695012874896683,
+      "snn_over_twin_zero_skip": 1.535617195209562
+    },
+    {
+      "snn": "kd",
+      "checkpoint": "runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt",
+      "T": 1,
+      "weight_reads_per_op": 0.015625,
+      "precision": "fp32",
+      "snn_uJ": 1906.3691322106251,
+      "twin_dense_uJ": 9928.124006399998,
+      "twin_zero_skip_uJ": 5411.497550148749,
+      "snn_over_twin_dense": 0.19201705488184037,
+      "snn_over_twin_zero_skip": 0.3522812520091086
+    },
+    {
+      "snn": "kd",
+      "checkpoint": "runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt",
+      "T": 1,
+      "weight_reads_per_op": 0.015625,
+      "precision": "int8",
+      "snn_uJ": 660.9484056276563,
+      "twin_dense_uJ": 718.2999551999999,
+      "twin_zero_skip_uJ": 409.79958435718754,
+      "snn_over_twin_dense": 0.9201565458035217,
+      "snn_over_twin_zero_skip": 1.6128576769164402
+    }
+  ],
+  "notes": [
+    "Weight-reuse sensitivity: energy with memory when each fetched weight serves 1, 4, 16 or 64 ops\n(weight_reads_per_op = 1, 1/4, 1/16, 1/64), applied equally to the SNN and the twin. No training.\n\n    python scripts/a4_weight_reuse.py --snn kd=runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt [rp=...]         --twin runs/a4quick_pointnet2_ann_s0/best.pt --T 1\nSplit (exact) structure for both; the 10 energy scans of results/a4/energy_compare.json; 32 and 8 bit.\nTwin dense = all MACs; twin zero-skip = only its measured non-zero-input ops, with their weight reads\nalso scaled by the reuse factor; blend MACs unchanged. Writes results/a4/weight_reuse.json."
+  ],
+  "minutes": 0.43749459981918337,
+  "created": "2026-12-22 13:57:50"
+}

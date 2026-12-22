@@ -248,3 +248,13 @@ Key numbers (results/a4/seeds_T1.json, mean +- std over seeds 0/1/2, 500 test sc
 - spike count per neuron per step 0.480 +- 0.002
 - split SNN / twin energy with memory: 0.389 +- 0.001 (32 bit), 0.651 +- 0.002 (8 bit); vs zero-skipping twin 0.717 +- 0.004 (32 bit), 1.192 +- 0.005 (8 bit)
 So the seed-0 "tie" was the good end: on average the SNN is 0.011 mIoU below the twin at 0.39x its energy (32 bit); against a zero-skipping 8-bit twin it costs 19% more.
+
+### 2026-12-22 — Steps 2-4: firing penalty, 8-bit accuracy, weight reuse (seed 0, T=1)
+Chain: scripts/steps234.sh (penalty sweep scripts/a4_penalty_sweep.py, scripts/a4_int8_eval.py, scripts/a4_weight_reuse.py).
+- Firing penalty (results/a4/penalty_choice.json): rule fixed in advance = largest weight with best val mIoU >= 0.6868 - 0.01, ascending, stop at first failure. w=0.05: best val mIoU 0.649 (needed 0.677), train firing rate 0.135 spikes/neuron/step in the last epoch (unpenalised 0.480 on test, results/a4/seeds_T1.json). FAILED -> no penalised model chosen; 0.2 and 0.5 not run. Not evaluated on test.
+- 8-bit post-training quantisation, geometry fp32, 20 val scans calibration, 500 test scans (results/a4/int8.json): final SNN 0.648 -> 0.630 mIoU (drop 0.018; dynamic 0.295 -> 0.274); twin 0.651 -> 0.628 (drop 0.023; dynamic 0.301 -> 0.289). 4.5% / 4.3% of predictions change.
+- Weight reuse, energy SNN / twin with memory (results/a4/weight_reuse.json), reads per op 1, 1/4, 1/16, 1/64:
+  32 bit vs twin 0.387, 0.268, 0.210, 0.192; vs zero-skip twin 0.713, 0.493, 0.386, 0.352
+  8 bit  vs twin 0.650, 0.760, 0.870, 0.920; vs zero-skip twin 1.186, 1.365, 1.536, 1.613
+So at 32 bit more weight reuse widens the SNN advantage, while at 8 bit it erodes it (cause not yet broken down per term; likely the SNN membrane-access cost, which reuse does not reduce): with 1/64 reuse the SNN is only 8% below a dense 8-bit twin and 61% above a zero-skipping one.
+Open for Cowork: penalty with smaller weight (e.g. 0.01) or on fewer layers is a new choice, not run.
