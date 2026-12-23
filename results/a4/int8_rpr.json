@@ -1,0 +1,36 @@
+{
+  "method": "8-bit post-training quantisation accuracy (avrlm/quant.py) vs full fp32, same model, same scans.",
+  "rows": [
+    {
+      "name": "rpr_s0",
+      "model": "pointnet2_snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "spike_levels": 3,
+      "T": 1,
+      "fp32": {
+        "miou": 0.6415561887074838,
+        "iou": {
+          "drivable": 0.7312948547767048,
+          "static": 0.9185475806320936,
+          "dynamic": 0.2748261307136527
+        }
+      },
+      "int8": {
+        "miou": 0.6216779185255272,
+        "iou": {
+          "drivable": 0.6940429063456276,
+          "static": 0.9080295044134116,
+          "dynamic": 0.2629613448175425
+        }
+      },
+      "miou_drop": 0.019878270181956537,
+      "dynamic_drop": 0.011864785896110175,
+      "argmax_changed_fraction": 0.051838134765625,
+      "quantised_analog_layers": 6,
+      "calibration": "20 evenly spaced validation scans",
+      "tf32": false,
+      "minutes": 18.61919360558192,
+      "created": "2026-12-23 14:59:45"
+    }
+  ]
+}

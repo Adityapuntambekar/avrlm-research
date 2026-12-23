@@ -290,3 +290,29 @@ How Claude Code reads the open details (also fixed now): every condition must ho
 Policy: SPEC A6 spike_density = rank near-zone 50 cm cells by the mean spike count of their points, highest first (ties: more points first). Two sources: last FP layer = mean over channels of the last LIF of the last FP block, one value per point; last SA layer = the same for the last SA block's 256 pooled centroids, carried to points by the network's own 3-NN inverse-distance rule. The source is chosen on VALIDATION only: higher mean of G(0.1) and G(0.2) over the 3 SNN seeds; the 2-bit ANN then uses the same source, with its activation level 0..3 in place of the spike count. T=1.
 A6.2 gated updates at 50 cm (after A6.1b): run the network on changed cells + 1 m margin, internal point counts scaled to the input. Drop if, vs recompute-all, moving-object cell IoU falls by > 0.02, or moving-object height MAE rises by > 2 cm, or the updated fraction is > 50%.
 Full-length runs approved by Cowork, after A6.1b: one overnight job, one seed each of the twin, the 2-bit ANN and the final SNN pipeline.
+
+### 2026-12-23 — AIT credit approved (updates "permission requested 2026-12-12")
+Aditya reports that Clemens Hofbauer replied: AIT's name may be used, with this wording (spelling checked against results/a2/slamlab_vs_dataset.json; use it word for word in the paper and the app):
+"We thank Clemens Hofbauer (AIT Austrian Institute of Technology) for running SLAMLab on SemanticPOSS sequences 00 and 02."
+The summary comparison (results/a2/slamlab_vs_dataset.json) may be quoted with this credit. The SLAMLab trajectories themselves stay out of the repo and the app.
+
+### 2026-12-23 — A4.13 step 3: relative firing penalty as a validation curve (seed 0 only)
+Relative target: each layer 20% below its unpenalised rate. Same start, distillation and 6 epochs for all four weights. Source: results/a4/penalty_curve.json.
+| weight | best val mIoU | val firing rate | within 0.01 of the unpenalised val score (>= 0.6768) |
+|---|---|---|---|
+| 0 (control) | 0.6899 | 0.595 | yes |
+| 0.01 | 0.6774 | 0.476 | yes (margin 0.0006) |
+| 0.02 | 0.6743 | 0.486 | no |
+| 0.05 | 0.6711 | 0.469 | no |
+Chosen by the fixed rule (largest weight that passes): 0.01. Larger weights cost accuracy and remove almost no more spikes, because the penalty stops pushing at the 20% target.
+Test at T=1 (results/a4/eval_rpr.json, results/a4/int8_rpr.json; before = seed 0 of results/a4/seeds_T1.json and int8.json): mIoU 0.648 -> 0.642, dynamic 0.295 -> 0.275; 8-bit weights 0.630 -> 0.622.
+Energy, seed 0, 10 scans, membrane in SRAM / in register (results/a4/energy_parts.json), ratio to the dense twin unless stated:
+| | before | with penalty | 2-bit ANN |
+|---|---|---|---|
+| spikes per neuron | 0.480 | 0.339 | - |
+| 32-bit | 0.388 / 0.371 | 0.301 / 0.283 | 0.306 |
+| 8-bit | 0.651 / 0.544 | 0.528 / 0.422 | 0.431 |
+| 8-bit vs zero-skip twin | 1.188 / 0.994 | 0.964 / 0.770 | 0.787 |
+| 8-bit, weight reuse 1/64 | 0.921 / 0.432 | 0.871 / 0.382 | 0.243 |
+Reading: the penalty removes 29% of test spikes and about 19-22% of energy without weight reuse, for 0.006 mIoU and 0.020 dynamic IoU on this seed. It brings the SNN level with the 2-bit ANN on energy only without weight reuse; with reuse 1/64 the 2-bit ANN stays clearly cheaper, and it is also more accurate (0.648 over 3 seeds). The framing decision (novelty on the map side) stands. One seed: do not quote as a 3-seed result.
+Correction: foveation "86%" of the refine-all height gain (semantic, budget 0.1, kd model) is 87.3% from the unrounded values in results/a6/foveation.json.

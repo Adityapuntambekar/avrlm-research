@@ -1,0 +1,58 @@
+{
+  "rule": "Firing-penalty curve with a RELATIVE target (plan of 2026-12-22), chosen on validation only.\n\n    python scripts/a4_penalty_curve.py\nEach weight w in (0, 0.01, 0.02, 0.05): fine-tune runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt for 6 quick\nepochs with the same multi-level spikes and distillation (w 0.5, T 2, seed-0 twin), plus a per-layer\ntarget of 20% fewer spikes than the layer's rate over the first 20 training batches\n(train.rate_penalty_relative 0.2). w = 0 is the control: the same extra fine-tuning, no penalty.\nAll four are run (a curve). Selection rule, unchanged: the LARGEST w > 0 whose best val mIoU is >= the\nunpenalised model's best val mIoU - 0.01 (results/a4kd_w05_t2/...s0.json). Writes\nresults/a4/penalty_curve.json with best val mIoU and the val firing rate (spikes per neuron per step,\nat the validation T of the config) of the best epoch. Test scans are never used here.",
+  "reference_best_val_miou": 0.6867847815620252,
+  "reference_file": "results/a4kd_w05_t2/a4kd_w05_t2_pointnet2_snn_s0.json",
+  "curve": [
+    {
+      "weight": 0.0,
+      "tag": "a4rpr_w000",
+      "best_val_miou": 0.689853553512057,
+      "best_epoch": 3,
+      "val_firing_rate_best_epoch": 0.5953885316848755,
+      "train_firing_rate_best_epoch": 0.4804564782437062,
+      "within_0.01": true,
+      "checkpoint": "runs/a4rpr_w000_pointnet2_snn_s0/best.pt"
+    },
+    {
+      "weight": 0.01,
+      "tag": "a4rpr_w001",
+      "best_val_miou": 0.6773992037661376,
+      "best_epoch": 6,
+      "val_firing_rate_best_epoch": 0.4764081835746765,
+      "train_firing_rate_best_epoch": 0.3553589124407544,
+      "within_0.01": true,
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt"
+    },
+    {
+      "weight": 0.02,
+      "tag": "a4rpr_w002",
+      "best_val_miou": 0.6742629206407207,
+      "best_epoch": 6,
+      "val_firing_rate_best_epoch": 0.48551037907600403,
+      "train_firing_rate_best_epoch": 0.35405305007960175,
+      "within_0.01": false,
+      "checkpoint": "runs/a4rpr_w002_pointnet2_snn_s0/best.pt"
+    },
+    {
+      "weight": 0.05,
+      "tag": "a4rpr_w005",
+      "best_val_miou": 0.6711122332072388,
+      "best_epoch": 6,
+      "val_firing_rate_best_epoch": 0.46939679980278015,
+      "train_firing_rate_best_epoch": 0.34894465060042057,
+      "within_0.01": false,
+      "checkpoint": "runs/a4rpr_w005_pointnet2_snn_s0/best.pt"
+    }
+  ],
+  "chosen": {
+    "weight": 0.01,
+    "tag": "a4rpr_w001",
+    "best_val_miou": 0.6773992037661376,
+    "best_epoch": 6,
+    "val_firing_rate_best_epoch": 0.4764081835746765,
+    "train_firing_rate_best_epoch": 0.3553589124407544,
+    "within_0.01": true,
+    "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt"
+  },
+  "created": "2026-12-23 14:31:41"
+}

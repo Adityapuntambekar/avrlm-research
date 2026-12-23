@@ -1357,6 +1357,454 @@
       "over_twin_zero_skip": 1.617471284290763
     },
     {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "fp32",
+      "weight_reads_per_op": 1.0,
+      "membrane": "register",
+      "energy_uJ": 5748.8754862999995,
+      "parts_uJ": {
+        "mac": 159.17383679999998,
+        "ac": 788.9573637000001,
+        "neuron_update": 161.58556159999998,
+        "weight_reads": 4556.111505,
+        "membrane_sram": 0.0,
+        "parameter_free": 83.04721920000001
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 20286.170726400003,
+      "twin_zero_skip_uJ": 11017.582567680001,
+      "twin_parts_dense_uJ": {
+        "mac": 9680.6633472,
+        "weight_reads": 10522.46016,
+        "parameter_free": 83.04721920000001
+      },
+      "over_twin_dense": 0.2833888940320576,
+      "over_twin_zero_skip": 0.5217910055118883
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "fp32",
+      "weight_reads_per_op": 1.0,
+      "membrane": "sram",
+      "energy_uJ": 6100.148446299999,
+      "parts_uJ": {
+        "mac": 159.17383679999998,
+        "ac": 788.9573637000001,
+        "neuron_update": 161.58556159999998,
+        "weight_reads": 4556.111505,
+        "membrane_sram": 351.27296,
+        "parameter_free": 83.04721920000001
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 20286.170726400003,
+      "twin_zero_skip_uJ": 11017.582567680001,
+      "twin_parts_dense_uJ": {
+        "mac": 9680.6633472,
+        "weight_reads": 10522.46016,
+        "parameter_free": 83.04721920000001
+      },
+      "over_twin_dense": 0.30070477709040433,
+      "over_twin_zero_skip": 0.5536739487838956
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "fp32",
+      "weight_reads_per_op": 0.25,
+      "membrane": "register",
+      "energy_uJ": 2331.7918575500003,
+      "parts_uJ": {
+        "mac": 159.17383679999998,
+        "ac": 788.9573637000001,
+        "neuron_update": 161.58556159999998,
+        "weight_reads": 1139.02787625,
+        "membrane_sram": 0.0,
+        "parameter_free": 83.04721920000001
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 12394.325606399998,
+      "twin_zero_skip_uJ": 6746.279697179998,
+      "twin_parts_dense_uJ": {
+        "mac": 9680.6633472,
+        "weight_reads": 2630.61504,
+        "parameter_free": 83.04721920000001
+      },
+      "over_twin_dense": 0.18813382281533286,
+      "over_twin_zero_skip": 0.3456411477461732
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "fp32",
+      "weight_reads_per_op": 0.25,
+      "membrane": "sram",
+      "energy_uJ": 2683.06481755,
+      "parts_uJ": {
+        "mac": 159.17383679999998,
+        "ac": 788.9573637000001,
+        "neuron_update": 161.58556159999998,
+        "weight_reads": 1139.02787625,
+        "membrane_sram": 351.27296,
+        "parameter_free": 83.04721920000001
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 12394.325606399998,
+      "twin_zero_skip_uJ": 6746.279697179998,
+      "twin_parts_dense_uJ": {
+        "mac": 9680.6633472,
+        "weight_reads": 2630.61504,
+        "parameter_free": 83.04721920000001
+      },
+      "over_twin_dense": 0.21647525672268597,
+      "over_twin_zero_skip": 0.3977102844804291
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "fp32",
+      "weight_reads_per_op": 0.0625,
+      "membrane": "register",
+      "energy_uJ": 1477.5209503625001,
+      "parts_uJ": {
+        "mac": 159.17383679999998,
+        "ac": 788.9573637000001,
+        "neuron_update": 161.58556159999998,
+        "weight_reads": 284.7569690625,
+        "membrane_sram": 0.0,
+        "parameter_free": 83.04721920000001
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 10421.364326399998,
+      "twin_zero_skip_uJ": 5678.453979554998,
+      "twin_parts_dense_uJ": {
+        "mac": 9680.6633472,
+        "weight_reads": 657.65376,
+        "parameter_free": 83.04721920000001
+      },
+      "over_twin_dense": 0.141778072820999,
+      "over_twin_zero_skip": 0.26019775024720526
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "fp32",
+      "weight_reads_per_op": 0.0625,
+      "membrane": "sram",
+      "energy_uJ": 1828.7939103625,
+      "parts_uJ": {
+        "mac": 159.17383679999998,
+        "ac": 788.9573637000001,
+        "neuron_update": 161.58556159999998,
+        "weight_reads": 284.7569690625,
+        "membrane_sram": 351.27296,
+        "parameter_free": 83.04721920000001
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 10421.364326399998,
+      "twin_zero_skip_uJ": 5678.453979554998,
+      "twin_parts_dense_uJ": {
+        "mac": 9680.6633472,
+        "weight_reads": 657.65376,
+        "parameter_free": 83.04721920000001
+      },
+      "over_twin_dense": 0.17548507595398946,
+      "over_twin_zero_skip": 0.322058418884257
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "fp32",
+      "weight_reads_per_op": 0.015625,
+      "membrane": "register",
+      "energy_uJ": 1263.9532235656252,
+      "parts_uJ": {
+        "mac": 159.17383679999998,
+        "ac": 788.9573637000001,
+        "neuron_update": 161.58556159999998,
+        "weight_reads": 71.189242265625,
+        "membrane_sram": 0.0,
+        "parameter_free": 83.04721920000001
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 9928.124006399998,
+      "twin_zero_skip_uJ": 5411.497550148749,
+      "twin_parts_dense_uJ": {
+        "mac": 9680.6633472,
+        "weight_reads": 164.41344,
+        "parameter_free": 83.04721920000001
+      },
+      "over_twin_dense": 0.1273103783505161,
+      "over_twin_zero_skip": 0.23356810418049292
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "fp32",
+      "weight_reads_per_op": 0.015625,
+      "membrane": "sram",
+      "energy_uJ": 1615.2261835656252,
+      "parts_uJ": {
+        "mac": 159.17383679999998,
+        "ac": 788.9573637000001,
+        "neuron_update": 161.58556159999998,
+        "weight_reads": 71.189242265625,
+        "membrane_sram": 351.27296,
+        "parameter_free": 83.04721920000001
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 9928.124006399998,
+      "twin_zero_skip_uJ": 5411.497550148749,
+      "twin_parts_dense_uJ": {
+        "mac": 9680.6633472,
+        "weight_reads": 164.41344,
+        "parameter_free": 83.04721920000001
+      },
+      "over_twin_dense": 0.16269198315053246,
+      "over_twin_zero_skip": 0.2984804425387251
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "int8",
+      "weight_reads_per_op": 1.0,
+      "membrane": "register",
+      "energy_uJ": 1395.3270407500002,
+      "parts_uJ": {
+        "mac": 10.380902400000002,
+        "ac": 87.66192930000001,
+        "neuron_update": 112.4073472,
+        "weight_reads": 1139.02787625,
+        "membrane_sram": 0.0,
+        "parameter_free": 45.848985600000006
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 3307.8116351999997,
+      "twin_zero_skip_uJ": 1811.3208387399998,
+      "twin_parts_dense_uJ": {
+        "mac": 631.3476096000002,
+        "weight_reads": 2630.61504,
+        "parameter_free": 45.848985600000006
+      },
+      "over_twin_dense": 0.4218278410722244,
+      "over_twin_zero_skip": 0.7703367680132387
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "int8",
+      "weight_reads_per_op": 1.0,
+      "membrane": "sram",
+      "energy_uJ": 1746.60000075,
+      "parts_uJ": {
+        "mac": 10.380902400000002,
+        "ac": 87.66192930000001,
+        "neuron_update": 112.4073472,
+        "weight_reads": 1139.02787625,
+        "membrane_sram": 351.27296,
+        "parameter_free": 45.848985600000006
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 3307.8116351999997,
+      "twin_zero_skip_uJ": 1811.3208387399998,
+      "twin_parts_dense_uJ": {
+        "mac": 631.3476096000002,
+        "weight_reads": 2630.61504,
+        "parameter_free": 45.848985600000006
+      },
+      "over_twin_dense": 0.5280228118686073,
+      "over_twin_zero_skip": 0.9642687056838471
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "int8",
+      "weight_reads_per_op": 0.25,
+      "membrane": "register",
+      "energy_uJ": 541.0561335625,
+      "parts_uJ": {
+        "mac": 10.380902400000002,
+        "ac": 87.66192930000001,
+        "neuron_update": 112.4073472,
+        "weight_reads": 284.7569690625,
+        "membrane_sram": 0.0,
+        "parameter_free": 45.848985600000006
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 1334.8503552,
+      "twin_zero_skip_uJ": 743.4951211150001,
+      "twin_parts_dense_uJ": {
+        "mac": 631.3476096000002,
+        "weight_reads": 657.65376,
+        "parameter_free": 45.848985600000006
+      },
+      "over_twin_dense": 0.40533092826081907,
+      "over_twin_zero_skip": 0.7277198171133825
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "int8",
+      "weight_reads_per_op": 0.25,
+      "membrane": "sram",
+      "energy_uJ": 892.3290935625,
+      "parts_uJ": {
+        "mac": 10.380902400000002,
+        "ac": 87.66192930000001,
+        "neuron_update": 112.4073472,
+        "weight_reads": 284.7569690625,
+        "membrane_sram": 351.27296,
+        "parameter_free": 45.848985600000006
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 1334.8503552,
+      "twin_zero_skip_uJ": 743.4951211150001,
+      "twin_parts_dense_uJ": {
+        "mac": 631.3476096000002,
+        "weight_reads": 657.65376,
+        "parameter_free": 45.848985600000006
+      },
+      "over_twin_dense": 0.6684862389902895,
+      "over_twin_zero_skip": 1.2001815051917188
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "int8",
+      "weight_reads_per_op": 0.0625,
+      "membrane": "register",
+      "energy_uJ": 327.4884067656249,
+      "parts_uJ": {
+        "mac": 10.380902400000002,
+        "ac": 87.66192930000001,
+        "neuron_update": 112.4073472,
+        "weight_reads": 71.189242265625,
+        "membrane_sram": 0.0,
+        "parameter_free": 45.848985600000006
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 841.6100352,
+      "twin_zero_skip_uJ": 476.5386917087501,
+      "twin_parts_dense_uJ": {
+        "mac": 631.3476096000002,
+        "weight_reads": 164.41344,
+        "parameter_free": 45.848985600000006
+      },
+      "over_twin_dense": 0.38912131874449507,
+      "over_twin_zero_skip": 0.6872231205221392
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "int8",
+      "weight_reads_per_op": 0.0625,
+      "membrane": "sram",
+      "energy_uJ": 678.761366765625,
+      "parts_uJ": {
+        "mac": 10.380902400000002,
+        "ac": 87.66192930000001,
+        "neuron_update": 112.4073472,
+        "weight_reads": 71.189242265625,
+        "membrane_sram": 351.27296,
+        "parameter_free": 45.848985600000006
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 841.6100352,
+      "twin_zero_skip_uJ": 476.5386917087501,
+      "twin_parts_dense_uJ": {
+        "mac": 631.3476096000002,
+        "weight_reads": 164.41344,
+        "parameter_free": 45.848985600000006
+      },
+      "over_twin_dense": 0.8065034141427797,
+      "over_twin_zero_skip": 1.4243573052415834
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "int8",
+      "weight_reads_per_op": 0.015625,
+      "membrane": "register",
+      "energy_uJ": 274.0964750664062,
+      "parts_uJ": {
+        "mac": 10.380902400000002,
+        "ac": 87.66192930000001,
+        "neuron_update": 112.4073472,
+        "weight_reads": 17.79731056640625,
+        "membrane_sram": 0.0,
+        "parameter_free": 45.848985600000006
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 718.2999551999999,
+      "twin_zero_skip_uJ": 409.79958435718754,
+      "twin_parts_dense_uJ": {
+        "mac": 631.3476096000002,
+        "weight_reads": 41.10336,
+        "parameter_free": 45.848985600000006
+      },
+      "over_twin_dense": 0.3815905501345717,
+      "over_twin_zero_skip": 0.6688549367280459
+    },
+    {
+      "model": "rpr",
+      "kind": "snn",
+      "checkpoint": "runs/a4rpr_w001_pointnet2_snn_s0/best.pt",
+      "seed": 0,
+      "precision": "int8",
+      "weight_reads_per_op": 0.015625,
+      "membrane": "sram",
+      "energy_uJ": 625.3694350664063,
+      "parts_uJ": {
+        "mac": 10.380902400000002,
+        "ac": 87.66192930000001,
+        "neuron_update": 112.4073472,
+        "weight_reads": 17.79731056640625,
+        "membrane_sram": 351.27296,
+        "parameter_free": 45.848985600000006
+      },
+      "mean_firing_rate": 0.3389428647359213,
+      "twin_dense_uJ": 718.2999551999999,
+      "twin_zero_skip_uJ": 409.79958435718754,
+      "twin_parts_dense_uJ": {
+        "mac": 631.3476096000002,
+        "weight_reads": 41.10336,
+        "parameter_free": 45.848985600000006
+      },
+      "over_twin_dense": 0.8706243548244152,
+      "over_twin_zero_skip": 1.5260372604998174
+    },
+    {
       "model": "q2_s0",
       "kind": "q2",
       "checkpoint": "runs/a4q2_pointnet2_q2_s0/best.pt",
@@ -1364,12 +1812,12 @@
       "precision": "fp32",
       "weight_reads_per_op": 1.0,
       "membrane": null,
-      "energy_uJ": 6218.051135345339,
+      "energy_uJ": 6212.899943866474,
       "parts_uJ": {
         "mac": 159.17383679999998,
-        "ac": 885.1751754933571,
+        "ac": 884.3894005220045,
         "neuron_update": 0.0,
-        "weight_reads": 5090.654903851983,
+        "weight_reads": 5086.289487344469,
         "membrane_sram": 0.0,
         "parameter_free": 83.04721920000001
       },
@@ -1381,11 +1829,11 @@
         "weight_reads": 10522.46016,
         "parameter_free": 83.04721920000001
       },
-      "over_twin_dense": 0.30651675070708617,
-      "over_twin_zero_skip": 0.5643752699059363,
-      "dense_energy_uJ": 11649.856391493357,
-      "dense_over_twin_dense": 0.5742757738074478,
-      "dense_over_twin_zero_skip": 1.057387709139401
+      "over_twin_dense": 0.30626282444626846,
+      "over_twin_zero_skip": 0.5639077270990436,
+      "dense_energy_uJ": 11649.070616522005,
+      "dense_over_twin_dense": 0.5742370392930858,
+      "dense_over_twin_zero_skip": 1.0573163890502142
     },
     {
       "model": "q2_s0",
@@ -1395,12 +1843,12 @@
       "precision": "fp32",
       "weight_reads_per_op": 0.25,
       "membrane": null,
-      "energy_uJ": 2400.0599574563525,
+      "energy_uJ": 2398.1828283581217,
       "parts_uJ": {
         "mac": 159.17383679999998,
-        "ac": 885.1751754933571,
+        "ac": 884.3894005220045,
         "neuron_update": 0.0,
-        "weight_reads": 1272.6637259629958,
+        "weight_reads": 1271.5723718361173,
         "membrane_sram": 0.0,
         "parameter_free": 83.04721920000001
       },
@@ -1412,11 +1860,11 @@
         "weight_reads": 2630.61504,
         "parameter_free": 83.04721920000001
       },
-      "over_twin_dense": 0.1936418352779957,
-      "over_twin_zero_skip": 0.3557605176760753,
-      "dense_energy_uJ": 3758.011271493357,
-      "dense_over_twin_dense": 0.3032041751067804,
-      "dense_over_twin_zero_skip": 0.5570494317133393
+      "over_twin_dense": 0.19349038459339682,
+      "over_twin_zero_skip": 0.3554822711190854,
+      "dense_energy_uJ": 3757.225496522004,
+      "dense_over_twin_dense": 0.30314077714578547,
+      "dense_over_twin_zero_skip": 0.5569329564104133
     },
     {
       "model": "q2_s0",
@@ -1426,12 +1874,12 @@
       "precision": "fp32",
       "weight_reads_per_op": 0.0625,
       "membrane": null,
-      "energy_uJ": 1445.562162984106,
+      "energy_uJ": 1444.5035494810338,
       "parts_uJ": {
         "mac": 159.17383679999998,
-        "ac": 885.1751754933571,
+        "ac": 884.3894005220045,
         "neuron_update": 0.0,
-        "weight_reads": 318.16593149074896,
+        "weight_reads": 317.89309295902933,
         "membrane_sram": 0.0,
         "parameter_free": 83.04721920000001
       },
@@ -1443,11 +1891,11 @@
         "weight_reads": 657.65376,
         "parameter_free": 83.04721920000001
       },
-      "over_twin_dense": 0.13871141222096275,
-      "over_twin_zero_skip": 0.2545696712853152,
-      "dense_energy_uJ": 1785.049991493357,
-      "dense_over_twin_dense": 0.17128755272199495,
-      "dense_over_twin_zero_skip": 0.31435492792938785
+      "over_twin_dense": 0.13860983113523193,
+      "over_twin_zero_skip": 0.25438324492580194,
+      "dense_energy_uJ": 1784.2642165220043,
+      "dense_over_twin_dense": 0.17121215232846276,
+      "dense_over_twin_zero_skip": 0.3142165496006769
     },
     {
       "model": "q2_s0",
@@ -1457,12 +1905,12 @@
       "precision": "fp32",
       "weight_reads_per_op": 0.015625,
       "membrane": null,
-      "energy_uJ": 1206.9377143660445,
+      "energy_uJ": 1206.083729761762,
       "parts_uJ": {
         "mac": 159.17383679999998,
-        "ac": 885.1751754933571,
+        "ac": 884.3894005220045,
         "neuron_update": 0.0,
-        "weight_reads": 79.54148287268724,
+        "weight_reads": 79.47327323975733,
         "membrane_sram": 0.0,
         "parameter_free": 83.04721920000001
       },
@@ -1474,11 +1922,11 @@
         "weight_reads": 164.41344,
         "parameter_free": 83.04721920000001
       },
-      "over_twin_dense": 0.12156755028321689,
-      "over_twin_zero_skip": 0.22303210953738095,
-      "dense_energy_uJ": 1291.8096714933572,
-      "dense_over_twin_dense": 0.13011619019470486,
-      "dense_over_twin_zero_skip": 0.23871574541465856
+      "over_twin_dense": 0.12148153356910937,
+      "over_twin_zero_skip": 0.22287430024404423,
+      "dense_energy_uJ": 1291.0238965220046,
+      "dense_over_twin_dense": 0.13003704382517461,
+      "dense_over_twin_zero_skip": 0.23857054069746692
     },
     {
       "model": "q2_s0",
@@ -1488,12 +1936,12 @@
       "precision": "int8",
       "weight_reads_per_op": 1.0,
       "membrane": null,
-      "energy_uJ": 1427.2464112400355,
+      "energy_uJ": 1426.067748783007,
       "parts_uJ": {
         "mac": 10.380902400000002,
-        "ac": 98.35279727703967,
+        "ac": 98.2654889468894,
         "neuron_update": 0.0,
-        "weight_reads": 1272.6637259629958,
+        "weight_reads": 1271.5723718361173,
         "membrane_sram": 0.0,
         "parameter_free": 45.848985600000006
       },
@@ -1505,11 +1953,11 @@
         "weight_reads": 2630.61504,
         "parameter_free": 45.848985600000006
       },
-      "over_twin_dense": 0.4314775351933666,
-      "over_twin_zero_skip": 0.7879589196538278,
-      "dense_energy_uJ": 2785.1977252770394,
-      "dense_over_twin_dense": 0.8420061455853239,
-      "dense_over_twin_zero_skip": 1.5376611728347878
+      "over_twin_dense": 0.43112120823554173,
+      "over_twin_zero_skip": 0.787308199785862,
+      "dense_energy_uJ": 2785.1104169468895,
+      "dense_over_twin_dense": 0.8419797509958555,
+      "dense_over_twin_zero_skip": 1.5376129713630866
     },
     {
       "model": "q2_s0",
@@ -1519,12 +1967,12 @@
       "precision": "int8",
       "weight_reads_per_op": 0.25,
       "membrane": null,
-      "energy_uJ": 472.7486167677887,
+      "energy_uJ": 472.3884699059187,
       "parts_uJ": {
         "mac": 10.380902400000002,
-        "ac": 98.35279727703967,
+        "ac": 98.2654889468894,
         "neuron_update": 0.0,
-        "weight_reads": 318.16593149074896,
+        "weight_reads": 317.89309295902933,
         "membrane_sram": 0.0,
         "parameter_free": 45.848985600000006
       },
@@ -1536,11 +1984,11 @@
         "weight_reads": 657.65376,
         "parameter_free": 45.848985600000006
       },
-      "over_twin_dense": 0.3541585129195677,
-      "over_twin_zero_skip": 0.635846293192644,
-      "dense_energy_uJ": 812.2364452770396,
-      "dense_over_twin_dense": 0.6084850201469532,
-      "dense_over_twin_zero_skip": 1.0924569942825582
+      "over_twin_dense": 0.35388870974615055,
+      "over_twin_zero_skip": 0.6353618961177447,
+      "dense_energy_uJ": 812.1491369468895,
+      "dense_over_twin_dense": 0.608419613317034,
+      "dense_over_twin_zero_skip": 1.0923395646886436
     },
     {
       "model": "q2_s0",
@@ -1550,12 +1998,12 @@
       "precision": "int8",
       "weight_reads_per_op": 0.0625,
       "membrane": null,
-      "energy_uJ": 234.12416814972693,
+      "energy_uJ": 233.96865018664676,
       "parts_uJ": {
         "mac": 10.380902400000002,
-        "ac": 98.35279727703967,
+        "ac": 98.2654889468894,
         "neuron_update": 0.0,
-        "weight_reads": 79.54148287268724,
+        "weight_reads": 79.47327323975733,
         "membrane_sram": 0.0,
         "parameter_free": 45.848985600000006
       },
@@ -1567,11 +2015,11 @@
         "weight_reads": 164.41344,
         "parameter_free": 45.848985600000006
       },
-      "over_twin_dense": 0.278186046218056,
-      "over_twin_zero_skip": 0.4913014876299246,
-      "dense_energy_uJ": 318.99612527703965,
-      "dense_over_twin_dense": 0.37903080041248977,
-      "dense_over_twin_zero_skip": 0.6694023608727306
+      "over_twin_dense": 0.2780012599672086,
+      "over_twin_zero_skip": 0.49097513855106484,
+      "dense_energy_uJ": 318.9088169468895,
+      "dense_over_twin_dense": 0.3789270607628913,
+      "dense_over_twin_zero_skip": 0.6692191473547745
     },
     {
       "model": "q2_s0",
@@ -1581,12 +2029,12 @@
       "precision": "int8",
       "weight_reads_per_op": 0.015625,
       "membrane": null,
-      "energy_uJ": 174.46805599521147,
+      "energy_uJ": 174.36369525682872,
       "parts_uJ": {
         "mac": 10.380902400000002,
-        "ac": 98.35279727703967,
+        "ac": 98.2654889468894,
         "neuron_update": 0.0,
-        "weight_reads": 19.88537071817181,
+        "weight_reads": 19.868318309939333,
         "membrane_sram": 0.0,
         "parameter_free": 45.848985600000006
       },
@@ -1598,11 +2046,11 @@
         "weight_reads": 41.10336,
         "parameter_free": 45.848985600000006
       },
-      "over_twin_dense": 0.24289025042001214,
-      "over_twin_zero_skip": 0.4257399535162595,
-      "dense_energy_uJ": 195.68604527703968,
-      "dense_over_twin_dense": 0.27242942709435897,
-      "dense_over_twin_zero_skip": 0.47751645620625316
+      "over_twin_dense": 0.24274496189865383,
+      "over_twin_zero_skip": 0.42548529064600193,
+      "dense_energy_uJ": 195.59873694688937,
+      "dense_over_twin_dense": 0.2723078785274709,
+      "dense_over_twin_zero_skip": 0.47730340491610296
     },
     {
       "model": "q2_s1",
@@ -1612,12 +2060,12 @@
       "precision": "fp32",
       "weight_reads_per_op": 1.0,
       "membrane": null,
-      "energy_uJ": 6316.197157595545,
+      "energy_uJ": 6308.399755488244,
       "parts_uJ": {
         "mac": 159.17383679999998,
-        "ac": 900.1466026162697,
+        "ac": 898.9571683965117,
         "neuron_update": 0.0,
-        "weight_reads": 5173.829498979276,
+        "weight_reads": 5167.221531091733,
         "membrane_sram": 0.0,
         "parameter_free": 83.04721920000001
       },
@@ -1629,11 +2077,11 @@
         "weight_reads": 10522.46016,
         "parameter_free": 83.04721920000001
       },
-      "over_twin_dense": 0.3113548260429346,
-      "over_twin_zero_skip": 0.5759184474411124,
-      "dense_energy_uJ": 11664.827818616268,
-      "dense_over_twin_dense": 0.5750137852993568,
-      "dense_over_twin_zero_skip": 1.0636130189328652
+      "over_twin_dense": 0.3109704557143761,
+      "over_twin_zero_skip": 0.5752074709462907,
+      "dense_energy_uJ": 11663.63838439651,
+      "dense_over_twin_dense": 0.5749551525373733,
+      "dense_over_twin_zero_skip": 1.0635045648912822
     },
     {
       "model": "q2_s1",
@@ -1643,12 +2091,12 @@
       "precision": "fp32",
       "weight_reads_per_op": 0.25,
       "membrane": null,
-      "energy_uJ": 2435.8250333610886,
+      "energy_uJ": 2432.983607169445,
       "parts_uJ": {
         "mac": 159.17383679999998,
-        "ac": 900.1466026162697,
+        "ac": 898.9571683965117,
         "neuron_update": 0.0,
-        "weight_reads": 1293.457374744819,
+        "weight_reads": 1291.8053827729332,
         "membrane_sram": 0.0,
         "parameter_free": 83.04721920000001
       },
@@ -1660,11 +2108,11 @@
         "weight_reads": 2630.61504,
         "parameter_free": 83.04721920000001
       },
-      "over_twin_dense": 0.19652743607956477,
-      "over_twin_zero_skip": 0.3627135446456655,
-      "dense_energy_uJ": 3772.9826986162698,
-      "dense_over_twin_dense": 0.3044121010237163,
-      "dense_over_twin_zero_skip": 0.5618268593838721
+      "over_twin_dense": 0.1962981838974068,
+      "over_twin_zero_skip": 0.3622904338919354,
+      "dense_energy_uJ": 3771.793264396512,
+      "dense_over_twin_dense": 0.30431613499397575,
+      "dense_over_twin_zero_skip": 0.5616497432544036
     },
     {
       "model": "q2_s1",
@@ -1674,12 +2122,12 @@
       "precision": "fp32",
       "weight_reads_per_op": 0.0625,
       "membrane": null,
-      "energy_uJ": 1465.7320023024743,
+      "energy_uJ": 1464.1295700897451,
       "parts_uJ": {
         "mac": 159.17383679999998,
-        "ac": 900.1466026162697,
+        "ac": 898.9571683965117,
         "neuron_update": 0.0,
-        "weight_reads": 323.36434368620473,
+        "weight_reads": 322.9513456932333,
         "membrane_sram": 0.0,
         "parameter_free": 83.04721920000001
       },
@@ -1691,11 +2139,11 @@
         "weight_reads": 657.65376,
         "parameter_free": 83.04721920000001
       },
-      "over_twin_dense": 0.1406468439635488,
-      "over_twin_zero_skip": 0.2592995903843028,
-      "dense_energy_uJ": 1800.0214186162696,
-      "dense_over_twin_dense": 0.1727241618505124,
-      "dense_over_twin_zero_skip": 0.31843803355386585
+      "over_twin_dense": 0.14049307981496512,
+      "over_twin_zero_skip": 0.2590161074449069,
+      "dense_energy_uJ": 1798.8319843965119,
+      "dense_over_twin_dense": 0.1726100276371307,
+      "dense_over_twin_zero_skip": 0.31822761322771637
     },
     {
       "model": "q2_s1",
@@ -1705,12 +2153,12 @@
       "precision": "fp32",
       "weight_reads_per_op": 0.015625,
       "membrane": null,
-      "energy_uJ": 1223.2087445378206,
+      "energy_uJ": 1221.9160608198201,
       "parts_uJ": {
         "mac": 159.17383679999998,
-        "ac": 900.1466026162697,
+        "ac": 898.9571683965117,
         "neuron_update": 0.0,
-        "weight_reads": 80.84108592155118,
+        "weight_reads": 80.73783642330832,
         "membrane_sram": 0.0,
         "parameter_free": 83.04721920000001
       },
@@ -1722,11 +2170,11 @@
         "weight_reads": 164.41344,
         "parameter_free": 83.04721920000001
       },
-      "over_twin_dense": 0.12320643293227398,
-      "over_twin_zero_skip": 0.22706961877452264,
-      "dense_energy_uJ": 1306.7810986162697,
-      "dense_over_twin_dense": 0.1316241716737095,
-      "dense_over_twin_zero_skip": 0.24258352240333708
+      "over_twin_dense": 0.1230762287046508,
+      "over_twin_zero_skip": 0.2268296522108816,
+      "dense_energy_uJ": 1305.5916643965118,
+      "dense_over_twin_dense": 0.13150436714477823,
+      "dense_over_twin_zero_skip": 0.2423627224981338
     },
     {
       "model": "q2_s1",
@@ -1736,12 +2184,12 @@
       "precision": "int8",
       "weight_reads_per_op": 1.0,
       "membrane": null,
-      "energy_uJ": 1449.7035519244046,
+      "energy_uJ": 1447.919400594768,
       "parts_uJ": {
         "mac": 10.380902400000002,
-        "ac": 100.01628917958553,
+        "ac": 99.88412982183465,
         "neuron_update": 0.0,
-        "weight_reads": 1293.457374744819,
+        "weight_reads": 1291.8053827729332,
         "membrane_sram": 0.0,
         "parameter_free": 45.848985600000006
       },
@@ -1753,11 +2201,11 @@
         "weight_reads": 2630.61504,
         "parameter_free": 45.848985600000006
       },
-      "over_twin_dense": 0.4382666583844794,
-      "over_twin_zero_skip": 0.8039697255861072,
-      "dense_energy_uJ": 2786.8612171795853,
-      "dense_over_twin_dense": 0.8425090435994804,
-      "dense_over_twin_zero_skip": 1.545524286705528
+      "over_twin_dense": 0.43772728325481647,
+      "over_twin_zero_skip": 0.8029802793969274,
+      "dense_energy_uJ": 2786.7290578218344,
+      "dense_over_twin_dense": 0.8424690898861721,
+      "dense_over_twin_zero_skip": 1.5454509943952186
     },
     {
       "model": "q2_s1",
@@ -1767,12 +2215,12 @@
       "precision": "int8",
       "weight_reads_per_op": 0.25,
       "membrane": null,
-      "energy_uJ": 479.61052086579025,
+      "energy_uJ": 479.06536351506793,
       "parts_uJ": {
         "mac": 10.380902400000002,
-        "ac": 100.01628917958553,
+        "ac": 99.88412982183465,
         "neuron_update": 0.0,
-        "weight_reads": 323.36434368620473,
+        "weight_reads": 322.9513456932333,
         "membrane_sram": 0.0,
         "parameter_free": 45.848985600000006
       },
@@ -1784,11 +2232,11 @@
         "weight_reads": 657.65376,
         "parameter_free": 45.848985600000006
       },
-      "over_twin_dense": 0.3592990922146703,
-      "over_twin_zero_skip": 0.6478781666756122,
-      "dense_energy_uJ": 813.8999371795854,
-      "dense_over_twin_dense": 0.6097312211881902,
-      "dense_over_twin_zero_skip": 1.0994504420074278
+      "over_twin_dense": 0.3588906888692327,
+      "over_twin_zero_skip": 0.6471417450802349,
+      "dense_energy_uJ": 813.7677778218347,
+      "dense_over_twin_dense": 0.609632214316569,
+      "dense_over_twin_zero_skip": 1.0992719155600637
     },
     {
       "model": "q2_s1",
@@ -1798,12 +2246,12 @@
       "precision": "int8",
       "weight_reads_per_op": 0.0625,
       "membrane": null,
-      "energy_uJ": 237.08726310113676,
+      "energy_uJ": 236.85185424514293,
       "parts_uJ": {
         "mac": 10.380902400000002,
-        "ac": 100.01628917958553,
+        "ac": 99.88412982183465,
         "neuron_update": 0.0,
-        "weight_reads": 80.84108592155118,
+        "weight_reads": 80.73783642330832,
         "membrane_sram": 0.0,
         "parameter_free": 45.848985600000006
       },
@@ -1815,11 +2263,11 @@
         "weight_reads": 164.41344,
         "parameter_free": 45.848985600000006
       },
-      "over_twin_dense": 0.28170679196428,
-      "over_twin_zero_skip": 0.49960107072359883,
-      "dense_energy_uJ": 320.6596171795855,
-      "dense_over_twin_dense": 0.3810073594279137,
-      "dense_over_twin_zero_skip": 0.6757085386421676
+      "over_twin_dense": 0.28142707945355894,
+      "over_twin_zero_skip": 0.4991050064687166,
+      "dense_energy_uJ": 320.5274578218347,
+      "dense_over_twin_dense": 0.38085032784294764,
+      "dense_over_twin_zero_skip": 0.6754300464289006
     },
     {
       "model": "q2_s1",
@@ -1829,12 +2277,12 @@
       "precision": "int8",
       "weight_reads_per_op": 0.015625,
       "membrane": null,
-      "energy_uJ": 176.45644865997332,
+      "energy_uJ": 176.2984769276617,
       "parts_uJ": {
         "mac": 10.380902400000002,
-        "ac": 100.01628917958553,
+        "ac": 99.88412982183465,
         "neuron_update": 0.0,
-        "weight_reads": 20.210271480387796,
+        "weight_reads": 20.18445910582708,
         "membrane_sram": 0.0,
         "parameter_free": 45.848985600000006
       },
@@ -1846,11 +2294,11 @@
         "weight_reads": 41.10336,
         "parameter_free": 45.848985600000006
       },
-      "over_twin_dense": 0.24565844308154197,
-      "over_twin_zero_skip": 0.4323623058739486,
-      "dense_energy_uJ": 197.34953717958552,
-      "dense_over_twin_dense": 0.2747453006935473,
-      "dense_over_twin_zero_skip": 0.48355558329604575
+      "over_twin_dense": 0.24543851861799718,
+      "over_twin_zero_skip": 0.43197523573305074,
+      "dense_energy_uJ": 197.21737782183465,
+      "dense_over_twin_dense": 0.2745613115998628,
+      "dense_over_twin_zero_skip": 0.48323175991019657
     },
     {
       "model": "q2_s2",
@@ -1860,12 +2308,12 @@
       "precision": "fp32",
       "weight_reads_per_op": 1.0,
       "membrane": null,
-      "energy_uJ": 6434.555038820873,
+      "energy_uJ": 6432.500274002485,
       "parts_uJ": {
         "mac": 159.17383679999998,
-        "ac": 918.2011946675908,
+        "ac": 917.8877559664807,
         "neuron_update": 0.0,
-        "weight_reads": 5274.132788153283,
+        "weight_reads": 5272.391462036002,
         "membrane_sram": 0.0,
         "parameter_free": 83.04721920000001
       },
@@ -1877,11 +2325,11 @@
         "weight_reads": 10522.46016,
         "parameter_free": 83.04721920000001
       },
-      "over_twin_dense": 0.31718923820586187,
-      "over_twin_zero_skip": 0.5852137601379456,
-      "dense_energy_uJ": 11682.882410667591,
-      "dense_over_twin_dense": 0.5759037803750576,
-      "dense_over_twin_zero_skip": 1.0625417769445513
+      "over_twin_dense": 0.3170879492614819,
+      "over_twin_zero_skip": 0.5850268821583007,
+      "dense_energy_uJ": 11682.56897196648,
+      "dense_over_twin_dense": 0.5758883295191353,
+      "dense_over_twin_zero_skip": 1.062513270134097
     },
     {
       "model": "q2_s2",
@@ -1891,12 +2339,12 @@
       "precision": "fp32",
       "weight_reads_per_op": 0.25,
       "membrane": null,
-      "energy_uJ": 2478.955447705911,
+      "energy_uJ": 2478.2066774754817,
       "parts_uJ": {
         "mac": 159.17383679999998,
-        "ac": 918.2011946675908,
+        "ac": 917.8877559664807,
         "neuron_update": 0.0,
-        "weight_reads": 1318.5331970383208,
+        "weight_reads": 1318.0978655090005,
         "membrane_sram": 0.0,
         "parameter_free": 83.04721920000001
       },
@@ -1908,11 +2356,11 @@
         "weight_reads": 2630.61504,
         "parameter_free": 83.04721920000001
       },
-      "over_twin_dense": 0.20000728772413925,
-      "over_twin_zero_skip": 0.3681988728659213,
-      "dense_energy_uJ": 3791.037290667591,
-      "dense_over_twin_dense": 0.30586878310749166,
-      "dense_over_twin_zero_skip": 0.5630821879869781
+      "over_twin_dense": 0.19994687538270112,
+      "over_twin_zero_skip": 0.368087658138309,
+      "dense_energy_uJ": 3790.723851966481,
+      "dense_over_twin_dense": 0.30584349422037804,
+      "dense_over_twin_zero_skip": 0.5630356329847217
     },
     {
       "model": "q2_s2",
@@ -1922,12 +2370,12 @@
       "precision": "fp32",
       "weight_reads_per_op": 0.0625,
       "membrane": null,
-      "energy_uJ": 1490.0555499271713,
+      "energy_uJ": 1489.6332783437306,
       "parts_uJ": {
         "mac": 159.17383679999998,
-        "ac": 918.2011946675908,
+        "ac": 917.8877559664807,
         "neuron_update": 0.0,
-        "weight_reads": 329.6332992595802,
+        "weight_reads": 329.5244663772501,
         "membrane_sram": 0.0,
         "parameter_free": 83.04721920000001
       },
@@ -1939,11 +2387,11 @@
         "weight_reads": 657.65376,
         "parameter_free": 83.04721920000001
       },
-      "over_twin_dense": 0.14298085195548504,
-      "over_twin_zero_skip": 0.26293497866179055,
-      "dense_energy_uJ": 1818.0760106675907,
-      "dense_over_twin_dense": 0.17445662139091866,
-      "dense_over_twin_zero_skip": 0.32081741992354645
+      "over_twin_dense": 0.14294033215690444,
+      "over_twin_zero_skip": 0.26286046468156554,
+      "dense_energy_uJ": 1817.7625719664807,
+      "dense_over_twin_dense": 0.174426544839395,
+      "dense_over_twin_zero_skip": 0.3207621105774001
     },
     {
       "model": "q2_s2",
@@ -1953,12 +2401,12 @@
       "precision": "fp32",
       "weight_reads_per_op": 0.015625,
       "membrane": null,
-      "energy_uJ": 1242.830575482486,
+      "energy_uJ": 1242.4899285607933,
       "parts_uJ": {
         "mac": 159.17383679999998,
-        "ac": 918.2011946675908,
+        "ac": 917.8877559664807,
         "neuron_update": 0.0,
-        "weight_reads": 82.40832481489505,
+        "weight_reads": 82.38111659431253,
         "membrane_sram": 0.0,
         "parameter_free": 83.04721920000001
       },
@@ -1970,11 +2418,11 @@
         "weight_reads": 164.41344,
         "parameter_free": 83.04721920000001
       },
-      "over_twin_dense": 0.12518282151606047,
-      "over_twin_zero_skip": 0.2301281979427971,
-      "dense_energy_uJ": 1324.8356906675906,
-      "dense_over_twin_dense": 0.13344270174441392,
-      "dense_over_twin_zero_skip": 0.2453126404178411
+      "over_twin_dense": 0.125148510207955,
+      "over_twin_zero_skip": 0.23006512219959413,
+      "dense_energy_uJ": 1324.5222519664808,
+      "dense_over_twin_dense": 0.13341113095612522,
+      "dense_over_twin_zero_skip": 0.2452546026732966
     },
     {
       "model": "q2_s2",
@@ -1984,12 +2432,12 @@
       "precision": "int8",
       "weight_reads_per_op": 1.0,
       "membrane": null,
-      "energy_uJ": 1476.7854400013864,
+      "energy_uJ": 1476.3152819497209,
       "parts_uJ": {
         "mac": 10.380902400000002,
-        "ac": 102.02235496306567,
+        "ac": 101.98752844072007,
         "neuron_update": 0.0,
-        "weight_reads": 1318.5331970383208,
+        "weight_reads": 1318.0978655090005,
         "membrane_sram": 0.0,
         "parameter_free": 45.848985600000006
       },
@@ -2001,11 +2449,11 @@
         "weight_reads": 2630.61504,
         "parameter_free": 45.848985600000006
       },
-      "over_twin_dense": 0.4464539105813066,
-      "over_twin_zero_skip": 0.81693691936058,
-      "dense_energy_uJ": 2788.867282963065,
-      "dense_over_twin_dense": 0.8431155067251712,
-      "dense_over_twin_zero_skip": 1.5427621270746132
+      "over_twin_dense": 0.4463117749026415,
+      "over_twin_zero_skip": 0.8166768345439666,
+      "dense_energy_uJ": 2788.8324564407208,
+      "dense_over_twin_dense": 0.8431049781563816,
+      "dense_over_twin_zero_skip": 1.5427428615326426
     },
     {
       "model": "q2_s2",
@@ -2015,12 +2463,12 @@
       "precision": "int8",
       "weight_reads_per_op": 0.25,
       "membrane": null,
-      "energy_uJ": 487.8855422226459,
+      "energy_uJ": 487.7418828179703,
       "parts_uJ": {
         "mac": 10.380902400000002,
-        "ac": 102.02235496306567,
+        "ac": 101.98752844072007,
         "neuron_update": 0.0,
-        "weight_reads": 329.6332992595802,
+        "weight_reads": 329.5244663772501,
         "membrane_sram": 0.0,
         "parameter_free": 45.848985600000006
       },
@@ -2032,11 +2480,11 @@
         "weight_reads": 657.65376,
         "parameter_free": 45.848985600000006
       },
-      "over_twin_dense": 0.3654983049763254,
-      "over_twin_zero_skip": 0.6574670317140592,
-      "dense_energy_uJ": 815.9060029630656,
-      "dense_over_twin_dense": 0.6112340606455611,
-      "dense_over_twin_zero_skip": 1.0995023453287933
+      "over_twin_dense": 0.36539068287163334,
+      "over_twin_zero_skip": 0.6572734385160736,
+      "dense_energy_uJ": 815.87117644072,
+      "dense_over_twin_dense": 0.6112079704383631,
+      "dense_over_twin_zero_skip": 1.099455413644433
     },
     {
       "model": "q2_s2",
@@ -2046,12 +2494,12 @@
       "precision": "int8",
       "weight_reads_per_op": 0.0625,
       "membrane": null,
-      "energy_uJ": 240.66056777796072,
+      "energy_uJ": 240.5985330350326,
       "parts_uJ": {
         "mac": 10.380902400000002,
-        "ac": 102.02235496306567,
+        "ac": 101.98752844072007,
         "neuron_update": 0.0,
-        "weight_reads": 82.40832481489505,
+        "weight_reads": 82.38111659431253,
         "membrane_sram": 0.0,
         "parameter_free": 45.848985600000006
       },
@@ -2063,11 +2511,11 @@
         "weight_reads": 164.41344,
         "parameter_free": 45.848985600000006
       },
-      "over_twin_dense": 0.28595258814941554,
-      "over_twin_zero_skip": 0.5059530109659497,
-      "dense_energy_uJ": 322.6656829630657,
-      "dense_over_twin_dense": 0.3833909643037794,
-      "dense_over_twin_zero_skip": 0.6783565556164126
+      "over_twin_dense": 0.28587887854480826,
+      "over_twin_zero_skip": 0.5058225921555115,
+      "dense_energy_uJ": 322.6308564407201,
+      "dense_over_twin_dense": 0.38334958347312265,
+      "dense_over_twin_zero_skip": 0.6782833380386227
     },
     {
       "model": "q2_s2",
@@ -2077,12 +2525,12 @@
       "precision": "int8",
       "weight_reads_per_op": 0.015625,
       "membrane": null,
-      "energy_uJ": 178.85432416678944,
+      "energy_uJ": 178.81269558929822,
       "parts_uJ": {
         "mac": 10.380902400000002,
-        "ac": 102.02235496306567,
+        "ac": 101.98752844072007,
         "neuron_update": 0.0,
-        "weight_reads": 20.602081203723763,
+        "weight_reads": 20.595279148578133,
         "membrane_sram": 0.0,
         "parameter_free": 45.848985600000006
       },
@@ -2094,11 +2542,11 @@
         "weight_reads": 41.10336,
         "parameter_free": 45.848985600000006
       },
-      "over_twin_dense": 0.24899670795188916,
-      "over_twin_zero_skip": 0.43723750301420733,
-      "dense_energy_uJ": 199.35560296306565,
-      "dense_over_twin_dense": 0.27753809744782465,
-      "dense_over_twin_zero_skip": 0.4873561008800474
+      "over_twin_dense": 0.2489387536429826,
+      "over_twin_zero_skip": 0.4371357354144521,
+      "dense_energy_uJ": 199.32077644072004,
+      "dense_over_twin_dense": 0.27748961279723616,
+      "dense_over_twin_zero_skip": 0.48727096197306263
     }
   ],
   "snn_3seed_summary": [
@@ -2394,6 +2842,6 @@
   "notes": [
     "Energy by part, two membrane accountings, every weight-reuse level, 3 seeds (T=1). No training.\n\n    python scripts/a4_energy_parts.py [--q2 q2_s0=runs/a4q2_pointnet2_q2_s0/best.pt:0 ...]\n                                      [--snn-extra rp=runs/.../best.pt:0 ...]\nFor each seed k in 0, 1, 2: the final SNN (runs/a4kd_w05_t2_pointnet2_snn_s<k>/best.pt, 3 spike\nlevels) against the twin of the same seed (runs/a4quick_pointnet2_ann_s<k>/best.pt). Extra models are\nname=checkpoint:seed (compared with that seed's twin). All in the split (exact) structure, on the 10\nenergy scans of results/a4/energy_compare.json, fp32 weights, TF32 off, 32-bit and 8-bit pricing.\n- membrane \"sram\" (default, conservative): one 32-bit membrane read + write per neuron per step;\n  membrane \"register\": at T=1 the membrane is reset every frame and used once, so no SRAM traffic.\n- twin zero-skip = only its ops with a non-zero input (x MAC + weight read) + parameter-free blend.\n- 2-bit ANN (--q2): priced like spike counts, a value c costs c accumulates and c weight reads\n  (zero-skipping, as the meter counts it); \"dense\" = a weight read for every op, zero or not, with\n  the same accumulates. No neurons, no membrane.\nWrites results/a4/energy_parts.json."
   ],
-  "minutes": 1.9297510147094727,
-  "created": "2026-12-23 12:24:19"
+  "minutes": 2.0252596616744993,
+  "created": "2026-12-23 15:01:52"
 }
