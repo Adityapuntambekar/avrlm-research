@@ -278,3 +278,15 @@ Energy with memory over the same-seed twin, reuse 1 (results/a4/energy_parts.jso
 - 8 bit: 2-bit ANN 0.439; SNN 0.545 / 0.651. Against the zero-skipping twin: 2-bit ANN 0.803; SNN 0.997 / 1.192
 - 2-bit ANN without zero-skipping (a weight read for every op): 0.575 (32 bit), 0.843 (8 bit) of the dense twin
 FRAMING DECISION (agreed by Aditya on 12-22, condition now met): the 2-bit ANN matches the SNN in accuracy (mean 0.007 higher, within seed spread) and costs less in every accounting above. So the paper does not claim that spiking itself beats a good low-bit network. The savings come from low-bit, mostly-zero activations. The novelty rests on the map side: spike-driven foveation and gated updates. The 2-bit network is reported next to the SNN in the main table.
+
+### 2026-12-23 — A6.1b spike-driven foveation: rules fixed BEFORE any spike result (Cowork, 2026-12-23)
+Correction: A6.1 has no spike policy. Its "semantic" policy uses predicted labels and confidence, so "spike-driven" (framing decision of 12-23) is so far untested. No spike-density number existed when this was written.
+Metric: G(policy, B) = fraction of the refine-all moving-object height gain recovered = (MAE at budget 0 - MAE at B) / (MAE at 0 - MAE at 1.0), height_mae_dynamic_m, same scans as A6.1 (every 5th test scan), each seed on its own network's map, mean over seeds 0/1/2, at budgets B = 0.1 and 0.2.
+Title rule (points = percentage points of G):
+- "spike-driven" only if spike_density is within 10 points of semantic AND at least 10 points better than nearest;
+- if the 2-bit ANN's activation density is within 5 points of spike_density: "activation-guided";
+- otherwise "network-guided".
+How Claude Code reads the open details (also fixed now): every condition must hold at BOTH budgets; the 2-bit condition is only looked at if spike_density passes, and counts as met when the 2-bit value is no more than 5 points below spike_density (higher also counts).
+Policy: SPEC A6 spike_density = rank near-zone 50 cm cells by the mean spike count of their points, highest first (ties: more points first). Two sources: last FP layer = mean over channels of the last LIF of the last FP block, one value per point; last SA layer = the same for the last SA block's 256 pooled centroids, carried to points by the network's own 3-NN inverse-distance rule. The source is chosen on VALIDATION only: higher mean of G(0.1) and G(0.2) over the 3 SNN seeds; the 2-bit ANN then uses the same source, with its activation level 0..3 in place of the spike count. T=1.
+A6.2 gated updates at 50 cm (after A6.1b): run the network on changed cells + 1 m margin, internal point counts scaled to the input. Drop if, vs recompute-all, moving-object cell IoU falls by > 0.02, or moving-object height MAE rises by > 2 cm, or the updated fraction is > 50%.
+Full-length runs approved by Cowork, after A6.1b: one overnight job, one seed each of the twin, the 2-bit ANN and the final SNN pipeline.
