@@ -1,0 +1,103 @@
+{
+  "what": "mean per-point spike count (SNN) or activation level (2-bit ANN), T=1, by ground-truth class, sampled points within 10 m. Post-hoc check, not used for any choice.",
+  "sources": {
+    "sa": "last SA block via 3-NN",
+    "fp": "last FP block"
+  },
+  "data": {
+    "val": {
+      "snn_s0|sa": {
+        "drivable": 0.7843,
+        "static": 0.8554,
+        "moving": 0.657
+      },
+      "snn_s0|fp": {
+        "drivable": 0.5351,
+        "static": 0.5643,
+        "moving": 0.384
+      },
+      "snn_s1|sa": {
+        "drivable": 0.791,
+        "static": 0.8696,
+        "moving": 0.6932
+      },
+      "snn_s1|fp": {
+        "drivable": 0.472,
+        "static": 0.573,
+        "moving": 0.4
+      },
+      "snn_s2|sa": {
+        "drivable": 0.8122,
+        "static": 0.901,
+        "moving": 0.656
+      },
+      "snn_s2|fp": {
+        "drivable": 0.4494,
+        "static": 0.5833,
+        "moving": 0.2893
+      }
+    },
+    "test": {
+      "snn_s0|sa": {
+        "drivable": 0.6814,
+        "static": 0.7176,
+        "moving": 0.6261
+      },
+      "snn_s0|fp": {
+        "drivable": 0.5348,
+        "static": 0.5589,
+        "moving": 0.3672
+      },
+      "snn_s1|sa": {
+        "drivable": 0.6896,
+        "static": 0.7177,
+        "moving": 0.6665
+      },
+      "snn_s1|fp": {
+        "drivable": 0.4672,
+        "static": 0.5267,
+        "moving": 0.3742
+      },
+      "snn_s2|sa": {
+        "drivable": 0.7078,
+        "static": 0.7279,
+        "moving": 0.6472
+      },
+      "snn_s2|fp": {
+        "drivable": 0.4542,
+        "static": 0.5613,
+        "moving": 0.2825
+      },
+      "q2_s0|sa": {
+        "drivable": 0.542,
+        "static": 0.5217,
+        "moving": 0.4727
+      },
+      "q2_s0|fp": {
+        "drivable": 0.5046,
+        "static": 0.4784,
+        "moving": 0.3868
+      },
+      "q2_s1|sa": {
+        "drivable": 0.5448,
+        "static": 0.5648,
+        "moving": 0.5143
+      },
+      "q2_s1|fp": {
+        "drivable": 0.5024,
+        "static": 0.447,
+        "moving": 0.3858
+      },
+      "q2_s2|sa": {
+        "drivable": 0.5323,
+        "static": 0.5216,
+        "moving": 0.4878
+      },
+      "q2_s2|fp": {
+        "drivable": 0.49,
+        "static": 0.4749,
+        "moving": 0.336
+      }
+    }
+  }
+}

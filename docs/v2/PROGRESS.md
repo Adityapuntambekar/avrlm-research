@@ -316,3 +316,17 @@ Energy, seed 0, 10 scans, membrane in SRAM / in register (results/a4/energy_part
 | 8-bit, weight reuse 1/64 | 0.921 / 0.432 | 0.871 / 0.382 | 0.243 |
 Reading: the penalty removes 29% of test spikes and about 19-22% of energy without weight reuse, for 0.006 mIoU and 0.020 dynamic IoU on this seed. It brings the SNN level with the 2-bit ANN on energy only without weight reuse; with reuse 1/64 the 2-bit ANN stays clearly cheaper, and it is also more accurate (0.648 over 3 seeds). The framing decision (novelty on the map side) stands. One seed: do not quote as a 3-seed result.
 Correction: foveation "86%" of the refine-all height gain (semantic, budget 0.1, kd model) is 87.3% from the unrounded values in results/a6/foveation.json.
+
+### 2026-12-23 — A6.1b result: VERDICT "network-guided" (rule fixed beforehand in 92574e8)
+Source: results/a6/foveation_spikes.json (test, 100 scans, T=1). Layer chosen on validation: last SA block (score 0.193 vs 0.006 for last FP; results/a6/spike_source_val.json). The runs reproduce the saved evaluations (labels and predictions 100% identical).
+G = share of the refine-all moving-object height gain recovered, mean +- std over 3 seeds:
+| policy | SNN, B=0.1 | SNN, B=0.2 | 2-bit ANN, B=0.1 | 2-bit ANN, B=0.2 |
+|---|---|---|---|---|
+| semantic (labels + confidence) | 0.882 +- 0.008 | 0.930 +- 0.016 | 0.847 +- 0.020 | 0.917 +- 0.010 |
+| uncertainty | 0.714 +- 0.041 | 0.834 +- 0.019 | 0.653 +- 0.004 | 0.796 +- 0.021 |
+| nearest | 0.338 | 0.449 | 0.338 | 0.449 |
+| random | 0.089 +- 0.015 | 0.220 +- 0.042 | 0.111 +- 0.028 | 0.174 +- 0.025 |
+| spike / activation density | 0.068 +- 0.021 | 0.143 +- 0.020 | 0.083 +- 0.033 | 0.140 +- 0.035 |
+Rule: spike_density needed to be within 0.10 of semantic and at least 0.10 above nearest. It fails both, at both budgets, and is no better than random. So the claim is "network-guided", not "spike-driven" or "activation-guided". The 3-seed semantic result (0.88 at budget 0.1) confirms A6.1 and holds for both networks.
+Why (post-hoc check, not used for any choice; results/a6/spike_by_class.json): within 10 m, moving points get the lowest mean spike count of the three classes in every network, layer and split checked. High spike density marks static structure, not movers. Ranking by FEWEST spikes would be a new, post-hoc policy: not run, not to be claimed without a fresh pre-registered test.
+Title and SPEC/CLAUDE.md wording not changed yet: waiting for Aditya and Cowork.
