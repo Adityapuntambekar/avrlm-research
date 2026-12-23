@@ -2394,6 +2394,6 @@
   "notes": [
     "Energy by part, two membrane accountings, every weight-reuse level, 3 seeds (T=1). No training.\n\n    python scripts/a4_energy_parts.py [--q2 q2_s0=runs/a4q2_pointnet2_q2_s0/best.pt:0 ...]\n                                      [--snn-extra rp=runs/.../best.pt:0 ...]\nFor each seed k in 0, 1, 2: the final SNN (runs/a4kd_w05_t2_pointnet2_snn_s<k>/best.pt, 3 spike\nlevels) against the twin of the same seed (runs/a4quick_pointnet2_ann_s<k>/best.pt). Extra models are\nname=checkpoint:seed (compared with that seed's twin). All in the split (exact) structure, on the 10\nenergy scans of results/a4/energy_compare.json, fp32 weights, TF32 off, 32-bit and 8-bit pricing.\n- membrane \"sram\" (default, conservative): one 32-bit membrane read + write per neuron per step;\n  membrane \"register\": at T=1 the membrane is reset every frame and used once, so no SRAM traffic.\n- twin zero-skip = only its ops with a non-zero input (x MAC + weight read) + parameter-free blend.\n- 2-bit ANN (--q2): priced like spike counts, a value c costs c accumulates and c weight reads\n  (zero-skipping, as the meter counts it); \"dense\" = a weight read for every op, zero or not, with\n  the same accumulates. No neurons, no membrane.\nWrites results/a4/energy_parts.json."
   ],
-  "minutes": 1.7799274682998658,
-  "created": "2026-12-22 21:37:47"
+  "minutes": 1.9297510147094727,
+  "created": "2026-12-23 12:24:19"
 }
