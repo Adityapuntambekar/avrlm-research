@@ -66,8 +66,9 @@ def lookup(table_keys, values, query, fill):
     return out, hit
 
 
-def parent_scores(xyz, pred, conf, conf_thr=0.7):
-    """Per occupied near-zone parent cell: the signals a policy can use (no ground truth)."""
+def parent_scores(xyz, pred, conf, conf_thr=0.7, spikes=None):
+    """Per occupied near-zone parent cell: the signals a policy can use (no ground truth).
+    spikes (optional): one spike count per point (mean over neurons), averaged over the cell's points."""
     ij = parent_ij(xyz[:, :2])
     near = near_parent_mask(ij)
     k = _key(ij[near])
@@ -77,7 +78,10 @@ def parent_scores(xyz, pred, conf, conf_thr=0.7):
     unc = np.bincount(inv, weights=(conf[near] < conf_thr), minlength=len(uk))
     cx = np.bincount(inv, weights=xyz[near, 0], minlength=len(uk)) / n
     cy = np.bincount(inv, weights=xyz[near, 1], minlength=len(uk)) / n
-    return uk, {"n": n, "dyn": dyn, "unc": unc, "dist": np.hypot(cx, cy)}
+    sig = {"n": n, "dyn": dyn, "unc": unc, "dist": np.hypot(cx, cy)}
+    if spikes is not None:
+        sig["spk"] = np.bincount(inv, weights=spikes[near], minlength=len(uk)) / n
+    return uk, sig
 
 
 def choose(uk, sig, policy, budget, rng=None, oracle_dyn=None):
@@ -97,6 +101,8 @@ def choose(uk, sig, policy, budget, rng=None, oracle_dyn=None):
         order = np.lexsort((-sig["n"], -sig["unc"], -sig["dyn"]))
     elif policy == "uncertainty":
         order = np.lexsort((-sig["n"], -sig["unc"]))
+    elif policy == "spike_density":     # SPEC A6: highest mean spike count first, then more points
+        order = np.lexsort((-sig["n"], -sig["spk"]))
     elif policy == "oracle":            # upper bound: true moving points (not available at run time)
         order = np.lexsort((-sig["n"], -oracle_dyn))
     else:
