@@ -1,0 +1,453 @@
+{
+  "split": "test",
+  "G": {
+    "nearest": {
+      "0.05": 0.2698993925508554,
+      "0.1": 0.33845628335282635,
+      "0.2": 0.4493707947994574,
+      "0.5": 0.7275903740327451
+    },
+    "max_height": {
+      "0.05": 0.22144187471334958,
+      "0.1": 0.45751900008291463,
+      "0.2": 0.6986178053571845,
+      "0.5": 0.9857177437662078
+    },
+    "height_range": {
+      "0.05": 0.37909870945214147,
+      "0.1": 0.5940866387891898,
+      "0.2": 0.8776059028751708,
+      "0.5": 0.9997679134689752
+    },
+    "point_count": {
+      "0.05": 0.5659401478104134,
+      "0.1": 0.7538649322687878,
+      "0.2": 0.8822198282515578,
+      "0.5": 0.9762900311806283
+    },
+    "mean_intensity": {
+      "0.05": 0.1906772089432302,
+      "0.1": 0.39921444685293417,
+      "0.2": 0.5858907357275763,
+      "0.5": 0.8556161777116333
+    }
+  },
+  "sa1_3seed_mean": {
+    "snn": {
+      "0.1": 0.49632336722898424,
+      "0.2": 0.7549533808469574
+    },
+    "q2": {
+      "0.1": 0.5042808652447355,
+      "0.2": 0.7730960011012341
+    }
+  },
+  "best_control": "point_count",
+  "verdict": {
+    "snn": "a hand-written rule does better than first-block activity",
+    "q2": "a hand-written rule does better than first-block activity"
+  },
+  "results": {
+    "nearest": {
+      "0.0": {
+        "label_accuracy": 0.8955981262005909,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.796642821098875,
+        "iou_static": 0.8445067098110377,
+        "iou_dynamic": 0.31368445988629184,
+        "cell_miou": 0.6516113302654015,
+        "height_mae_obstacle_m": 0.5559634098553694,
+        "height_mae_dynamic_m": 0.3739304589161229,
+        "cells_per_scan": 4869.99,
+        "fine_cells_per_scan": 0.0,
+        "parents_refined_per_scan": 0.0
+      },
+      "0.05": {
+        "label_accuracy": 0.8955580020162403,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7966534872123673,
+        "iou_static": 0.8444481725306893,
+        "iou_dynamic": 0.3127638587492602,
+        "cell_miou": 0.6512885061641056,
+        "height_mae_obstacle_m": 0.5511227611521144,
+        "height_mae_dynamic_m": 0.35841393218317846,
+        "cells_per_scan": 4994.28,
+        "fine_cells_per_scan": 124.29,
+        "parents_refined_per_scan": 23.78
+      },
+      "0.1": {
+        "label_accuracy": 0.8955467170893917,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7966839218293639,
+        "iou_static": 0.8444180911886925,
+        "iou_dynamic": 0.31201389711398003,
+        "cell_miou": 0.6510386367106789,
+        "height_mae_obstacle_m": 0.542971204066324,
+        "height_mae_dynamic_m": 0.3544725938244569,
+        "cells_per_scan": 5134.7,
+        "fine_cells_per_scan": 264.71,
+        "parents_refined_per_scan": 47.62
+      },
+      "0.2": {
+        "label_accuracy": 0.8955417015663478,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7967975068635453,
+        "iou_static": 0.8443778914706558,
+        "iou_dynamic": 0.31164221486038807,
+        "cell_miou": 0.6509392043981964,
+        "height_mae_obstacle_m": 0.5261957073420059,
+        "height_mae_dynamic_m": 0.3480961141826628,
+        "cells_per_scan": 5390.32,
+        "fine_cells_per_scan": 520.33,
+        "parents_refined_per_scan": 95.11
+      },
+      "0.5": {
+        "label_accuracy": 0.8961448182123672,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7985303850023296,
+        "iou_static": 0.8450523145824486,
+        "iou_dynamic": 0.31022386883178305,
+        "cell_miou": 0.6512688561388538,
+        "height_mae_obstacle_m": 0.4900271038123039,
+        "height_mae_dynamic_m": 0.33210125958887765,
+        "cells_per_scan": 6025.52,
+        "fine_cells_per_scan": 1155.53,
+        "parents_refined_per_scan": 237.76
+      },
+      "1.0": {
+        "label_accuracy": 0.8976808221445374,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.8024169381494075,
+        "iou_static": 0.8469093322857258,
+        "iou_dynamic": 0.3096430684283179,
+        "cell_miou": 0.6529897796211505,
+        "height_mae_obstacle_m": 0.437050720017732,
+        "height_mae_dynamic_m": 0.3164404194377244,
+        "cells_per_scan": 6980.29,
+        "fine_cells_per_scan": 2110.3,
+        "parents_refined_per_scan": 475.6
+      }
+    },
+    "max_height": {
+      "0.0": {
+        "label_accuracy": 0.8955981262005909,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.796642821098875,
+        "iou_static": 0.8445067098110377,
+        "iou_dynamic": 0.31368445988629184,
+        "cell_miou": 0.6516113302654015,
+        "height_mae_obstacle_m": 0.5559634098553694,
+        "height_mae_dynamic_m": 0.3739304589161229,
+        "cells_per_scan": 4869.99,
+        "fine_cells_per_scan": 0.0,
+        "parents_refined_per_scan": 0.0
+      },
+      "0.05": {
+        "label_accuracy": 0.8959191196753954,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7974714349309987,
+        "iou_static": 0.8448798464195101,
+        "iou_dynamic": 0.3129004192043028,
+        "cell_miou": 0.6517505668516038,
+        "height_mae_obstacle_m": 0.5302039206570832,
+        "height_mae_dynamic_m": 0.36119975679668187,
+        "cells_per_scan": 5083.34,
+        "fine_cells_per_scan": 213.35,
+        "parents_refined_per_scan": 23.78
+      },
+      "0.1": {
+        "label_accuracy": 0.8961636264237816,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7982864587506641,
+        "iou_static": 0.8451481517228067,
+        "iou_dynamic": 0.3115744580026063,
+        "cell_miou": 0.6516696894920256,
+        "height_mae_obstacle_m": 0.5090492374462663,
+        "height_mae_dynamic_m": 0.34762767353923874,
+        "cells_per_scan": 5260.66,
+        "fine_cells_per_scan": 390.67,
+        "parents_refined_per_scan": 47.62
+      },
+      "0.2": {
+        "label_accuracy": 0.8967654891890401,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7999448066303261,
+        "iou_static": 0.8458995296854651,
+        "iou_dynamic": 0.30939880787905105,
+        "cell_miou": 0.6517477147316141,
+        "height_mae_obstacle_m": 0.47440130146318665,
+        "height_mae_dynamic_m": 0.33376689370582624,
+        "cells_per_scan": 5575.1,
+        "fine_cells_per_scan": 705.11,
+        "parents_refined_per_scan": 95.11
+      },
+      "0.5": {
+        "label_accuracy": 0.8976381901986649,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.8023202365312702,
+        "iou_static": 0.8468386160174207,
+        "iou_dynamic": 0.30961781427668983,
+        "cell_miou": 0.6529255556084602,
+        "height_mae_obstacle_m": 0.44030064184030715,
+        "height_mae_dynamic_m": 0.3172615069124457,
+        "cells_per_scan": 6323.61,
+        "fine_cells_per_scan": 1453.62,
+        "parents_refined_per_scan": 237.76
+      },
+      "1.0": {
+        "label_accuracy": 0.8976808221445374,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.8024169381494075,
+        "iou_static": 0.8469093322857258,
+        "iou_dynamic": 0.3096430684283179,
+        "cell_miou": 0.6529897796211505,
+        "height_mae_obstacle_m": 0.437050720017732,
+        "height_mae_dynamic_m": 0.3164404194377244,
+        "cells_per_scan": 6980.29,
+        "fine_cells_per_scan": 2110.3,
+        "parents_refined_per_scan": 475.6
+      }
+    },
+    "height_range": {
+      "0.0": {
+        "label_accuracy": 0.8955981262005909,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.796642821098875,
+        "iou_static": 0.8445067098110377,
+        "iou_dynamic": 0.31368445988629184,
+        "cell_miou": 0.6516113302654015,
+        "height_mae_obstacle_m": 0.5559634098553694,
+        "height_mae_dynamic_m": 0.3739304589161229,
+        "cells_per_scan": 4869.99,
+        "fine_cells_per_scan": 0.0,
+        "parents_refined_per_scan": 0.0
+      },
+      "0.05": {
+        "label_accuracy": 0.8960996785049729,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7980631149194745,
+        "iou_static": 0.8451157457454366,
+        "iou_dynamic": 0.31154468975867927,
+        "cell_miou": 0.6515745168078635,
+        "height_mae_obstacle_m": 0.5147163377032004,
+        "height_mae_dynamic_m": 0.3521360591435094,
+        "cells_per_scan": 5124.23,
+        "fine_cells_per_scan": 254.24,
+        "parents_refined_per_scan": 23.78
+      },
+      "0.1": {
+        "label_accuracy": 0.8966538938013151,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7996047935105433,
+        "iou_static": 0.8457137999586556,
+        "iou_dynamic": 0.3106746235624234,
+        "cell_miou": 0.6519977390105407,
+        "height_mae_obstacle_m": 0.4846792310893608,
+        "height_mae_dynamic_m": 0.3397763945985433,
+        "cells_per_scan": 5360.27,
+        "fine_cells_per_scan": 490.28,
+        "parents_refined_per_scan": 47.62
+      },
+      "0.2": {
+        "label_accuracy": 0.8974363153961511,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.8017239589358439,
+        "iou_static": 0.846618028026227,
+        "iou_dynamic": 0.30994983607852433,
+        "cell_miou": 0.6527639410135317,
+        "height_mae_obstacle_m": 0.45373697850811995,
+        "height_mae_dynamic_m": 0.32347686091335376,
+        "cells_per_scan": 5755.51,
+        "fine_cells_per_scan": 885.52,
+        "parents_refined_per_scan": 95.11
+      },
+      "0.5": {
+        "label_accuracy": 0.8979403754620551,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.8030427546185728,
+        "iou_static": 0.8472370117675303,
+        "iou_dynamic": 0.3096646942800789,
+        "cell_miou": 0.6533148202220607,
+        "height_mae_obstacle_m": 0.4372264288257314,
+        "height_mae_dynamic_m": 0.3164537621015554,
+        "cells_per_scan": 6492.65,
+        "fine_cells_per_scan": 1622.66,
+        "parents_refined_per_scan": 237.76
+      },
+      "1.0": {
+        "label_accuracy": 0.8976808221445374,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.8024169381494075,
+        "iou_static": 0.8469093322857258,
+        "iou_dynamic": 0.3096430684283179,
+        "cell_miou": 0.6529897796211505,
+        "height_mae_obstacle_m": 0.437050720017732,
+        "height_mae_dynamic_m": 0.3164404194377244,
+        "cells_per_scan": 6980.29,
+        "fine_cells_per_scan": 2110.3,
+        "parents_refined_per_scan": 475.6
+      }
+    },
+    "point_count": {
+      "0.0": {
+        "label_accuracy": 0.8955981262005909,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.796642821098875,
+        "iou_static": 0.8445067098110377,
+        "iou_dynamic": 0.31368445988629184,
+        "cell_miou": 0.6516113302654015,
+        "height_mae_obstacle_m": 0.5559634098553694,
+        "height_mae_dynamic_m": 0.3739304589161229,
+        "cells_per_scan": 4869.99,
+        "fine_cells_per_scan": 0.0,
+        "parents_refined_per_scan": 0.0
+      },
+      "0.05": {
+        "label_accuracy": 0.8956244576965708,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7972414569944746,
+        "iou_static": 0.8444616008183591,
+        "iou_dynamic": 0.3085282959215934,
+        "cell_miou": 0.6500771179114757,
+        "height_mae_obstacle_m": 0.5185193601991015,
+        "height_mae_dynamic_m": 0.34139453747609155,
+        "cells_per_scan": 5285.12,
+        "fine_cells_per_scan": 415.13,
+        "parents_refined_per_scan": 23.78
+      },
+      "0.1": {
+        "label_accuracy": 0.896015668493989,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7983730733568545,
+        "iou_static": 0.844836813196367,
+        "iou_dynamic": 0.3085653274280291,
+        "cell_miou": 0.6505917379937503,
+        "height_mae_obstacle_m": 0.49371940220545396,
+        "height_mae_dynamic_m": 0.33059073419861007,
+        "cells_per_scan": 5560.79,
+        "fine_cells_per_scan": 690.8,
+        "parents_refined_per_scan": 47.62
+      },
+      "0.2": {
+        "label_accuracy": 0.8966401011129446,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.800059227671168,
+        "iou_static": 0.8455455656829823,
+        "iou_dynamic": 0.3085190453611506,
+        "cell_miou": 0.6513746129051003,
+        "height_mae_obstacle_m": 0.4642666473963435,
+        "height_mae_dynamic_m": 0.3232116061613149,
+        "cells_per_scan": 5941.95,
+        "fine_cells_per_scan": 1071.96,
+        "parents_refined_per_scan": 95.11
+      },
+      "0.5": {
+        "label_accuracy": 0.8975416413800713,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.8021569510980411,
+        "iou_static": 0.8466829144590511,
+        "iou_dynamic": 0.30952380952380953,
+        "cell_miou": 0.6527878916936339,
+        "height_mae_obstacle_m": 0.4405291452845681,
+        "height_mae_dynamic_m": 0.31780350648118166,
+        "cells_per_scan": 6567.89,
+        "fine_cells_per_scan": 1697.9,
+        "parents_refined_per_scan": 237.76
+      },
+      "1.0": {
+        "label_accuracy": 0.8976808221445374,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.8024169381494075,
+        "iou_static": 0.8469093322857258,
+        "iou_dynamic": 0.3096430684283179,
+        "cell_miou": 0.6529897796211505,
+        "height_mae_obstacle_m": 0.437050720017732,
+        "height_mae_dynamic_m": 0.3164404194377244,
+        "cells_per_scan": 6980.29,
+        "fine_cells_per_scan": 2110.3,
+        "parents_refined_per_scan": 475.6
+      }
+    },
+    "mean_intensity": {
+      "0.0": {
+        "label_accuracy": 0.8955981262005909,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.796642821098875,
+        "iou_static": 0.8445067098110377,
+        "iou_dynamic": 0.31368445988629184,
+        "cell_miou": 0.6516113302654015,
+        "height_mae_obstacle_m": 0.5559634098553694,
+        "height_mae_dynamic_m": 0.3739304589161229,
+        "cells_per_scan": 4869.99,
+        "fine_cells_per_scan": 0.0,
+        "parents_refined_per_scan": 0.0
+      },
+      "0.05": {
+        "label_accuracy": 0.8956633280001605,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7970117180543518,
+        "iou_static": 0.8445378394381899,
+        "iou_dynamic": 0.31248027769012304,
+        "cell_miou": 0.6513432783942216,
+        "height_mae_obstacle_m": 0.549338137202008,
+        "height_mae_dynamic_m": 0.36296841864634577,
+        "cells_per_scan": 5022.06,
+        "fine_cells_per_scan": 152.07,
+        "parents_refined_per_scan": 23.78
+      },
+      "0.1": {
+        "label_accuracy": 0.8956507891925509,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7972347768799095,
+        "iou_static": 0.8444791216591568,
+        "iou_dynamic": 0.3098808302422855,
+        "cell_miou": 0.6505315762604507,
+        "height_mae_obstacle_m": 0.5394570548872487,
+        "height_mae_dynamic_m": 0.3509796046062007,
+        "cells_per_scan": 5200.8,
+        "fine_cells_per_scan": 330.81,
+        "parents_refined_per_scan": 47.62
+      },
+      "0.2": {
+        "label_accuracy": 0.8958564256373476,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.7979638874798658,
+        "iou_static": 0.8446819680230987,
+        "iou_dynamic": 0.3082780934343434,
+        "cell_miou": 0.6503079829791026,
+        "height_mae_obstacle_m": 0.5162854647637536,
+        "height_mae_dynamic_m": 0.3402475773891166,
+        "cells_per_scan": 5528.12,
+        "fine_cells_per_scan": 658.13,
+        "parents_refined_per_scan": 95.11
+      },
+      "0.5": {
+        "label_accuracy": 0.8966538938013151,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.8001144117280914,
+        "iou_static": 0.8455510895350119,
+        "iou_dynamic": 0.3083543903979785,
+        "cell_miou": 0.6513399638870272,
+        "height_mae_obstacle_m": 0.45506522724734316,
+        "height_mae_dynamic_m": 0.32474105108112467,
+        "cells_per_scan": 6290.43,
+        "fine_cells_per_scan": 1420.44,
+        "parents_refined_per_scan": 237.76
+      },
+      "1.0": {
+        "label_accuracy": 0.8976808221445374,
+        "coverage": 0.9601411936934767,
+        "iou_drivable": 0.8024169381494075,
+        "iou_static": 0.8469093322857258,
+        "iou_dynamic": 0.3096430684283179,
+        "cell_miou": 0.6529897796211505,
+        "height_mae_obstacle_m": 0.437050720017732,
+        "height_mae_dynamic_m": 0.3164404194377244,
+        "cells_per_scan": 6980.29,
+        "fine_cells_per_scan": 2110.3,
+        "parents_refined_per_scan": 475.6
+      }
+    }
+  },
+  "created": "2026-12-24 19:03:48"
+}

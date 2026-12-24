@@ -398,7 +398,7 @@ Open: a non-neural control (height, point count) for SA1 is needed before callin
 - Recipe: five stages per seed as on SemanticPOSS (twin, SNN from twin, 3 levels, distillation, 2-bit ANN), about 3.5-4 h per seed (scripts/a7_semkitti_seed.sh).
 
 ### 2026-12-24 — A7 step 2, `teach` (seed 0, validation only): GO, weight 1.0
-Source: results/a7/teach_val.json (T=1, 199 val scans; G at budgets 0.1 / 0.2). Rule: val mIoU within 0.01 of the unmodified SNN (0.6756) and spike density at least 10 points above nearest at both budgets.
+Source: results/a7/teach_val.json (T=1; mIoU on 199 val scans, G on every 5th of them; budgets 0.1 / 0.2). Rule: val mIoU within 0.01 of the unmodified SNN (0.6756) and spike density at least 10 points above nearest at both budgets.
 | attention loss weight | val mIoU | val dynamic IoU | G spike density | G semantic (same network) | passes |
 |---|---|---|---|---|---|
 | 0.1 | 0.6745 | 0.360 | 0.892 / 0.960 | 0.927 / 0.956 | yes |
@@ -409,3 +409,18 @@ Nearest: 0.251 / 0.336. The control shows that the loss, not the extra training,
 Limits: one seed, validation scans, last FP block only. The loss is trained with the true moving labels, so the spikes become a second supervised detector; this is not something spikes do by themselves. The 2-bit ANN needs the same loss before anything is said about spikes in particular.
 Run w0.3 hung (WinError 1455) while starting its test evaluation, after training had finished: best.pt (epoch 3) is complete, its results file was rebuilt from the log and marked "recovered", without test numbers. Cause fixed: training workers are now closed before the test evaluation (avrlm/train.py).
 Step 5 (controls, seeds, `teach-test` once) is now allowed, last in the order. No test number of these runs was read.
+
+### 2026-12-24 — A7 step 1, simple controls: a hand-written rule beats first-block activity
+Sources: results/a7/controls_val.json, results/a7/controls_test.json (test run once); network rows from results/a7/blocks_test.json. G on test, no network used for the controls:
+| ranking | 0.05 | 0.1 | 0.2 |
+|---|---|---|---|
+| semantic (SNN, 3 seeds) | 0.805 | 0.882 | 0.930 |
+| point count (best control on val) | 0.566 | 0.754 | 0.882 |
+| uncertainty (SNN, 3 seeds) | 0.598 | 0.714 | 0.834 |
+| height range | 0.379 | 0.594 | 0.878 |
+| SA1 activity (SNN, 3 seeds) | 0.308 | 0.496 | 0.755 |
+| max height | 0.221 | 0.458 | 0.699 |
+| mean intensity | 0.191 | 0.399 | 0.586 |
+| nearest | 0.270 | 0.338 | 0.449 |
+Rule (dated note): point count is at least 10 points above SA1 at both budgets, for the SNN (+25.8, +12.7) and the 2-bit ANN (+25.0, +10.9). Verdict: "a hand-written rule does better than first-block activity".
+Consequence for the main claim: "nearest" was a weak baseline. Against point count the semantic policy leads by 12.8 points at 0.1 and 4.8 at 0.2 on test; on val 0.778 / 0.914 for point count. Point count must be a baseline in the main table. No claim changed yet: Aditya and Cowork decide.
