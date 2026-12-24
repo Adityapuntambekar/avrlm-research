@@ -330,3 +330,12 @@ G = share of the refine-all moving-object height gain recovered, mean +- std ove
 Rule: spike_density needed to be within 0.10 of semantic and at least 0.10 above nearest. It fails both, at both budgets, and is no better than random. So the claim is "network-guided", not "spike-driven" or "activation-guided". The 3-seed semantic result (0.88 at budget 0.1) confirms A6.1 and holds for both networks.
 Why (post-hoc check, not used for any choice; results/a6/spike_by_class.json): within 10 m, moving points get the lowest mean spike count of the three classes in every network, layer and split checked. High spike density marks static structure, not movers. Ranking by FEWEST spikes would be a new, post-hoc policy: not run, not to be claimed without a fresh pre-registered test.
 Title and SPEC/CLAUDE.md wording not changed yet: waiting for Aditya and Cowork.
+
+### 2026-12-24 — Decisions from Aditya and Cowork
+- Venue: IJCNN 2027, submission deadline 31 January 2027, decision 15 March. Fallback: AICAS 2027 (13 April). Freeze date for results: 12 January.
+- Title is now "Where to Look Closer: Network-Guided Variable-Resolution 2.5D LiDAR Mapping for Energy-Constrained Ground Robots" (SPEC.md, CLAUDE.md). This is the outcome of the rule fixed in 92574e8 before any spike result (result: 590bdee).
+- The SNN and the 2-bit ANN are presented as two low-energy options under one accounting. Spike density is reported as a main, negative finding: at budget 0.1 "no better than random" (0.068 +- 0.021 vs 0.089 +- 0.015, results/a6/foveation_spikes.json), not "worse than random". No "fewest spikes first" policy.
+- Final SNN: without the firing penalty, because refinement depends on moving-object labels and weight 0.01 cost 0.020 dynamic IoU. This choice was made AFTER seeing the seed-0 test numbers (say so in the paper). Weight 0.01 is reported as a one-seed trade-off point.
+- Lens is phase A10. Lens and gated updates (A6.2) wait until after 31 January. A7 comes first.
+- IJCNN is double-blind: leave the AIT credit out of the submitted PDF; use the approved line in the final version.
+- BLOCKED: docs/v2/A7_PROTOCOL.md and scripts/a7_paper.py are not on mine/v2-research (head 590bdee) or anywhere on this PC. No A7 step has been run.

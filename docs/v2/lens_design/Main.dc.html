@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AVRLM Lens: map explorer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&amp;display=swap">
+<style>
+body{margin:0;background:#E9EEF2}
+a{color:#14233A}a:hover{color:#B0127A}
+.seg button{font:inherit;cursor:pointer}
+.seg button:focus-visible,.stop:focus-visible{outline:2px solid #B0127A;outline-offset:2px}
+input[type=range]{accent-color:#14233A;width:100%}
+</style>
+</helmet>
+<div style="min-height: 1060px; box-sizing: border-box; font-family: Archivo, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #14233A; background: #E9EEF2; display: flex; flex-direction: column">
+
+<header style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; padding: 22px 32px 18px; border-bottom: 1px solid #C5D0DB">
+<div style="display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 30px; font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em">AVRLM Lens</h1>
+<p style="margin: 0; font-size: 15px; color: #42566E">Where the map looks closer, and what it costs</p>
+</div>
+<div style="display: flex; gap: 22px; font-size: 13px; color: #42566E; flex-wrap: wrap; align-items: center">
+<nav aria-label="Views" style="display: flex; gap: 6px"><a href="Main.dc.html" aria-current="page" style="padding: 8px 14px; border-radius: 4px; background: #14233A; color: #F4F7F9; text-decoration: none; font-size: 14px">Map</a><a href="Lens3D.dc.html" style="padding: 8px 14px; border-radius: 4px; border: 1px solid #9FB0C2; color: #14233A; text-decoration: none; font-size: 14px">3D scan</a></nav>
+<span>SemanticPOSS, test sequence 02</span>
+<span>Replay of saved predictions, not live</span>
+</div>
+</header>
+
+<main style="display: flex; flex-wrap: wrap; flex: 1; min-height: 0">
+
+<section aria-label="Map" style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; padding: 24px 28px 20px 32px; gap: 14px">
+<div style="position: relative; flex: 1; min-height: 600px; background: #F4F7F9; border: 1px solid #C5D0DB; border-radius: 6px; overflow: hidden">
+<canvas ref="{{canvasRef}}" role="img" aria-label="Bird's-eye LiDAR map around the robot: coarse 50 cm cells everywhere, 5 cm detail only in cells the network picks" style="position: absolute; inset: 0; width: 100%; height: 100%"></canvas>
+<div style="position: absolute; left: 18px; bottom: 16px; display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; background: rgba(244,247,249,0.92); padding: 8px 12px; border-radius: 4px">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; background: #6E9C7F; display: inline-block"></span>Drivable</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; background: #4C6A8A; display: inline-block"></span>Static obstacle</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; background: #B0127A; display: inline-block"></span>Moving</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border: 1.5px solid #E08A00; display: inline-block; box-sizing: border-box"></span>Refined to 5 cm</span>
+</div>
+<div style="position: absolute; right: 18px; top: 16px; font-size: 12px; color: #42566E; text-align: right; line-height: 1.5">10 m ring: fine-detail zone<br>Grid: 50 cm cells</div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; font-size: 13px">
+<label for="scan" style="white-space: nowrap">Scan {{scanLabel}} of 500</label>
+<input id="scan" type="range" min="1" max="500" value="{{scan}}" onInput="{{onScan}}">
+</div>
+</section>
+
+<aside style="flex: 1 1 380px; max-width: 460px; min-width: 0; box-sizing: border-box; padding: 24px 32px 24px 8px; display: flex; flex-direction: column; gap: 26px">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Which cells get 5 cm detail</h2>
+<div class="seg" role="group" aria-label="Refinement policy" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{policies}}" as="p" hint-placeholder-count="5">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="{{p.style}}">{{p.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #42566E">{{policyNote}}</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Detail budget</h2>
+<span style="font-size: 14px">{{budgetLabel}} of near cells</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{budgets}}" as="b" hint-placeholder-count="5">
+<button type="button" class="stop" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="{{b.style}}">{{b.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; border-top: 1px solid #C5D0DB; padding-top: 20px">
+<div>
+<div style="font-size: 40px; font-weight: 800; font-stretch: 88%; line-height: 1">{{heightErr}}<span style="font-size: 18px; font-weight: 600"> cm</span></div>
+<div style="font-size: 13px; color: #42566E; margin-top: 6px; line-height: 1.4">height error on moving objects</div>
+</div>
+<div>
+<div style="font-size: 40px; font-weight: 800; font-stretch: 88%; line-height: 1">{{fineShare}}<span style="font-size: 18px; font-weight: 600">%</span></div>
+<div style="font-size: 13px; color: #42566E; margin-top: 6px; line-height: 1.4">of 5 cm cells stored, vs refining all</div>
+</div>
+<div style="grid-column: 1 / -1; font-size: 13px; line-height: 1.5; color: #14233A; background: #DCE4EB; padding: 10px 12px; border-radius: 4px">{{gainLine}}</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #C5D0DB; padding-top: 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Energy per scan, vs normal network</h2>
+<div class="seg" role="group" aria-label="Weight precision" style="display: flex; gap: 4px">
+<sc-for list="{{bits}}" as="t" hint-placeholder-count="2">
+<button type="button" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="{{t.style}}">{{t.label}}</button>
+</sc-for>
+</div>
+</div>
+<sc-for list="{{energy}}" as="e" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 112px minmax(0, 1fr) 52px; align-items: center; gap: 10px; font-size: 13px">
+<span>{{e.name}}</span>
+<span style="height: 14px; background: #D3DCE5; border-radius: 2px; position: relative"><span style="{{e.bar}}"></span></span>
+<span style="text-align: right; font-weight: 700">{{e.ratio}}</span>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #42566E">Accuracy (mIoU, 3 seeds): spiking 0.640 ± 0.010, 2-bit 0.648 ± 0.001, normal 0.651 ± 0.007. Energy from operation and memory counts (Horowitz 2014), not measured on a chip.</p>
+</div>
+
+<div style="display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px">
+<span style="border: 1px solid #9FB0C2; padding: 5px 10px; border-radius: 3px">Poses checked against AIT SLAMLab: 0.19–0.26 m</span>
+<span style="border: 1px solid #9FB0C2; padding: 5px 10px; border-radius: 3px">Gated updates: in progress</span>
+</div>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { policy: 'semantic', budget: 2, bits: 32, scan: 251 };
+    this.canvasRef = { current: null };
+    this.B = [0, 0.1, 0.2, 0.5, 1];
+    // results/a6/foveation.json, final SNN at T=1, 100 test scans: [height MAE moving cm, % of refine-all fine cells]
+    this.R = {
+      semantic:    [[37.4,0],[32.4,17.5],[32.0,33.2],[31.7,77.6],[31.6,100]],
+      uncertainty: [[37.4,0],[33.3,17.8],[32.5,33.3],[31.7,77.7],[31.6,100]],
+      nearest:     [[37.4,0],[35.4,12.6],[34.8,24.6],[33.2,54.8],[31.6,100]],
+      random:      [[37.4,0],[36.6,10.0],[36.7,20.2],[34.6,49.8],[31.6,100]]
+    };
+    this.scene = this.makeScene();
+  }
+  componentDidMount() { this.draw(); this.ro = new ResizeObserver(() => this.draw()); if (this.canvasRef.current) this.ro.observe(this.canvasRef.current); }
+  componentDidUpdate() { this.draw(); }
+  componentWillUnmount() { if (this.ro) this.ro.disconnect(); }
+  rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  makeScene() {
+    const r = this.rng(7), pts = [];
+    const add = (x, y, c) => pts.push([x, y, c]);
+    for (let i = 0; i < 9000; i++) { const x = (r() - 0.5) * 44, y = (r() - 0.5) * 7; add(x, y, 0); }
+    for (let i = 0; i < 2600; i++) { const x = (r() - 0.5) * 44; add(x, 4.2 + r() * 0.5, 1); add(x, -4.6 - r() * 0.5, 1); }
+    [[-12,-2.6],[-6,-2.7],[9,2.6],[15,2.5]].forEach(([cx, cy]) => { for (let i = 0; i < 260; i++) add(cx + (r() - 0.5) * 4.2, cy + (r() - 0.5) * 1.8, 1); });
+    [[-3,6.5],[6,-7],[13,7]].forEach(([cx, cy]) => { for (let i = 0; i < 180; i++) { const a = r() * 6.28, d = r() * 1.3; add(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 1); } });
+    this.movers = [[2.2,1.2],[-4.5,-0.6],[5.8,-1.6],[-1.4,3.1],[8.4,0.4]];
+    this.movers.forEach(([cx, cy]) => { for (let i = 0; i < 70; i++) add(cx + (r() - 0.5) * 0.55, cy + (r() - 0.5) * 0.55, 2); });
+    return pts;
+  }
+  chosenCells() {
+    const near = [];
+    for (let i = -20; i < 20; i++) for (let j = -20; j < 20; j++) { const cx = (i + 0.5) * 0.5, cy = (j + 0.5) * 0.5; if (Math.hypot(cx, cy) <= 10) near.push([i, j, Math.hypot(cx, cy)]); }
+    const occ = new Set(this.scene.map(([x, y]) => Math.floor(x / 0.5) + ',' + Math.floor(y / 0.5)));
+    const cells = near.filter(([i, j]) => occ.has(i + ',' + j));
+    const dyn = new Set(this.scene.filter(p => p[2] === 2).map(([x, y]) => Math.floor(x / 0.5) + ',' + Math.floor(y / 0.5)));
+    const edge = (i, j) => this.scene.some(([x, y, c]) => c === 1 && Math.floor(x / 0.5) === i && Math.floor(y / 0.5) === j);
+    const r = this.rng(11 + this.state.scan);
+    const score = {
+      semantic: ([i, j, d]) => (dyn.has(i + ',' + j) ? 100 : 0) + (edge(i, j) ? 10 : 0) - d * 0.1,
+      uncertainty: ([i, j, d]) => (edge(i, j) ? 50 : 0) + (dyn.has(i + ',' + j) ? 40 : 0) + r() * 5,
+      nearest: ([, , d]) => -d,
+      random: () => r()
+    }[this.state.policy];
+    const m = Math.round(this.B[this.state.budget] * cells.length);
+    return new Set(cells.map(c => [c, score(c)]).sort((a, b) => b[1] - a[1]).slice(0, m).map(([c]) => c[0] + ',' + c[1]));
+  }
+  draw() {
+    const cv = this.canvasRef.current; if (!cv) return;
+    const W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const s = Math.min(W, H) / 26, ox = W / 2, oy = H / 2, X = x => ox + x * s, Y = y => oy - y * s;
+    const col = ['#6E9C7F', '#4C6A8A', '#B0127A'];
+    const fine = this.chosenCells();
+    g.strokeStyle = 'rgba(159,176,194,0.35)'; g.lineWidth = 1;
+    for (let v = -26; v <= 26; v += 0.5) { g.beginPath(); g.moveTo(X(v), 0); g.lineTo(X(v), H); g.stroke(); g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(W, Y(v)); g.stroke(); }
+    const coarse = new Map();
+    this.scene.forEach(([x, y, c]) => { const k = Math.floor(x / 0.5) + ',' + Math.floor(y / 0.5); if (!fine.has(k)) { const o = coarse.get(k) || [0, 0, 0]; o[c]++; coarse.set(k, o); } });
+    coarse.forEach((o, k) => { const [i, j] = k.split(',').map(Number); const c = o.indexOf(Math.max(...o)); g.fillStyle = col[c]; g.globalAlpha = c === 0 ? 0.28 : 0.55; g.fillRect(X(i * 0.5) + 0.5, Y((j + 1) * 0.5) + 0.5, 0.5 * s - 1, 0.5 * s - 1); });
+    const fineMaj = new Map();
+    this.scene.forEach(([x, y, c]) => { const k = Math.floor(x / 0.5) + ',' + Math.floor(y / 0.5); if (fine.has(k)) { const o = fineMaj.get(k) || [0, 0, 0]; o[c]++; fineMaj.set(k, o); } });
+    fineMaj.forEach((o, k) => { const [i, j] = k.split(',').map(Number); const c = o.indexOf(Math.max(...o)); g.fillStyle = col[c]; g.globalAlpha = 0.14; g.fillRect(X(i * 0.5), Y((j + 1) * 0.5), 0.5 * s, 0.5 * s); });
+    g.globalAlpha = 1;
+    this.scene.forEach(([x, y, c]) => { const k = Math.floor(x / 0.5) + ',' + Math.floor(y / 0.5); if (fine.has(k)) { g.fillStyle = col[c]; const fx = Math.floor(x / 0.05) * 0.05, fy = Math.floor(y / 0.05) * 0.05; g.fillRect(X(fx), Y(fy + 0.05), Math.max(1.2, 0.05 * s), Math.max(1.2, 0.05 * s)); } });
+    g.strokeStyle = '#E08A00'; g.lineWidth = 1.6;
+    fine.forEach(k => { const [i, j] = k.split(',').map(Number); g.strokeRect(X(i * 0.5) + 0.8, Y((j + 1) * 0.5) + 0.8, 0.5 * s - 1.6, 0.5 * s - 1.6); });
+    g.setLineDash([6, 6]); g.strokeStyle = '#14233A'; g.lineWidth = 1.2; g.beginPath(); g.arc(ox, oy, 10 * s, 0, 6.2832); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#14233A'; g.beginPath(); g.moveTo(ox + 10, oy); g.lineTo(ox - 7, oy - 7); g.lineTo(ox - 7, oy + 7); g.closePath(); g.fill();
+  }
+  renderVals() {
+    const st = this.state, row = this.R[st.policy][st.budget];
+    const gain = (37.4 - row[0]) / (37.4 - 31.6) * 100;
+    const btn = (on) => 'padding: 10px 12px; min-height: 44px; border-radius: 4px; font-size: 14px; text-align: left; border: 1px solid ' + (on ? '#14233A' : '#9FB0C2') + '; background: ' + (on ? '#14233A' : 'transparent') + '; color: ' + (on ? '#F4F7F9' : '#14233A');
+    const P = [['semantic', 'Moving + unsure'], ['uncertainty', 'Unsure only'], ['nearest', 'Nearest first'], ['random', 'Random']];
+    const notes = {
+      semantic: 'Cells where the network sees moving points come first, then cells it is unsure about.',
+      uncertainty: 'Cells where the network is least confident come first.',
+      nearest: 'Cells closest to the robot come first. The usual fixed rule.',
+      random: 'Cells picked at random: the baseline any rule must beat.'
+    };
+    const E = st.bits === 32 ? [['Spiking (ours)', 0.39], ['2-bit network', 0.31], ['Normal network', 1.0]] : [['Spiking (ours)', 0.65], ['2-bit network', 0.44], ['Normal network', 1.0]];
+    return {
+      canvasRef: this.canvasRef, scan: st.scan, scanLabel: String(st.scan),
+      onScan: (e) => this.setState({ scan: Number(e.target.value) }),
+      policies: P.map(([id, label]) => ({ label, pressed: String(st.policy === id), style: btn(st.policy === id), pick: () => this.setState({ policy: id }) }))
+        .concat([{ label: 'Spike density (running)', pressed: 'false', style: btn(false) + '; opacity: 0.5; cursor: not-allowed', pick: () => {} }]),
+      policyNote: notes[st.policy],
+      budgets: this.B.map((b, i) => ({ label: Math.round(b * 100) + '%', pressed: String(st.budget === i), style: btn(st.budget === i) + '; text-align: center; padding: 10px 0', pick: () => this.setState({ budget: i }) })),
+      budgetLabel: Math.round(this.B[st.budget] * 100) + '%',
+      heightErr: row[0].toFixed(1), fineShare: Math.round(row[1]),
+      gainLine: st.budget === 0 ? 'No 5 cm detail: every near cell stays at 50 cm.' : st.budget === 4 ? 'Every near cell refined: the original AVRLM design.' : 'Recovers ' + Math.round(gain) + '% of the full-detail improvement on moving objects.',
+      bits: [32, 8].map(b => ({ label: b + '-bit', pressed: String(st.bits === b), style: btn(st.bits === b) + '; min-height: 36px; padding: 6px 10px; font-size: 13px', pick: () => this.setState({ bits: b }) })),
+      energy: E.map(([name, v]) => ({ name, ratio: v.toFixed(2) + '×', bar: 'position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; width: ' + (v * 100) + '%; background: ' + (name.startsWith('Spiking') ? '#B0127A' : '#4C6A8A') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

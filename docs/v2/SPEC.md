@@ -1,6 +1,6 @@
 # AVRLM v2 — Build Spec (Paper A)
 
-**Paper:** *Where to Look Closer: Spike-Driven Variable-Resolution 2.5D LiDAR Mapping for Energy-Constrained Ground Robots*
+**Paper:** *Where to Look Closer: Network-Guided Variable-Resolution 2.5D LiDAR Mapping for Energy-Constrained Ground Robots*
 **Core claims the code must be able to support (or refute — report honestly either way):**
 
 - **C1** A neighbourhood-aware spiking point network (Spiking PointNet++-style set abstraction) segments LiDAR points into *drivable / static obstacle / dynamic* within a few mIoU points of a matched ANN twin.
@@ -170,3 +170,14 @@ Upgrade the existing PyQt desktop app (`avrlm_radar_app.py` via `engine_adapter.
 5. **Patrol API for Sentinel Command:** `avrlm/patrol_server.py` — FastAPI + WebSocket at `ws://localhost:8765/patrol` streaming JSON frames `{t, pose, cells:[{x,y,res,elev,cls}], objects:[...], energy:{...}, mode:"REAL|SYNTHETIC"}` at ≤10 Hz, and `POST /dispatch {lat, lon, alert_id}` which starts a replay/scenario and tags frames with the alert id. Sentinel Command (separate repo) renders this.
 
 Acceptance: app runs from a clean venv with `README` instructions; patrol server passes `tests/v2/test_patrol_api.py` (schema + rate).
+
+## A10 — AVRLM Lens (reviewer demo app; after 31 January 2027)
+
+Design reference: `docs/v2/lens_design/README.md` and its screenshots; full brief: `docs/v2/lens_design/PROMPT_for_Claude_Code.md`. A9 stays as it is. Do not build before 31 January 2027. Changes to the brief approved on 2026-12-24:
+1. Detail gain: show the 3-seed 88% (results/a6/foveation_spikes.json), not 86%.
+2. The Spike density button shows its measured result, not "running"; the header says "network-guided".
+3. Time trails: also export the moving people's points and centroids from all 500 scans (the 100 replay scans are 0.5 s apart).
+4. Spike colours: continuous scale labelled "average spikes per neuron" (real per-point values are averages over neurons).
+5. Scan counter "of 100" on both screens.
+6. Random policy: use the 3-seed run in results/a6/foveation_spikes.json (random seed fixed in scripts/a6_spikes.py).
+AIT credit in the About panel: the approved line in PROGRESS (2026-12-23).

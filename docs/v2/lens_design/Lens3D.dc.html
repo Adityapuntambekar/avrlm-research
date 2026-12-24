@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AVRLM Lens: 3D scan view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&amp;display=swap">
+<style>
+body{margin:0;background:#04070B}
+.hud button,.bar button{font:inherit;cursor:pointer}
+.hud button:focus-visible,.bar button:focus-visible,.bar input:focus-visible{outline:2px solid #FFB347;outline-offset:2px}
+.bar input[type=range]{accent-color:#FFB347}
+</style>
+</helmet>
+<div style="position: relative; min-height: 900px; height: 900px; overflow: hidden; background: #04070B; font-family: Archivo, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #DDE6F0">
+<canvas ref="{{canvasRef}}" onPointerDown="{{onDown}}" onPointerMove="{{onMove}}" onPointerUp="{{onUp}}" onPointerLeave="{{onUp}}" role="img" aria-label="{{canvasLabel}}" style="position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none"></canvas>
+
+<header style="position: absolute; left: 32px; top: 26px; max-width: 560px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em; color: #F2F6FA">AVRLM Lens</h1>
+<nav aria-label="Views" style="display: flex; gap: 6px; margin-top: 12px"><a href="Main.dc.html" style="padding: 8px 14px; border-radius: 5px; border: 1px solid #2A3A4C; color: #C3CFDB; text-decoration: none; font-size: 14px">Map</a><a href="Lens3D.dc.html" aria-current="page" style="padding: 8px 14px; border-radius: 5px; border: 1px solid #FFB347; background: rgba(255,179,71,0.14); color: #FFD9A6; text-decoration: none; font-size: 14px">3D scan</a></nav>
+<p style="margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: #A9B8C8">{{intro}}</p>
+</header>
+
+<div class="hud" style="position: absolute; right: 28px; top: 26px; width: 300px; display: flex; flex-direction: column; gap: 14px; background: rgba(10,16,24,0.82); border: 1px solid #1E2A38; border-radius: 8px; padding: 18px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: #A9B8C8">Show</span>
+<div role="group" aria-label="Show" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{views}}" as="v" hint-placeholder-count="2">
+<button type="button" onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" style="{{v.style}}">{{v.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: #A9B8C8">Camera</span>
+<div role="group" aria-label="Camera" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{cams}}" as="cm" hint-placeholder-count="3">
+<button type="button" onClick="{{cm.pick}}" aria-pressed="{{cm.pressed}}" style="{{cm.style}}">{{cm.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: #A9B8C8">Colour points by</span>
+<div role="group" aria-label="Colour points by" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{colorModes}}" as="m" hint-placeholder-count="4">
+<button type="button" onClick="{{m.pick}}" aria-pressed="{{m.pressed}}" style="{{m.style}}">{{m.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="{{toggleRow}}">
+<button type="button" onClick="{{toggleFine}}" aria-pressed="{{fineOn}}" style="{{fineStyle}}">5 cm detail</button>
+<button type="button" onClick="{{toggleTrails}}" aria-pressed="{{trailsOn}}" style="{{trailsStyle}}">Time trails</button>
+<button type="button" onClick="{{toggleOrbit}}" aria-pressed="{{orbitOn}}" style="{{orbitStyle}}">{{orbitLabel}}</button>
+</div>
+<p ref="{{liveRef}}" aria-live="off" style="{{liveStyle}}">Near the robot now: no cells refined</p>
+<div style="border-top: 1px solid #1E2A38; padding-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div><div style="font-size: 28px; font-weight: 800; font-stretch: 88%; color: #FFB347">18%</div><div style="font-size: 12px; line-height: 1.4; color: #A9B8C8">of 5 cm cells stored</div></div>
+<div><div style="font-size: 28px; font-weight: 800; font-stretch: 88%; color: #FFB347">86%</div><div style="font-size: 12px; line-height: 1.4; color: #A9B8C8">of the detail gain on moving objects</div></div>
+<div><div style="font-size: 28px; font-weight: 800; font-stretch: 88%; color: #F2F6FA">0.39×</div><div style="font-size: 12px; line-height: 1.4; color: #A9B8C8">network energy vs a normal network, 32-bit</div></div>
+<div><div style="font-size: 28px; font-weight: 800; font-stretch: 88%; color: #F2F6FA">0.640</div><div style="font-size: 12px; line-height: 1.4; color: #A9B8C8">mIoU, 3 seeds (normal network 0.651)</div></div>
+</div>
+<p style="margin: 0; font-size: 11.5px; line-height: 1.5; color: #8496A9">{{note}}</p>
+</div>
+
+<div style="{{legendStyle}}">
+<span style="display: flex; align-items: center; gap: 8px"><span style="{{legendGrad}}"></span>{{legendText}}</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FF4FB8"></span>Moving person</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border: 1.5px solid #FFB347; box-sizing: border-box"></span>Looked closer (5 cm)</span>
+<span style="{{blockKeyStyle}}"><span style="width: 10px; height: 10px; background: #6F8BA8; opacity: 0.8"></span>50 cm map built so far</span>
+<span style="{{trailKeyStyle}}"><span style="width: 4px; height: 14px; border-radius: 2px; background: linear-gradient(0deg,#FF4FB8,rgba(255,79,184,0.15))"></span>Trail: higher means earlier, up to 2.5 s back</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 3px; background: #FFD23F"></span>Robot path</span>
+<span style="color: #8496A9">Illustrative scene: the app plots real SemanticPOSS scans</span>
+</div>
+
+<div class="bar" style="{{barStyle}}">
+<button type="button" onClick="{{togglePlay}}" aria-label="{{playAria}}" style="{{playStyle}}">{{playLabel}}</button>
+<div role="group" aria-label="Replay speed" style="display: flex; gap: 4px">
+<sc-for list="{{speeds}}" as="sp" hint-placeholder-count="3">
+<button type="button" onClick="{{sp.pick}}" aria-pressed="{{sp.pressed}}" style="{{sp.style}}">{{sp.label}}</button>
+</sc-for>
+</div>
+<input type="range" min="0" max="299" step="1" ref="{{sliderRef}}" onInput="{{onScrub}}" onChange="{{onScrub}}" aria-label="Scan number" style="flex: 1; min-width: 120px; height: 24px">
+<span ref="{{scanRef}}" style="min-width: 118px; font-size: 13.5px; color: #C3CFDB">Scan 1 of 300</span>
+<span style="padding: 5px 9px; border: 1px solid #E5707A; color: #F2A1A8; border-radius: 4px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em">SIMULATED</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { view: 'replay', color: 'height', fine: true, orbit: true, playing: true, speed: 1, cam: 'orbit', trails: true };
+    this.canvasRef = { current: null }; this.sliderRef = { current: null }; this.scanRef = { current: null }; this.liveRef = { current: null };
+    this.yawT = 2.55; this.pitchT = 0.5; this.drag = null;
+    this.C = { yaw: 2.55, pitch: 0.5, D: 36, tx: 0, ty: 0, oyF: 0.56 }; this.raf = 0;
+    this.NS = 300; this.s = 0; this.sPrev = 0; this.sweep = 0; this.lastT = null;
+    this.fineMap = new Map(); this.shownScan = -1; this.shownLive = '';
+    this.SPK = ['#1A2836', '#3D7BFF', '#B06BFF', '#FFF4E0'];
+    this.buildScene(); this.buildReplay();
+  }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.onMq = () => this.loop();
+    this.mq.addEventListener('change', this.onMq);
+    this.ro = new ResizeObserver(() => this.draw());
+    if (this.canvasRef.current) this.ro.observe(this.canvasRef.current);
+    if (this.mq.matches) this.setState({ playing: false });
+    this.loop();
+  }
+  componentDidUpdate() { this.draw(); this.loop(); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); this.raf = 0; if (this.ro) this.ro.disconnect(); if (this.mq) this.mq.removeEventListener('change', this.onMq); }
+  reduced() { return !!(this.mq && this.mq.matches); }
+  loop() {
+    if (this.raf) return;
+    const step = (ts) => {
+      const st = this.state, replay = st.view === 'replay', reduce = this.reduced();
+      const dt = this.lastT == null ? 0 : Math.min(0.05, (ts - this.lastT) / 1000); this.lastT = ts;
+      const spin = st.cam === 'orbit' && st.orbit && !reduce && !this.drag;
+      const play = replay && st.playing;
+      if (spin) this.yawT += replay ? 0.0007 : 0.0016;
+      if (play) {
+        this.s += dt * 10 * st.speed;
+        if (this.s >= this.NS) { this.s = 0; this.fineMap.clear(); }
+        this.sweep += dt * st.speed * 5.2;
+      }
+      const easing = this.draw();
+      if (spin || play || easing || this.drag) this.raf = requestAnimationFrame(step);
+      else { this.raf = 0; this.lastT = null; }
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+  // Camera: Orbit (drag or auto-turn), Chase (behind the robot), Top-down. Eases between them.
+  camera(rx, ry, hd) {
+    const st = this.state, replay = st.view === 'replay';
+    let t;
+    if (st.cam === 'chase') t = { yaw: hd + Math.PI, pitch: 0.3, D: 21, tx: rx + Math.cos(hd) * 7, ty: ry + Math.sin(hd) * 7, oyF: 0.6 };
+    else if (st.cam === 'top') t = { yaw: -Math.PI / 2, pitch: 1.45, D: 64, tx: rx, ty: ry, oyF: 0.5 };
+    else t = { yaw: this.yawT, pitch: this.pitchT, D: replay ? 36 : 34, tx: rx, ty: ry, oyF: 0.56 };
+    const C = this.C, k = this.reduced() || this.drag ? 1 : 0.09;
+    let dy = (t.yaw - C.yaw) % 6.2832; if (dy > Math.PI) dy -= 6.2832; if (dy < -Math.PI) dy += 6.2832;
+    C.yaw += dy * k; C.pitch += (t.pitch - C.pitch) * k; C.D += (t.D - C.D) * k; C.tx += (t.tx - C.tx) * k; C.ty += (t.ty - C.ty) * k; C.oyF += (t.oyF - C.oyF) * k;
+    return Math.abs(dy) > 0.002 || Math.abs(t.pitch - C.pitch) > 0.002 || Math.abs(t.D - C.D) > 0.05 || Math.abs(t.tx - C.tx) > 0.02 || Math.abs(t.ty - C.ty) > 0.02;
+  }
+  // A true look-at camera: camera sits above and behind the target, z is up, no mirroring.
+  makeProj(W, H) {
+    const C = this.C, cs = Math.cos(C.yaw), sn = Math.sin(C.yaw), cp = Math.cos(C.pitch), sp = Math.sin(C.pitch);
+    const f = Math.min(W, H) * 1.05, ox = W * 0.44, oy = H * C.oyF, D = C.D, tx = C.tx, ty = C.ty;
+    return (x, y, z) => { x -= tx; y -= ty; const a = x * cs + y * sn; const X = -x * sn + y * cs, Y = -sp * a + z * cp, d = D - cp * a - z * sp; if (d < 1) return null; return [ox + X * f / d, oy - Y * f / d, d]; };
+  }
+  hs(a, b) { let x = (Math.imul(a, 374761393) + Math.imul(b, 668265263)) | 0; x = Math.imul(x ^ (x >>> 13), 1274126177); x ^= x >>> 16; return (x >>> 0) / 4294967296; }
+  // SIMULATED spike count (0-3 per timestep): fires more where the network is unsure.
+  spikeN(i, fi, c) { const rate = Math.min(1, Math.max(0, (0.97 - c) * 1.7)); if (this.hs(i, fi) >= rate) return 0; return Math.min(3, 1 + Math.floor(this.hs(i + 7777, fi) * 3 * Math.min(1, rate + 0.2))); }
+  rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  buildScene() {
+    const r = this.rng(3), r2 = this.rng(11), P = [];
+    const add = (x, y, z, k, c) => P.push([x, y, z, k, c]);
+    for (let ring = 0; ring < 34; ring++) {
+      const rad = 2.2 * Math.pow(1.105, ring) + ring * 0.4, n = Math.round(260 + rad * 18);
+      for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + r() * 0.004; const x = Math.cos(a) * rad, y = Math.sin(a) * rad; if (Math.abs(y) < 11.5 || Math.abs(x) < 4) add(x, y, (r() - 0.5) * 0.04, 0, 0.93 + r2() * 0.05); }
+    }
+    for (let i = 0; i < 9000; i++) { const x = (r() - 0.5) * 70, z = r() * r() * 7; add(x, 12 + r() * 0.3, z, 1, 0.88 + r2() * 0.08); add(x * 0.9, -12 - r() * 0.3, z * 0.9, 1, 0.88 + r2() * 0.08); }
+    [[-14,6],[-3,8],[8,-8],[18,7],[-20,-7]].forEach(([cx, cy]) => { for (let i = 0; i < 600; i++) { const a = r() * 6.28, h = r(); const rr = h < 0.45 ? 0.25 : 1.6 * Math.sqrt(r()); add(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, h < 0.45 ? h * 6 : 2.7 + r() * 2.4, 1, h < 0.45 ? 0.72 + r2() * 0.08 : 0.82 + r2() * 0.08); } });
+    [[-9,-4.5],[-2.5,-4.6],[11,4.6],[16.5,4.5]].forEach(([cx, cy]) => { for (let i = 0; i < 450; i++) { const u = r(), v = r(); const edge = Math.abs(u - 0.5) >= 0.42; add(cx + (u - 0.5) * 4.2, cy + (v - 0.5) * 1.8, Math.min(1.5, 0.3 + r() * 1.3) * (edge ? 0.6 : 1), 1, edge ? 0.58 + r2() * 0.08 : 0.84 + r2() * 0.08); } });
+    this.people = [[3.5,1.6],[-5,-1.2],[7.2,-2.4],[-1.8,3.4],[10.5,0.8],[-8.5,2.2]];
+    this.people.forEach(([cx, cy]) => { for (let i = 0; i < 160; i++) { const a = r() * 6.28, h = r() * 1.75; const w = h > 1.45 ? 0.12 : 0.2; add(cx + Math.cos(a) * w * r(), cy + Math.sin(a) * w * r(), h, 2, 0.38 + r2() * 0.15); } });
+    for (const p of P) if (p[3] === 0) for (const [cx, cy] of this.people) { if ((p[0] - cx) ** 2 + (p[1] - cy) ** 2 < 1.44) { p[4] = 0.62 + r2() * 0.08; break; } }
+    this.P = P;
+    this.fineCells = [];
+    this.people.forEach(([cx, cy]) => { const i = Math.floor(cx / 0.5), j = Math.floor(cy / 0.5); for (let a = -1; a <= 0; a++) for (let b = -1; b <= 0; b++) this.fineCells.push([i + a + 1, j + b + 1]); });
+    [[-1,-24],[0,-24],[1,-24],[8,24],[9,24]].forEach(c => this.fineCells.push(c));
+    this.path = []; for (let t = 0; t <= 60; t++) { const x = -26 + t * 0.43, y = Math.sin(t / 9) * 1.4 - 0.2; this.path.push([x, y, 0.05]); }
+    this.path.push([0, 0, 0.05]);
+  }
+  robotAt(s) { const x = -26 + 52 * s / this.NS, u = (x + 26) / 3.87; return [x, Math.sin(u) * 1.4 - 0.2, Math.atan2(Math.cos(u) * 1.4 / 3.87, 1)]; }
+  walkerAt(w, T) { const [x0, ph, v] = this.walkers[w]; return [x0 + 0.4 * Math.sin(T * 0.3 + ph * 2), 7 * Math.sin(ph + T * v / 7)]; }
+  peopleAt(T) { return this.walkers.map((_, w) => this.walkerAt(w, T)); }
+  buildReplay() {
+    const r = this.rng(7);
+    this.gOff = [];
+    for (let ring = 0; ring < 40; ring++) {
+      const rad = 2.2 * Math.pow(1.105, ring) + ring * 0.4; if (rad > 30) break;
+      const n = Math.round(230 + rad * 15);
+      for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + r() * 0.004; this.gOff.push([Math.cos(a) * rad, Math.sin(a) * rad, (r() - 0.5) * 0.04, a, 0.93 + r() * 0.05]); }
+    }
+    this.S = this.P.filter(p => p[3] === 1);
+    this.pOff = []; for (let i = 0; i < 160; i++) { const a = r() * 6.28, h = r() * 1.75, w = h > 1.45 ? 0.12 : 0.2; this.pOff.push([Math.cos(a) * w * r(), Math.sin(a) * w * r(), h, 0.38 + r() * 0.15]); }
+    this.walkers = [[-16.5, 0.3, 1.2], [-6, 1.7, 1.0], [1.5, 3.0, 1.4], [5, 4.4, 1.1], [14, 0.9, 1.3], [22, 2.5, 0.9]];
+    const cells = new Map();
+    for (const [x, y, z, , c] of this.S) { const i = Math.floor(x / 0.5), j = Math.floor(y / 0.5), key = i + ',' + j; let e = cells.get(key); if (!e) { e = { i, j, z: 0, c: 0, n: 0 }; cells.set(key, e); } if (z > e.z) e.z = z; e.c += c; e.n++; }
+    this.cols = [];
+    for (const e of cells.values()) {
+      if (e.n < 3) continue;
+      const cx = (e.i + 0.5) * 0.5, cy = (e.j + 0.5) * 0.5; let seen = -1;
+      for (let s = 0; s < this.NS; s++) { const R = this.robotAt(s); if ((R[0] - cx) ** 2 + (R[1] - cy) ** 2 <= 900) { seen = s; break; } }
+      if (seen < 0) continue;
+      this.cols.push({ x0: e.i * 0.5, y0: e.j * 0.5, cx, cy, z: Math.max(0.15, e.z), c: e.c / e.n, seen });
+    }
+    let n = 0; for (let i = -20; i < 20; i++) for (let j = -20; j < 20; j++) { const cx = (i + 0.5) * 0.5, cy = (j + 0.5) * 0.5; if (cx * cx + cy * cy <= 100) n++; }
+    this.nearParents = n;
+    this.rPath = []; for (let s = 0; s < this.NS; s += 3) this.rPath.push(this.robotAt(s));
+    this.rPath.push(this.robotAt(this.NS - 1));
+  }
+  turbo(t) {
+    const stops = [[59,76,192],[47,184,232],[76,217,123],[242,225,74],[240,112,60]];
+    t = Math.max(0, Math.min(1, t)) * 4; const i = Math.min(3, Math.floor(t)), f = t - i, a = stops[i], b = stops[i + 1];
+    return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * f) + ',' + Math.round(a[1] + (b[1] - a[1]) * f) + ',' + Math.round(a[2] + (b[2] - a[2]) * f) + ')';
+  }
+  confCol(c) {
+    const t = Math.max(0, Math.min(1, (0.95 - c) / 0.55)), a = [35, 57, 91], b = [125, 249, 255];
+    return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' + Math.round(a[1] + (b[1] - a[1]) * t) + ',' + Math.round(a[2] + (b[2] - a[2]) * t) + ')';
+  }
+  draw() {
+    const cv = this.canvasRef.current; if (!cv) return false;
+    const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.globalAlpha = 1; g.fillStyle = '#04070B'; g.fillRect(0, 0, W, H);
+    return this.state.view === 'replay' ? this.drawReplay(g, W, H) : this.drawStill(g, W, H);
+  }
+  box(g, c) {
+    g.beginPath();
+    for (let e = 0; e < 4; e++) { const n = (e + 1) % 4; g.moveTo(c[e][0][0], c[e][0][1]); g.lineTo(c[n][0][0], c[n][0][1]); g.moveTo(c[e][1][0], c[e][1][1]); g.lineTo(c[n][1][0], c[n][1][1]); g.moveTo(c[e][0][0], c[e][0][1]); g.lineTo(c[e][1][0], c[e][1][1]); }
+    g.stroke();
+  }
+  robot(g, proj, rx, ry, hd) {
+    const ch = Math.cos(hd), sh = Math.sin(hd);
+    const body = [[-1.1, -0.6], [1.1, -0.6], [1.1, 0.6], [-1.1, 0.6]].map(([a, b]) => [rx + a * ch - b * sh, ry + a * sh + b * ch]);
+    g.globalAlpha = 1; g.strokeStyle = '#F2F6FA'; g.lineWidth = 1.5; g.fillStyle = 'rgba(242,246,250,0.12)';
+    for (const zz of [0.25, 0.9]) { const q = body.map(([a, b]) => proj(a, b, zz)); if (q.some(v => !v)) return; g.beginPath(); q.forEach((v, k) => k ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1])); g.closePath(); g.fill(); g.stroke(); }
+    const top = proj(rx, ry, 1.4), bot = proj(rx, ry, 0.9); if (!top || !bot) return;
+    g.beginPath(); g.moveTo(bot[0], bot[1]); g.lineTo(top[0], top[1]); g.stroke();
+    g.fillStyle = '#F2F6FA'; g.beginPath(); g.arc(top[0], top[1], 4, 0, 6.2832); g.fill();
+  }
+  drawStill(g, W, H) {
+    const easing = this.camera(0, 0, 0), proj = this.makeProj(W, H);
+    const ring = (rad, col, dash) => { g.strokeStyle = col; g.setLineDash(dash || []); g.beginPath(); for (let k = 0; k <= 96; k++) { const a = k / 96 * 6.2832, q = proj(Math.cos(a) * rad, Math.sin(a) * rad, 0); if (!q) continue; k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke(); g.setLineDash([]); };
+    g.lineWidth = 1; ring(10, 'rgba(255,179,71,0.55)', [6, 6]); ring(20, 'rgba(120,150,180,0.28)'); ring(30, 'rgba(120,150,180,0.2)');
+    const fineSet = new Set(this.fineCells.map(c => c[0] + ',' + c[1]));
+    const mode = this.state.color;
+    const cls = ['#3F6B8F', '#8FA6BD', '#FF4FB8'];
+    const P = this.P;
+    for (let i = 0; i < P.length; i++) {
+      const [x, y, z, k, c] = P[i];
+      const q = proj(x, y, z); if (!q) continue;
+      const near = fineSet.has(Math.floor(x / 0.5) + ',' + Math.floor(y / 0.5));
+      let sz = Math.max(0.7, (k === 2 ? 2.1 : near && this.state.fine ? 1.6 : 1.15) * 26 / q[2]);
+      if (mode === 'spikes') { const n = this.spikeN(i, 0, c); g.fillStyle = this.SPK[n]; g.globalAlpha = n ? 1 : 0.5; if (n > 1) sz *= 1.3; g.fillRect(q[0], q[1], sz, sz); continue; }
+      g.fillStyle = mode === 'conf' ? this.confCol(c) : k === 2 ? '#FF4FB8' : (mode === 'height' ? this.turbo(k === 0 ? 0.18 : z / 6) : cls[k]);
+      g.globalAlpha = k === 0 ? 0.8 : 0.9; g.fillRect(q[0], q[1], sz, sz);
+    }
+    g.globalAlpha = 1;
+    const glow = this.glow();
+    for (const [px, py] of this.people) { const q = proj(px, py, 0.9); if (!q) continue; const rad = 34 * 24 / q[2]; const gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], rad); gr.addColorStop(0, 'rgba(' + glow + ',0.35)'); gr.addColorStop(1, 'rgba(' + glow + ',0)'); g.fillStyle = gr; g.fillRect(q[0] - rad, q[1] - rad, rad * 2, rad * 2); }
+    if (this.state.fine) {
+      g.strokeStyle = '#FFB347'; g.lineWidth = 1.2;
+      for (const [i, j] of this.fineCells) {
+        const x0 = i * 0.5, y0 = j * 0.5, h = 1.9;
+        const c = [[x0, y0, 0], [x0 + 0.5, y0, 0], [x0 + 0.5, y0 + 0.5, 0], [x0, y0 + 0.5, 0]].map(([a, b]) => [proj(a, b, 0), proj(a, b, h)]);
+        if (c.some(([a, b]) => !a || !b)) continue;
+        this.box(g, c);
+      }
+    }
+    g.strokeStyle = '#FFD23F'; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath();
+    this.path.forEach(([x, y, z], k) => { const q = proj(x, y, z); if (q) k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke();
+    this.robot(g, proj, 0, 0, 0);
+    return easing;
+  }
+  glow() { const m = this.state.color; return m === 'conf' ? '125,249,255' : m === 'spikes' ? '255,244,224' : '255,79,184'; }
+  drawReplay(g, W, H) {
+    const st = this.state, NS = this.NS, mode = st.color, reduce = this.reduced();
+    if (this.s < this.sPrev - 0.5) this.fineMap.clear();
+    this.sPrev = this.s;
+    const s = this.s, T = s / 10, R = this.robotAt(s), rx = R[0], ry = R[1], fi = Math.floor(s);
+    const easing = this.camera(rx, ry, R[2]), proj = this.makeProj(W, H), spk = mode === 'spikes';
+
+    // 50 cm base grid over the part of the street already seen
+    const xa = Math.max(-36, rx - 32), xb = Math.min(36, rx + 30);
+    g.lineWidth = 1; g.strokeStyle = 'rgba(140,170,200,0.07)'; g.beginPath();
+    for (let x = Math.ceil(xa * 2) / 2; x <= xb; x += 0.5) { const a = proj(x, -11.5, 0), b = proj(x, 11.5, 0); if (a && b) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); } }
+    for (let y = -11.5; y <= 11.5; y += 0.5) { const a = proj(xa, y, 0), b = proj(xb, y, 0); if (a && b) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); } }
+    g.stroke();
+
+    const ring = (rad, col, dash) => { g.strokeStyle = col; g.setLineDash(dash || []); g.beginPath(); let started = false; for (let k = 0; k <= 96; k++) { const a = k / 96 * 6.2832, q = proj(rx + Math.cos(a) * rad, ry + Math.sin(a) * rad, 0); if (!q) { started = false; continue; } started ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); started = true; } g.stroke(); g.setLineDash([]); };
+    ring(10, 'rgba(255,179,71,0.6)', [6, 6]); ring(20, 'rgba(120,150,180,0.25)'); ring(30, 'rgba(120,150,180,0.18)');
+
+    // rotating beam
+    const th = ((this.sweep % 6.2832) + 6.2832) % 6.2832;
+    const c0 = proj(rx, ry, 0);
+    if (!reduce && c0) {
+      g.fillStyle = 'rgba(255,179,71,0.055)'; g.beginPath(); g.moveTo(c0[0], c0[1]);
+      for (let k = 0; k <= 14; k++) { const a = th - 0.35 * k / 14, q = proj(rx + Math.cos(a) * 30, ry + Math.sin(a) * 30, 0); if (q) g.lineTo(q[0], q[1]); }
+      g.closePath(); g.fill();
+      const e = proj(rx + Math.cos(th) * 30, ry + Math.sin(th) * 30, 0);
+      if (e) { g.strokeStyle = 'rgba(255,214,150,0.55)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(c0[0], c0[1]); g.lineTo(e[0], e[1]); g.stroke(); }
+    }
+
+    // the 2.5D map: one column per 50 cm cell, rising when first seen
+    const vis = [];
+    for (const c of this.cols) {
+      if (c.seen > s || Math.abs(c.cx - rx) > 34) continue;
+      const h = c.z * Math.min(1, (s - c.seen) / 5); if (h < 0.04) continue;
+      const q = proj(c.cx, c.cy, h); if (!q) continue; vis.push([q[2], c, h]);
+    }
+    vis.sort((a, b) => b[0] - a[0]);
+    for (const [, c, h] of vis) {
+      const x0 = c.x0, y0 = c.y0, x1 = x0 + 0.5, y1 = y0 + 0.5;
+      const t = [proj(x0, y0, h), proj(x1, y0, h), proj(x1, y1, h), proj(x0, y1, h)], b = [proj(x0, y0, 0), proj(x1, y0, 0), proj(x1, y1, 0), proj(x0, y1, 0)];
+      if (t.some(v => !v) || b.some(v => !v)) continue;
+      g.fillStyle = mode === 'height' ? this.turbo(h / 6) : mode === 'class' ? '#6F8BA8' : spk ? '#2A3E55' : this.confCol(c.c);
+      g.globalAlpha = 0.3; g.beginPath();
+      for (let e = 0; e < 4; e++) { const n = (e + 1) % 4; g.moveTo(b[e][0], b[e][1]); g.lineTo(b[n][0], b[n][1]); g.lineTo(t[n][0], t[n][1]); g.lineTo(t[e][0], t[e][1]); g.closePath(); }
+      g.fill();
+      g.globalAlpha = 0.75; g.beginPath(); t.forEach((v, k) => k ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1])); g.closePath(); g.fill();
+      g.globalAlpha = 0.35; g.strokeStyle = g.fillStyle; g.lineWidth = 0.8; g.beginPath(); for (let e = 0; e < 4; e++) { g.moveTo(b[e][0], b[e][1]); g.lineTo(t[e][0], t[e][1]); } g.stroke();
+    }
+
+    // the live scan: points brighten as the beam passes them
+    const bright = (a) => { if (reduce) return 0.8; let d = (th - a) % 6.2832; if (d < 0) d += 6.2832; return 0.42 + 0.55 * Math.exp(-d * 1.3); };
+    const groundCol = mode === 'conf' ? this.confCol(0.94) : mode === 'height' ? this.turbo(0.18) : '#3F6B8F';
+    const GO = this.gOff;
+    for (let i = 0; i < GO.length; i++) {
+      const [dx, dy, z, a, c] = GO[i];
+      const x = rx + dx, y = ry + dy; if (Math.abs(y) > 11.5 || Math.abs(x) > 36) continue;
+      const q = proj(x, y, z); if (!q) continue;
+      let sz = Math.max(0.7, 1.15 * 26 / q[2]);
+      if (spk) { const n = this.spikeN(i + 100000, fi, c); g.fillStyle = this.SPK[n]; g.globalAlpha = n ? 1 : 0.45; if (n > 1) sz *= 1.3; }
+      else { g.fillStyle = groundCol; g.globalAlpha = bright(a) * 0.95; }
+      g.fillRect(q[0], q[1], sz, sz);
+    }
+    const S = this.S;
+    for (let i = 0; i < S.length; i++) {
+      const [x, y, z, , c] = S[i];
+      const dx = x - rx, dy = y - ry; if (dx * dx + dy * dy > 900) continue;
+      const q = proj(x, y, z); if (!q) continue;
+      let sz = Math.max(0.7, 1.15 * 26 / q[2]);
+      if (spk) { const n = this.spikeN(i, fi, c); g.fillStyle = this.SPK[n]; g.globalAlpha = n ? 1 : 0.45; if (n > 1) sz *= 1.3; }
+      else { g.globalAlpha = bright(Math.atan2(dy, dx)); g.fillStyle = mode === 'conf' ? this.confCol(c) : mode === 'height' ? this.turbo(z / 6) : '#8FA6BD'; }
+      g.fillRect(q[0], q[1], sz, sz);
+    }
+
+    // looking closer: 5 cm cells follow the people inside the 10 m zone
+    const ppl = this.peopleAt(T).filter(([px, py]) => (px - rx) ** 2 + (py - ry) ** 2 <= 900);
+    const active = new Set();
+    if (st.fine) for (const [px, py] of ppl) {
+      const i0 = Math.round(px / 0.5) - 1, j0 = Math.round(py / 0.5) - 1;
+      for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const i = i0 + a, j = j0 + b, cx = (i + 0.5) * 0.5, cy = (j + 0.5) * 0.5; if ((cx - rx) ** 2 + (cy - ry) ** 2 <= 100) active.add(i + ',' + j); }
+    }
+    if (!st.fine) this.fineMap.clear();
+    for (const k of active) { const e = this.fineMap.get(k); if (e) e.last = s; else { const [i, j] = k.split(',').map(Number); this.fineMap.set(k, { i, j, born: s, last: s }); } }
+    for (const [k, e] of this.fineMap) if (!active.has(k) && s - e.last > 8) this.fineMap.delete(k);
+    g.lineWidth = 1.2;
+    for (const [k, e] of this.fineMap) {
+      const fade = active.has(k) ? 1 : Math.max(0, 1 - (s - e.last) / 8), grow = Math.min(1, (s - e.born) / 4), h = 0.2 + 1.7 * grow;
+      const x0 = e.i * 0.5, y0 = e.j * 0.5;
+      const c = [[x0, y0], [x0 + 0.5, y0], [x0 + 0.5, y0 + 0.5], [x0, y0 + 0.5]].map(([a, b]) => [proj(a, b, 0), proj(a, b, h)]);
+      if (c.some(([a, b]) => !a || !b)) continue;
+      g.globalAlpha = 0.14 * fade; g.fillStyle = '#FFB347'; g.beginPath(); c.forEach(([, v], kk) => kk ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1])); g.closePath(); g.fill();
+      g.globalAlpha = 0.45 * fade * grow; g.strokeStyle = '#FFB347'; g.beginPath();
+      for (let m = 1; m < 10; m++) { const u = m * 0.05; let p = proj(x0 + u, y0, h), q = proj(x0 + u, y0 + 0.5, h); if (p && q) { g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); } p = proj(x0, y0 + u, h); q = proj(x0 + 0.5, y0 + u, h); if (p && q) { g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); } }
+      g.stroke();
+      g.globalAlpha = fade; this.box(g, c);
+    }
+
+    // time trails: where each person was, lifted 0.9 m per second back in time
+    const glow = this.glow();
+    if (st.trails) for (let w = 0; w < this.walkers.length; w++) {
+      const now = this.walkerAt(w, T); if ((now[0] - rx) ** 2 + (now[1] - ry) ** 2 > 900) continue;
+      const spine = [];
+      for (let a = 0; a <= 25; a++) {
+        const age = a * 0.1, [px, py] = this.walkerAt(w, T - age), lift = age * 0.9;
+        spine.push(proj(px, py, 0.9 + lift));
+        if (a === 0) continue;
+        g.globalAlpha = 0.5 * (1 - age / 2.7); g.fillStyle = 'rgb(' + glow + ')';
+        for (let i = 0; i < this.pOff.length; i += 5) { const [dx, dy, z] = this.pOff[i]; const q = proj(px + dx, py + dy, z + lift); if (!q) continue; const sz = Math.max(0.7, 1.5 * 26 / q[2]); g.fillRect(q[0], q[1], sz, sz); }
+      }
+      g.globalAlpha = 0.55; g.strokeStyle = 'rgb(' + glow + ')'; g.lineWidth = 1.2; g.beginPath(); let on = false;
+      for (const q of spine) { if (!q) { on = false; continue; } on ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); on = true; } g.stroke();
+    }
+    // people
+    for (let w = 0; w < ppl.length; w++) { const [px, py] = ppl[w]; for (let i = 0; i < this.pOff.length; i++) {
+      const [dx, dy, z, c] = this.pOff[i];
+      const q = proj(px + dx, py + dy, z); if (!q) continue;
+      let sz = Math.max(0.8, 2.1 * 26 / q[2]);
+      if (spk) { const n = this.spikeN(500000 + w * 1000 + i, fi, c); g.fillStyle = this.SPK[n]; g.globalAlpha = n ? 1 : 0.5; }
+      else { g.globalAlpha = 0.95; g.fillStyle = mode === 'conf' ? this.confCol(c) : '#FF4FB8'; }
+      g.fillRect(q[0], q[1], sz, sz);
+    } }
+    g.globalAlpha = 1;
+    for (const [px, py] of ppl) { const q = proj(px, py, 0.9); if (!q) continue; const rad = 34 * 24 / q[2]; const gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], rad); gr.addColorStop(0, 'rgba(' + glow + ',0.35)'); gr.addColorStop(1, 'rgba(' + glow + ',0)'); g.fillStyle = gr; g.fillRect(q[0] - rad, q[1] - rad, rad * 2, rad * 2); }
+
+    // path: planned (faint) and driven (bright)
+    g.lineJoin = 'round';
+    const line = (pts, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); let on = false; for (const [x, y] of pts) { if (Math.abs(x - rx) > 34) { on = false; continue; } const q = proj(x, y, 0.05); if (!q) { on = false; continue; } on ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); on = true; } g.stroke(); };
+    line(this.rPath, 'rgba(255,210,63,0.22)', 2);
+    line(this.rPath.filter(([x]) => x <= rx).concat([[rx, ry]]), '#FFD23F', 3);
+    this.robot(g, proj, rx, ry, R[2]);
+
+    this.drawMini(g, W, H, s, rx, ry, ppl);
+
+    const si = Math.min(NS - 1, Math.floor(s));
+    if (si !== this.shownScan) {
+      this.shownScan = si;
+      if (this.sliderRef.current) this.sliderRef.current.value = String(si);
+      if (this.scanRef.current) this.scanRef.current.textContent = 'Scan ' + (si + 1) + ' of ' + NS;
+    }
+    const n = active.size;
+    const live = n ? 'Near the robot now: ' + n + ' of ' + this.nearParents.toLocaleString() + ' cells in the 10 m zone refined to 5 cm (' + (n / this.nearParents * 100).toFixed(1) + '%), ' + (n * 100).toLocaleString() + ' fine cells' : 'Near the robot now: nothing moving, so no cells refined';
+    if (live !== this.shownLive && this.liveRef.current) { this.shownLive = live; this.liveRef.current.textContent = live; }
+    return easing;
+  }
+  drawMini(g, W, H, s, rx, ry, ppl) {
+    const mw = 300, mh = 124, mx = W - 28 - mw, my = H - 98 - mh;
+    g.globalAlpha = 1; g.fillStyle = 'rgba(10,16,24,0.88)'; g.fillRect(mx, my, mw, mh);
+    g.strokeStyle = '#1E2A38'; g.lineWidth = 1; g.strokeRect(mx + 0.5, my + 0.5, mw - 1, mh - 1);
+    g.fillStyle = '#A9B8C8'; g.font = '12px Archivo, system-ui, sans-serif'; g.textBaseline = 'alphabetic'; g.fillText('Top-down, whole street', mx + 12, my + 19);
+    const k = Math.min((mw - 24) / 72, (mh - 36) / 26), aw = 72 * k, ax = mx + (mw - aw) / 2, ay = my + 28;
+    const X = x => ax + (x + 36) * k, Y = y => ay + (13 - y) * k;
+    g.fillStyle = 'rgba(120,150,180,0.10)'; g.fillRect(X(-36), Y(11.5), (Math.min(36, rx + 30) + 36) * k, 23 * k);
+    g.fillStyle = '#5A7594'; for (const c of this.cols) if (c.seen <= s) g.fillRect(X(c.x0), Y(c.y0 + 0.5), Math.max(1, 0.5 * k), Math.max(1, 0.5 * k));
+    g.strokeStyle = '#FFD23F'; g.lineWidth = 1.5; g.beginPath(); let first = true;
+    for (const [x, y] of this.rPath) { if (x > rx) break; first ? g.moveTo(X(x), Y(y)) : g.lineTo(X(x), Y(y)); first = false; }
+    if (!first) g.lineTo(X(rx), Y(ry)); g.stroke();
+    g.strokeStyle = 'rgba(255,179,71,0.8)'; g.setLineDash([3, 3]); g.beginPath(); g.arc(X(rx), Y(ry), 10 * k, 0, 6.2832); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#FFB347'; for (const e of this.fineMap.values()) g.fillRect(X(e.i * 0.5) - 1, Y(e.j * 0.5 + 0.5) - 1, 0.5 * k + 2, 0.5 * k + 2);
+    g.fillStyle = '#FF4FB8'; for (const [px, py] of ppl) { g.beginPath(); g.arc(X(px), Y(py), 2.2, 0, 6.2832); g.fill(); }
+    g.fillStyle = '#F2F6FA'; g.beginPath(); g.arc(X(rx), Y(ry), 3.2, 0, 6.2832); g.fill();
+  }
+  renderVals() {
+    const st = this.state, replay = st.view === 'replay';
+    const b = (on) => 'padding: 9px 8px; min-height: 40px; border-radius: 5px; font-size: 13.5px; border: 1px solid ' + (on ? '#FFB347' : '#2A3A4C') + '; background: ' + (on ? 'rgba(255,179,71,0.14)' : 'transparent') + '; color: ' + (on ? '#FFD9A6' : '#C3CFDB');
+    const grads = {
+      height: ['linear-gradient(90deg,#3B4CC0,#2FB8E8,#4CD97B,#F2E14A,#F0703C)', 'ground → 6 m'],
+      class: ['linear-gradient(90deg,#3F6B8F 0 33%,#8FA6BD 33% 66%,#FF4FB8 66%)', 'ground, structure, people'],
+      conf: ['linear-gradient(90deg,#23395B,#7DF9FF)', 'network sure → unsure'],
+      spikes: ['linear-gradient(90deg,#1A2836 0 25%,#3D7BFF 25% 50%,#B06BFF 50% 75%,#FFF4E0 75%)', 'spikes per point, 0 → 3 (SIMULATED)']
+    }[st.color];
+    return {
+      canvasRef: this.canvasRef, sliderRef: this.sliderRef, scanRef: this.scanRef, liveRef: this.liveRef,
+      canvasLabel: replay
+        ? 'Simulated replay of the robot driving a street. A beam sweeps the LiDAR scan, the coarse 50 cm map rises as blocks behind the robot, and amber 5 cm cells follow the walking people inside the 10 m zone. A top-down map sits at the lower right.' + (st.trails ? ' Each person trails a rising ribbon of where they were over the last 2.5 seconds.' : '')
+        : '3D LiDAR scan around the robot. Points coloured by ' + (st.color === 'conf' ? 'network confidence' : st.color) + '; moving people glow; amber boxes mark the cells refined to 5 cm; the yellow line is the robot\'s path.',
+      intro: replay
+        ? 'The robot drives the street. Its coarse 50 cm map builds up behind it, and the 5 cm detail follows the people near it. Drag to orbit.'
+        : 'The robot keeps a coarse 50 cm map everywhere and looks closer, at 5 cm, only where the network sees something worth it. Drag to orbit.',
+      note: replay
+        ? 'The replay is simulated on an illustrative scene. The four numbers are measured: results/a6/foveation.json and results/a4/seeds_T1.json. Energy estimated from operation and memory counts.'
+        : 'Numbers from results/a6/foveation.json and results/a4/seeds_T1.json. Energy estimated from operation and memory counts.',
+      views: [['still', 'Still scan'], ['replay', 'Replay']].map(([id, label]) => ({ label, pressed: String(st.view === id), style: b(st.view === id), pick: () => { this.shownScan = -1; this.shownLive = ''; this.setState({ view: id }); } })),
+      cams: [['orbit', 'Orbit'], ['chase', 'Chase'], ['top', 'Top-down']].map(([id, label]) => ({ label, pressed: String(st.cam === id), style: b(st.cam === id), pick: () => { if (id === 'orbit') { this.yawT = this.C.yaw; this.pitchT = Math.max(0.12, Math.min(1.4, this.C.pitch)); if (this.pitchT > 1.2) this.pitchT = 0.5; } this.setState({ cam: id }); } })),
+      colorModes: [['height', 'Height'], ['class', 'Class'], ['conf', 'Confidence'], ['spikes', 'Spikes']].map(([id, label]) => ({ label, pressed: String(st.color === id), style: b(st.color === id), pick: () => this.setState({ color: id }) })),
+      toggleRow: 'display: grid; gap: 6px; grid-template-columns: repeat(' + (replay ? 3 : 2) + ', minmax(0, 1fr))',
+      toggleFine: () => this.setState({ fine: !st.fine }), fineOn: String(st.fine), fineStyle: b(st.fine),
+      toggleTrails: () => this.setState({ trails: !st.trails }), trailsOn: String(st.trails), trailsStyle: b(st.trails) + '; display: ' + (replay ? 'block' : 'none'),
+      trailKeyStyle: 'align-items: center; gap: 6px; display: ' + (replay && st.trails ? 'flex' : 'none'),
+      toggleOrbit: () => this.setState({ orbit: !st.orbit }), orbitOn: String(st.orbit), orbitStyle: b(st.orbit && st.cam === 'orbit') + (st.cam === 'orbit' ? '' : '; opacity: 0.55'), orbitLabel: st.orbit ? 'Auto-turn' : 'Auto-turn off',
+      liveStyle: 'margin: 0; font-size: 13px; line-height: 1.45; color: #FFD9A6; min-height: 38px; display: ' + (replay ? 'block' : 'none'),
+      legendStyle: 'position: absolute; left: 32px; bottom: ' + (replay ? 98 : 26) + 'px; max-width: 760px; display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: #C3CFDB; background: rgba(10,16,24,0.82); border: 1px solid #1E2A38; border-radius: 6px; padding: 10px 14px',
+      legendGrad: 'width: 70px; height: 8px; border-radius: 4px; background: ' + grads[0], legendText: grads[1],
+      blockKeyStyle: 'align-items: center; gap: 6px; display: ' + (replay ? 'flex' : 'none'),
+      barStyle: 'position: absolute; left: 32px; right: 28px; bottom: 26px; align-items: center; gap: 14px; background: rgba(10,16,24,0.88); border: 1px solid #1E2A38; border-radius: 8px; padding: 10px 14px; display: ' + (replay ? 'flex' : 'none'),
+      togglePlay: () => this.setState({ playing: !st.playing }), playLabel: st.playing ? 'Pause' : 'Play', playAria: st.playing ? 'Pause replay' : 'Play replay',
+      playStyle: b(true) + '; min-width: 84px; font-weight: 700',
+      speeds: [[0.5, '0.5×'], [1, '1×'], [2, '2×']].map(([v, label]) => ({ label, pressed: String(st.speed === v), style: b(st.speed === v) + '; min-width: 50px', pick: () => this.setState({ speed: v }) })),
+      onScrub: (e) => { const v = +e.target.value; if (!isNaN(v)) { this.s = v; this.draw(); } },
+      onDown: (e) => { if (st.cam !== 'orbit') { this.yawT = this.C.yaw; this.pitchT = Math.max(0.12, Math.min(1.4, this.C.pitch)); this.setState({ cam: 'orbit' }); } this.drag = [e.clientX, e.clientY, this.yawT, this.pitchT]; this.loop(); e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); },
+      onMove: (e) => { if (!this.drag) return; this.yawT = this.drag[2] - (e.clientX - this.drag[0]) * 0.006; this.pitchT = Math.max(0.12, Math.min(1.4, this.drag[3] + (e.clientY - this.drag[1]) * 0.004)); },
+      onUp: () => { if (this.drag) { this.drag = null; this.loop(); } }
+    };
+  }
+}
+</script>
+</body>
+</html>

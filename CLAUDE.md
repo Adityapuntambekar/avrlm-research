@@ -196,7 +196,7 @@ work") require constant clarification.
 ## v2 RESEARCH UPGRADE (added for Paper A) — read this first in every session
 
 This repo is being upgraded into the code base for a research paper:
-**"Where to Look Closer: Spike-Driven Variable-Resolution 2.5D LiDAR Mapping for Energy-Constrained Ground Robots."**
+**"Where to Look Closer: Network-Guided Variable-Resolution 2.5D LiDAR Mapping for Energy-Constrained Ground Robots."**
 
 - The plan lives in `docs/v2/SPEC.md` (phases A0–A9, each with acceptance tests).
 - Memory between sessions lives in `docs/v2/PROGRESS.md`. **Read its last two entries at the start of every session; write a HANDOFF block at the end.**
