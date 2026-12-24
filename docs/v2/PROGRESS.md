@@ -357,3 +357,19 @@ To keep in mind for the paper:
 - Semantic is favoured by construction: the measure only reads cells the map calls moving, and semantic refines predicted-moving cells first. Say so next to the number.
 - After refining, the map blocks 0.15 m2 per scan where the true moving area is 0.41 m2, and outline miss stays at 25 cm: missed movers, not cell size, are most of the remaining error.
 A7.0 (results/a7/resolution_val.json), G when a layer's points carry the TRUE moving label, budgets 0.1 / 0.2: last SA block 0.519 / 0.707 (own) and 0.550 / 0.723 (group), nearest 0.251 / 0.336. On val the layer could have pointed at the right cells, so the spike result is not only a resolution limit. Test decides.
+
+### 2026-12-24 — A7 validation, second part (40 scans; test not run yet)
+- Rerun of A7.1 val gives identical results; with the interval rule (dated note 5) the val verdict becomes "improvement not resolved on this sequence" (gain 7.4 cm, 95% interval -2.3 to 10.2 cm; results/a7/clearance_val.json).
+- True labels on the sampled points (results/a7/truelabel_val.json), all cells refined: clearance error 5.2 cm (network labels: 19.9), outline miss 4.6 cm (24.9), blocked area 0.147 m2 (0.15), true area 0.413 m2.
+  CORRECTION of my earlier note: the small blocked area comes from sampling, not from missed movers (true labels give the same area). Label errors do explain most of the remaining clearance error and outline miss.
+- Six blocks (results/a7/blocks_val.json; reproduces spike_source_val.json exactly). G at 0.1 / 0.2 and AUC (moving vs other points within 10 m), 3-seed means:
+| block | SNN G | SNN AUC | 2-bit G | 2-bit AUC |
+|---|---|---|---|---|
+| SA1 | 0.536 / 0.866 | 0.647 | 0.468 / 0.772 | 0.595 |
+| SA2 | 0.036 / 0.047 | 0.142 | 0.045 / 0.125 | 0.193 |
+| SA3 | 0.141 / 0.245 | 0.260 | 0.087 / 0.179 | 0.246 |
+| FP1 | 0.014 / 0.040 | 0.432 | 0.011 / 0.063 | 0.594 |
+| FP2 | 0.074 / 0.207 | 0.695 | 0.000 / 0.020 | 0.617 |
+| FP3 | 0.004 / 0.007 | 0.198 | 0.000 / 0.001 | 0.290 |
+Nearest 0.251 / 0.336, semantic 0.847 / 0.894 (SNN). SA1 passes the rule and is tested once. SA2, SA3 and FP3 are clearly inverted (AUC well below 0.5): moving points are quieter there.
+- Open question before any claim: SA1 sees only local shape and intensity, so its spikes may just mark tall or dense spots. A non-neural control (rank cells by height or point count) would tell. Not run; needs a rule from Aditya and Cowork.

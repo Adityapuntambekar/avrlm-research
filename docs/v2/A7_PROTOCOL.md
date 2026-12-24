@@ -70,3 +70,11 @@ commit 72e8c1d) and BEFORE any A7 test number, any taught network and any six-bl
 
 Wording for A7.0: the last SA block caps at about 0.52 at budget 0.1 on val, so "within 10 points of semantic" could not
 have been met with that layer. The negative result rests on spike density being far below that cap and below nearest.
+
+## Dated note, 2026-12-24, after the six-block val run, before any A7 test number (Claude Code)
+Result of note 7 (results/a7/blocks_val.json): best SNN block SA1, G 0.536 / 0.866 at budgets 0.1 / 0.2, nearest
+0.251 / 0.336. So SA1 is tested once (`blocks-test`), 2-bit ANN alongside, same block. How it is reported, fixed now: the two
+conditions of the title rule separately, at both budgets on 3-seed means: (a) at least 10 points above nearest, (b) within
+10 points of semantic. Only (a): "first-layer spikes carry a usable signal, weaker than the network's output".
+Both: Aditya and Cowork decide about title and claims. Neither: the val finding did not hold on test. If the 2-bit ANN meets
+the same conditions, the statement is about network activity, not spikes. The title does not change on this result alone.

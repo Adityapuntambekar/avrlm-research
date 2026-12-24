@@ -4,6 +4,7 @@
   python scripts/a7_paper.py resolution --split val|test  # A7.0 CPU: could the tested layers point at a cell at all?
   python scripts/a7_paper.py truelabel --split val|test   # A7.1 CPU: the same map with TRUE labels on the sampled points
   python scripts/a7_paper.py blocks                       # A7.3 GPU + CPU, val only: spike density of all six blocks
+  python scripts/a7_paper.py blocks-test                  # A7.3 GPU + CPU: the block chosen by `blocks`, once on test
   python scripts/a7_paper.py teach                        # A7.2 GPU: seed 0, three weights, chosen on val
   python scripts/a7_paper.py teach-seeds                  # A7.2 GPU: only if `teach` says go
   python scripts/a7_paper.py teach-test                   # A7.2 GPU + CPU: the one test run
@@ -215,13 +216,14 @@ class BlockTap:
         return res
 
 
-def extract_blocks(path="runs/a7_blocks_val.npz"):
-    """The same val points as runs/a6_spikes_val.npz; predictions, last SA and last FP must come out the same."""
+def extract_blocks(split):
+    """The same points as runs/a6_spikes_<split>.npz; predictions, last SA and last FP must come out the same."""
     import torch
     from avrlm.train import INTENSITY_SCALE
     torch.backends.cudnn.allow_tf32 = torch.backends.cuda.matmul.allow_tf32 = False
-    cfg, raw = a6.dataset("val")
-    with np.load(a6.NPZ.format("val")) as z:
+    path = f"runs/a7_blocks_{split}.npz"
+    cfg, raw = a6.dataset(split)
+    with np.load(a6.NPZ.format(split)) as z:
         d = {k: z[k] for k in z.files}
     out = {k: d[k] for k in ("frames", "index", "label")}
     crop = float(raw.samp["crop_m"])
@@ -243,7 +245,7 @@ def extract_blocks(path="runs/a7_blocks_val.npz"):
         gap = max(np.abs(got["sa3"] - d[f"{m}|sa"]).max(), np.abs(got["fp3"] - d[f"{m}|fp"]).max())
         print(f"{m}: predictions agree {same:.6f}, largest last-SA/last-FP difference {gap:.2e}", flush=True)
         if same < 0.999 or gap > 1e-3:
-            raise SystemExit("does not reproduce the saved val extraction; stop")
+            raise SystemExit("does not reproduce the saved extraction; stop")
         out.update({f"{m}|{b}": got[b].astype(np.float32) for b in BLOCKS})
         out.update({f"{m}|{k}": d[f"{m}|{k}"] for k in ("pred", "conf")})
         del net
@@ -265,7 +267,7 @@ def blocks_rule(g):
 
 
 def blocks():
-    path = extract_blocks()
+    path = extract_blocks("val")
     jobs = [("semantic", "semantic", None), ("nearest", "nearest", None)] + [(b, "spike_density", b) for b in BLOCKS]
     res = table(score("val", path, list(a6.MODELS), jobs, clearance=False))
     G = {k: {n: {b: seed_stats(res, k, SEEDS, lambda r: share(r[n], b, H)) for b in KEY} for n, _, _ in jobs} for k in ("snn", "q2")}
@@ -293,6 +295,26 @@ def blocks():
     print("best SNN block", best, "-> test it once" if go else "-> no extra test run")
     save("blocks_val", {"split": "val", "G_3seed": G, "auc_moving_vs_other_within_10m": A, "best_snn_block": best, "test_it": go,
                         "max_difference_to_spike_source_val": gap})
+
+
+def blocks_test():
+    """Dated note 7: the one block chosen on val, once on test."""
+    v = json.load(open(f"{OUT}/blocks_val.json"))
+    if not v["test_it"]:
+        raise SystemExit("blocks_val.json says no test run")
+    b0 = v["best_snn_block"]
+    jobs = [(p, p, None) for p in ("semantic", "uncertainty", "nearest", "random")] + [("spike_density", "spike_density", b0)]
+    res = table(score("test", extract_blocks("test"), list(a6.MODELS), jobs, clearance=False))
+    out = {"split": "test", "block": b0, "note": "later test on the same sequence as A6.1b; block chosen on val", "results": res, "summary": {}}
+    for k in ("snn", "q2"):
+        g = {n: {b: seed_stats(res, k, SEEDS, lambda r: share(r[n], b, H)) for b in ("0.05", *KEY, "0.5")} for n, _, _ in jobs}
+        m = {n: {b: g[n][b]["mean"] for b in KEY} for n in g}
+        out["summary"][k] = {"G_3seed": g, "10_points_above_nearest": all(m["spike_density"][b] >= m["nearest"][b] + 0.10 - 1e-9 for b in KEY),
+                             "within_10_points_of_semantic": all(m["spike_density"][b] >= m["semantic"][b] - 0.10 - 1e-9 for b in KEY)}
+        for n in g:
+            print(f"{k:4s}{n:14s}", " ".join(f"{b}:{x['mean']:.3f}+-{x['std']:.3f}" for b, x in g[n].items()))
+        print(k, {q: x for q, x in out["summary"][k].items() if q != "G_3seed"})
+    save("blocks_test", out)
 
 
 # ---------------------------------------------------------------- A7.0 resolution of the tested layers
@@ -441,8 +463,11 @@ def teach_test():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["clearance", "resolution", "truelabel", "blocks", "teach", "teach-seeds", "teach-test"])
+    ap.add_argument("cmd", choices=["clearance", "resolution", "truelabel", "blocks", "blocks-test", "teach", "teach-seeds", "teach-test"])
     ap.add_argument("--split", choices=["val", "test"], default="val")
     a = ap.parse_args()
-    {"clearance": lambda: clearance(a.split), "resolution": lambda: resolution(a.split), "truelabel": lambda: truelabel(a.split), "blocks": blocks, "teach": teach,
+    done = f"{OUT}/{a.cmd.replace('-', '_')}{'' if '-' in a.cmd else '_' + a.split}.json"
+    if (a.split == "test" or a.cmd == "blocks-test") and os.path.exists(done):
+        raise SystemExit(f"{done} exists; test runs are done once")
+    {"clearance": lambda: clearance(a.split), "resolution": lambda: resolution(a.split), "truelabel": lambda: truelabel(a.split), "blocks": blocks, "blocks-test": blocks_test, "teach": teach,
      "teach-seeds": teach_seeds, "teach-test": teach_test}[a.cmd]()
