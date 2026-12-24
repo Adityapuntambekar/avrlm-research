@@ -40,3 +40,33 @@ last block, so it saves no network energy and is NOT an "early exit" result.
 
 ## Not in this paper
 Gated updates (A6.2), Lens, a second dataset, chip measurements.
+
+## Dated note, 2026-12-24 (Aditya and Cowork)
+Written AFTER the validation results of A7.0 and A7.1 were known (results/a7/clearance_val.json, resolution_val.json,
+commit 72e8c1d) and BEFORE any A7 test number, any taught network and any six-block number.
+1. **Probe set (A7.1).** The verdict stays on the original definition. The summed error over the same cells for every
+   policy (error is zero outside the probes) is reported next to it.
+2. **T=1 (A7.2).** All accuracy comparisons are at T=1, also the choice in `teach` (best_val_miou in the training files is
+   at T=4). Val mIoU at T=1 on all val scans for the three taught networks, the unmodified seed-0 SNN and the weight-0
+   control (a4rpr_w000). The 0.01 guard compares with the unmodified SNN at T=1 and decides go/stop. T=4 is reported too.
+3. **Weight-0 control (A7.2).** Reported next to the taught networks, with its own spike-density G. If the decision is go,
+   it is also trained for SNN seeds 1, 2 and 2-bit seeds 0, 1, 2 (same 6 extra epochs, no attention loss), SNN first.
+   Accuracy cost = taught minus control.
+4. **Favoured by construction (A7.1).** The clearance share is not evidence that our policy beats the others: the measure
+   reads cells the map calls moving, and semantic refines those first. What counts is the refine-all gain in cm.
+5. **Interval (A7.1).** "supported" also needs the 95% interval of the refine-all gain (SNN) to exclude zero. If it
+   includes zero, the paper gives the gain and interval, says the improvement is not resolved on this sequence, and keeps
+   it out of the abstract and contributions. Block length and scan count do not change afterwards.
+6. **True-label run (descriptive).** Clearance error, outline miss and bloat, and blocked area with TRUE labels on the
+   sampled points, budgets 0 and 1: separates the effect of sampling 16,384 points from missed movers. Val, then test.
+7. **Six blocks (A7.3, validation only).** Spike density from SA1-3 and FP1-3, SNN and 2-bit ANN, 3 seeds, T=1, same 3-NN
+   carry-over to points. Reason: SA1 and SA2 could point at the right cells on val (0.997 / 0.845), A6.1b read only the
+   last SA and last FP blocks. Rule: if the best SNN block (highest mean of G(0.1), G(0.2), 3-seed mean) is at least 10
+   points above nearest at BOTH budgets, that one block is tested once, labelled a later test on the same sequence, and
+   reported before the title or claims are touched. Otherwise no extra test run; the paper reports the six-block val
+   table. SA3 and last FP must reproduce results/a6/spike_source_val.json.
+8. **AUC (descriptive, val).** For the same blocks: AUC of a point's spike count, moving vs other labelled points within
+   10 m. Well below 0.5 = the information is there but inverted, which the paper would say. No "fewest spikes" policy.
+
+Wording for A7.0: the last SA block caps at about 0.52 at budget 0.1 on val, so "within 10 points of semantic" could not
+have been met with that layer. The negative result rests on spike density being far below that cap and below nearest.
