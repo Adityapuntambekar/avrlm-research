@@ -347,3 +347,13 @@ Points for Aditya and Cowork:
 2. A7.2: teach_test takes mIoU changes from the training files, which are at T=4; the maps and the paper use T=1.
 3. A7.2: taught networks get 6 more epochs than the network they are compared with. The weight-0 control of A4.13 (runs/a4rpr_w000, seed 0) has the same extra epochs and could separate the two effects.
 4. A7.2: training logs also print the test score, so they are read with those lines filtered out until step 3.
+
+### 2026-12-24 — A7.1 and A7.0 on VALIDATION (40 scans; not a paper result, test not run)
+Sanity check passed: heights of semantic and nearest equal results/a6/spike_source_val.json exactly (max difference 0.0).
+A7.1 (results/a7/clearance_val.json, SNN, 3-seed mean): refine-all lowers clearance error from 27.3 to 19.9 cm (7.4 cm). Share recovered at budget 0.1: semantic 0.995, uncertainty 0.539, spike density 0.131, random 0.089, nearest 0.072. The coded rule says "supported" on val.
+Review point 1 settled by numbers: error is zero outside the probes, so clearance_mae_m x probes is the summed error over the same drivable cells for every policy. Semantic at 0.1 recovers 0.995 that way too, nearest 0.094: same conclusion on val. Proposal: keep the fixed definition for the verdict, report both.
+To keep in mind for the paper:
+- The interval for the refine-all gain includes zero on val (-2.3 to 10.2 cm; only 4 blocks of 10 scans).
+- Semantic is favoured by construction: the measure only reads cells the map calls moving, and semantic refines predicted-moving cells first. Say so next to the number.
+- After refining, the map blocks 0.15 m2 per scan where the true moving area is 0.41 m2, and outline miss stays at 25 cm: missed movers, not cell size, are most of the remaining error.
+A7.0 (results/a7/resolution_val.json), G when a layer's points carry the TRUE moving label, budgets 0.1 / 0.2: last SA block 0.519 / 0.707 (own) and 0.550 / 0.723 (group), nearest 0.251 / 0.336. On val the layer could have pointed at the right cells, so the spike result is not only a resolution limit. Test decides.
