@@ -338,4 +338,12 @@ Title and SPEC/CLAUDE.md wording not changed yet: waiting for Aditya and Cowork.
 - Final SNN: without the firing penalty, because refinement depends on moving-object labels and weight 0.01 cost 0.020 dynamic IoU. This choice was made AFTER seeing the seed-0 test numbers (say so in the paper). Weight 0.01 is reported as a one-seed trade-off point.
 - Lens is phase A10. Lens and gated updates (A6.2) wait until after 31 January. A7 comes first.
 - IJCNN is double-blind: leave the AIT credit out of the submitted PDF; use the approved line in the final version.
-- BLOCKED: docs/v2/A7_PROTOCOL.md and scripts/a7_paper.py are not on mine/v2-research (head 590bdee) or anywhere on this PC. No A7 step has been run.
+- A7 code and protocol arrived in d3e5404 and were reviewed before any run.
+
+### 2026-12-24 — A7 review by Claude Code, BEFORE any A7 number (no rule changed)
+Checked and fine: layer sizes, radii and 3-NN rule in perfect_signals match configs/a4_pointnet2.yaml and SpikeTap; all checkpoints and teachers for seeds 0/1/2 exist; the attention hook reads the last FP block's spikes, and training is at T=1 so no timestep is missed. 116 tests pass (115 in parallel parts; the 100 ms timing test failed while other programs used the CPU and passed alone on the idle PC).
+Points for Aditya and Cowork:
+1. A7.1: the probe set depends on the map (d_true < 1 m OR d_map < 1 m), so policies are averaged over different cells. To be measured on val next to the fixed definition; must be settled before the test run.
+2. A7.2: teach_test takes mIoU changes from the training files, which are at T=4; the maps and the paper use T=1.
+3. A7.2: taught networks get 6 more epochs than the network they are compared with. The weight-0 control of A4.13 (runs/a4rpr_w000, seed 0) has the same extra epochs and could separate the two effects.
+4. A7.2: training logs also print the test score, so they are read with those lines filtered out until step 3.
