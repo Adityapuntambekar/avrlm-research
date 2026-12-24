@@ -153,7 +153,10 @@ class KittiFormatDataset:
         return len(self.items)
 
     def moving(self, seq):
-        """{frame: set of moving (semantic, instance)} for a sequence, computed once."""
+        """{frame: set of moving (semantic, instance)} for a sequence, computed once. Without a `moving`
+        block in the config the labels already say what moves (SemanticKITTI 252-259): no motion rule."""
+        if "moving" not in self.cfg:
+            return {}
         if seq not in self._moving:
             d = os.path.join(self.root, seq)
             poses = read_poses(d)

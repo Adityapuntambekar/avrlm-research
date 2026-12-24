@@ -73,7 +73,8 @@ def _scan(seed):
     for c in ((3.2, 3.2), (-4.3, 2.1), (6.1, -5.2)):                   # tall in the middle, lower at the edge
         o = g.normal(0, 0.1, (600, 2))
         people.append(np.c_[o + c, np.clip(1.7 - 4 * np.hypot(*o.T), 0.2, None)])
-    return np.concatenate([ground, *people]), np.r_[np.zeros(30000, np.int64), np.full(1800, 2)]
+    pts = np.concatenate([ground, *people])
+    return np.c_[pts, np.full(len(pts), 50.0)], np.r_[np.zeros(30000, np.int64), np.full(1800, 2)]
 
 
 @pytest.fixture
@@ -143,3 +144,17 @@ def test_truelabel_detail_helps(world, monkeypatch, tmp_path):
     a7.truelabel("val")
     r = json.load(open(tmp_path / "truelabel_val.json"))["results"]
     assert r["1.0"]["clearance_mae_m"] < r["0.0"]["clearance_mae_m"] and r["1.0"]["true_area_m2_per_scan"] > 0
+
+
+def test_control_signals_are_cell_values():
+    xyz = np.array([[1.1, 1.1, 0.2], [1.2, 1.3, 1.0], [2.1, 1.1, 0.5]])
+    s = a7.control_signals(xyz, None, np.array([10., 30., 7.], np.float32))
+    assert np.allclose(s["max_height"], [1.0, 1.0, 0.5]) and np.allclose(s["height_range"], [0.8, 0.8, 0])
+    assert np.allclose(s["point_count"], [2, 2, 1]) and np.allclose(s["mean_intensity"], [20, 20, 7])
+
+
+def test_controls_rule():
+    g = lambda a, b: {"0.1": a, "0.2": b}
+    assert a7.controls_rule(g(.5, .75), g(.3, .6)) == "activity carries more than simple geometry"
+    assert "does better than" in a7.controls_rule(g(.5, .75), g(.65, .9))
+    assert "no better than" in a7.controls_rule(g(.5, .75), g(.3, .7)) and "no better than" in a7.controls_rule(g(.5, .75), g(.55, .9))

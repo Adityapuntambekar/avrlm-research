@@ -42,3 +42,4 @@ sampling:
   crop_m: 50.0                            # horizontal range crop around the UGV at (0,0,0)
   voxel_m: 0.1
   num_points: 16384
+  intensity_scale: 255.0                  # intensity is 1-255

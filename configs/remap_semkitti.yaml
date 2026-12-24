@@ -1,0 +1,38 @@
+# SemanticKITTI -> AVRLM 3-class remap (docs/v2/A7_PROTOCOL.md, step 3a). Approved 2026-12-24 (Aditya and Cowork).
+# Class ids fixed by CLAUDE.md: 0 drivable, 1 static obstacle, 2 dynamic object; 255 ignore.
+# Same meaning as configs/remap_semposs.yaml, where the one "ground" class covers every kind of ground.
+remap:
+  40: 0                                   # road
+  44: 0                                   # parking
+  48: 0                                   # sidewalk
+  49: 0                                   # other ground
+  60: 0                                   # lane marking
+  72: 0                                   # terrain (grass, soil)
+  50: 1                                   # building
+  51: 1                                   # fence
+  70: 1                                   # vegetation
+  71: 1                                   # trunk
+  80: 1                                   # pole
+  81: 1                                   # traffic sign
+  252: 2                                  # moving car
+  253: 2                                  # moving bicyclist
+  254: 2                                  # moving person
+  255: 2                                  # moving motorcyclist
+  256: 2                                  # moving on-rails
+  257: 2                                  # moving bus
+  258: 2                                  # moving truck
+  259: 2                                  # moving other vehicle
+# movable, standing still -> 1: car, bicycle, bus, motorcycle, on-rails, truck, other vehicle, person,
+# bicyclist, motorcyclist
+movable: [10, 11, 13, 15, 16, 18, 20, 30, 31, 32]
+# No `moving:` block: the labels already say what moves, so the loader must skip the motion rule.
+ignore_label: 255                         # unlabeled 0, outlier 1, other structure 52, other object 99 (as in the official mapping)
+splits:
+  train: ["00", "01", "02", "03", "04", "05", "06", "07", "09", "10"]
+  test: ["08"]
+  val_fraction: 0.10                      # last 10% of each training sequence
+sampling:                                 # as in remap_semposs.yaml
+  crop_m: 50.0
+  voxel_m: 0.1
+  num_points: 16384
+  intensity_scale: 1.0                    # intensity is 0-0.99

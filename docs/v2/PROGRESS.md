@@ -390,3 +390,9 @@ Sanity: heights of semantic, uncertainty and nearest equal results/a6/foveation_
 | semantic (SNN) | 0.882 | 0.930 |
 Condition (a) 10 points above nearest: met. Condition (b) within 10 points of semantic: not met. Same for the 2-bit ANN. So by the rule fixed in f3c6202: first-layer ACTIVITY (not spikes in particular) carries a usable signal, weaker than the network's output. Title unchanged.
 Open: a non-neural control (height, point count) for SA1 is needed before calling this learned.
+
+### 2026-12-24 — A7 step 3a setup (SemanticKITTI), before any training
+- Data: 2,330 scans (every 10th of 00-10, 408 of sequence 08), 4.58 GB by range requests, CRC-checked (scripts/get_semkitti.py). Remap approved (configs/remap_semkitti.yaml); ignored labels 0, 1, 52, 99 as in the official mapping.
+- Intensity: KITTI 0-0.99, SemanticPOSS 1-255. The scale is now a dataset setting (sampling.intensity_scale: 1 and 255), applied in one function (avrlm.train.network_input). Only the range is matched, nothing else is normalised.
+- For the paper: "moving" differs. SemanticKITTI calls an object moving if it moved at any time while observed; our SemanticPOSS rule needs motion around the scan plus a minimum track length. A car waiting at a light can count as moving there. Sidewalk and terrain are drivable, because SemanticPOSS has one ground class.
+- Recipe: five stages per seed as on SemanticPOSS (twin, SNN from twin, 3 levels, distillation, 2-bit ANN), about 3.5-4 h per seed (scripts/a7_semkitti_seed.sh).

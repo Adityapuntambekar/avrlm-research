@@ -5,6 +5,7 @@
   python scripts/a7_paper.py truelabel --split val|test   # A7.1 CPU: the same map with TRUE labels on the sampled points
   python scripts/a7_paper.py blocks                       # A7.3 GPU + CPU, val only: spike density of all six blocks
   python scripts/a7_paper.py blocks-test                  # A7.3 GPU + CPU: the block chosen by `blocks`, once on test
+  python scripts/a7_paper.py controls --split val|test    # step 1 CPU: rank cells by height, height range, points, intensity
   python scripts/a7_paper.py teach                        # A7.2 GPU: seed 0, three weights, chosen on val
   python scripts/a7_paper.py teach-seeds                  # A7.2 GPU: only if `teach` says go
   python scripts/a7_paper.py teach-test                   # A7.2 GPU + CPU: the one test run
@@ -49,7 +50,7 @@ def score(split, npz, models, jobs, extra=None, clearance=True):
         sxyz, gt = pts[d["index"][j], :3].astype(np.float64), lab[d["index"][j]]
         gt = np.where(gt == 255, 0, gt)
         ref = reference(rxyz, rlab) if clearance else None
-        sigs = extra(sxyz, gt) if extra else {}
+        sigs = extra(sxyz, gt, pts[d["index"][j], 3]) if extra else {}
         for m in models:
             pred, conf = d[f"{m}|pred"][j].astype(np.int64), d[f"{m}|conf"][j]
             oracle = parent_scores(sxyz, gt, conf)[1]["dyn"]
@@ -219,23 +220,20 @@ class BlockTap:
 def extract_blocks(split):
     """The same points as runs/a6_spikes_<split>.npz; predictions, last SA and last FP must come out the same."""
     import torch
-    from avrlm.train import INTENSITY_SCALE
+    from avrlm.train import network_input
     torch.backends.cudnn.allow_tf32 = torch.backends.cuda.matmul.allow_tf32 = False
     path = f"runs/a7_blocks_{split}.npz"
     cfg, raw = a6.dataset(split)
     with np.load(a6.NPZ.format(split)) as z:
         d = {k: z[k] for k in z.files}
     out = {k: d[k] for k in ("frames", "index", "label")}
-    crop = float(raw.samp["crop_m"])
     for m, (name, ck, _) in a6.MODELS.items():
         net = a6.load(cfg, name, ck, "cuda")
         net.infer_T = 1
         tap, got = BlockTap(net), {b: [] for b in ("pred", *BLOCKS)}
         for j, f in enumerate(d["frames"]):
             seq, fi = raw.items[f]
-            p = read_scan(os.path.join(raw.root, seq), raw.names[seq][fi])[0][d["index"][j]].astype(np.float32)
-            p[:, :3] /= crop
-            p[:, 3] /= INTENSITY_SCALE
+            p = network_input(read_scan(os.path.join(raw.root, seq), raw.names[seq][fi])[0][d["index"][j]], raw.samp)
             with torch.no_grad():
                 pred = net(torch.from_numpy(p.T.copy())[None].cuda()).sum(0)[0].argmax(0)
                 for b, v in {"pred": pred, **tap.per_point()}.items():
@@ -317,8 +315,50 @@ def blocks_test():
     save("blocks_test", out)
 
 
+# ---------------------------------------------------------------- step 1: simple controls, no network
+CONTROLS = ("max_height", "height_range", "point_count", "mean_intensity")
+
+
+def control_signals(sxyz, _gt, intensity):
+    """One value per point, the same for all points of a 50 cm cell, so a cell's mean is the cell's value."""
+    from avrlm.mapping.foveation import _key, parent_ij
+    _, inv = np.unique(_key(parent_ij(sxyz[:, :2])), return_inverse=True)
+    n, z = np.bincount(inv), sxyz[:, 2]
+    hi, lo = np.full(len(n), -np.inf), np.full(len(n), np.inf)
+    np.maximum.at(hi, inv, z)
+    np.minimum.at(lo, inv, z)
+    cell = dict(zip(CONTROLS, (hi, hi - lo, n.astype(float), np.bincount(inv, intensity.astype(np.float64)) / n)))
+    return {k: v[inv] for k, v in cell.items()}
+
+
+def controls_rule(sa1, ctrl):
+    """Dated note, step 1. sa1, ctrl: {budget: G}."""
+    if all(sa1[b] >= ctrl[b] + 0.10 - 1e-9 for b in KEY):
+        return "activity carries more than simple geometry"
+    if all(ctrl[b] >= sa1[b] + 0.10 - 1e-9 for b in KEY):
+        return "a hand-written rule does better than first-block activity"
+    return "first-block activity does no better than a hand-written rule"
+
+
+def controls(split):
+    """G uses heights and TRUE labels only, so it does not depend on the network; snn_s0 only fills the map's labels."""
+    jobs = [("nearest", "nearest", None)] + [(c, "spike_density", c) for c in CONTROLS]
+    res = table(score(split, a6.NPZ.format(split), ["snn_s0"], jobs, extra=control_signals, clearance=False))["snn_s0"]
+    g = {n: {b: share(r, b, H) for b in ("0.05", *KEY, "0.5")} for n, r in res.items()}
+    act = json.load(open(f"{OUT}/blocks_{split}.json"))
+    pick = lambda k: act["G_3seed"][k]["sa1"] if split == "val" else act["summary"][k]["G_3seed"]["spike_density"]
+    sa1 = {k: {b: pick(k)[b]["mean"] for b in KEY} for k in ("snn", "q2")}
+    best = max(CONTROLS, key=lambda c: np.mean([g[c][b] for b in KEY])) if split == "val" \
+        else json.load(open(f"{OUT}/controls_val.json"))["best_control"]
+    verdict = {k: controls_rule(sa1[k], g[best]) for k in sa1}
+    for n in g:
+        print(f"{n:15s}", " ".join(f"{b}:{v:.3f}" for b, v in g[n].items()))
+    print("SA1", sa1, "\nbest control (val):", best, "\n", verdict)
+    save(f"controls_{split}", {"split": split, "G": g, "sa1_3seed_mean": sa1, "best_control": best, "verdict": verdict, "results": res})
+
+
 # ---------------------------------------------------------------- A7.0 resolution of the tested layers
-def perfect_signals(sxyz, gt):
+def perfect_signals(sxyz, gt, _intensity=None):
     """What each encoder block would tell the map if it knew the truth: its own centroids, grouping and
     3-NN carry-over (as a6.SpikeTap does), with the true moving label in place of spikes.
     own = the centroid point is moving; group = any moving point in its receptive field (max-pool)."""
@@ -357,12 +397,15 @@ def taught_name(kind, w, s):
 
 def train_taught(kind, w, s):
     tag, model, s = taught_name(kind, w, s)
+    done = f"results/{tag}/{tag}_{model}_s{s}.json"
+    if os.path.exists(done):                                       # also a run recovered from its log (no test block)
+        return json.load(open(done))
     init = f"runs/a4kd_w05_t2_pointnet2_snn_s{s}/best.pt" if kind == "snn" else f"runs/a4q2_pointnet2_q2_s{s}/best.pt"
     subprocess.run([sys.executable, "scripts/run_a3.py", "--tag", tag, "--config", "configs/a4_pointnet2.yaml",
                     "--models", model, "--seeds", str(s), "--epochs", "6", "--frame-stride", "3", "--workers", "2",
                     "--spike-levels", "3", "--init-from", init, "--distill-weight", "0.5", "--distill-temp", "2",
                     "--distill-teacher", f"runs/a4quick_pointnet2_ann_s{s}/best.pt", "--spike-attention", str(w)], check=True)
-    return json.load(open(f"results/{tag}/{tag}_{model}_s{s}.json"))
+    return json.load(open(done))
 
 
 def extract_nets(split, nets):
@@ -463,11 +506,11 @@ def teach_test():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["clearance", "resolution", "truelabel", "blocks", "blocks-test", "teach", "teach-seeds", "teach-test"])
+    ap.add_argument("cmd", choices=["clearance", "resolution", "truelabel", "blocks", "blocks-test", "controls", "teach", "teach-seeds", "teach-test"])
     ap.add_argument("--split", choices=["val", "test"], default="val")
     a = ap.parse_args()
     done = f"{OUT}/{a.cmd.replace('-', '_')}{'' if '-' in a.cmd else '_' + a.split}.json"
     if (a.split == "test" or a.cmd == "blocks-test") and os.path.exists(done):
         raise SystemExit(f"{done} exists; test runs are done once")
-    {"clearance": lambda: clearance(a.split), "resolution": lambda: resolution(a.split), "truelabel": lambda: truelabel(a.split), "blocks": blocks, "blocks-test": blocks_test, "teach": teach,
+    {"clearance": lambda: clearance(a.split), "resolution": lambda: resolution(a.split), "truelabel": lambda: truelabel(a.split), "blocks": blocks, "blocks-test": blocks_test, "controls": lambda: controls(a.split), "teach": teach,
      "teach-seeds": teach_seeds, "teach-test": teach_test}[a.cmd]()

@@ -28,7 +28,7 @@ from avrlm.models.twins import make_ann_twin, make_q2_twin
 
 CLASSES = ["drivable", "static", "dynamic"]
 IGNORE = 255
-INTENSITY_SCALE = 255.0   # SemanticPOSS intensity is 0-255
+INTENSITY_SCALE = 255.0   # default: SemanticPOSS intensity is 0-255; a dataset can set sampling.intensity_scale
 
 
 def set_seed(seed):
@@ -38,22 +38,28 @@ def set_seed(seed):
     torch.cuda.manual_seed_all(seed)
 
 
+def network_input(points, samp):
+    """(N, 4) x, y, z, intensity -> (N, 4) float32 as the networks see it; samp = the dataset's `sampling` block.
+    The only place where inputs are scaled: training, evaluation and every extraction use it."""
+    p = points.astype(np.float32).copy()
+    p[:, :3] /= float(samp["crop_m"])
+    p[:, 3] /= float(samp.get("intensity_scale", INTENSITY_SCALE))
+    return p
+
+
 class TorchFrames(torch.utils.data.Dataset):
     """KittiFormatDataset item -> (features (4, N) float32, labels (N,) int64).
-    Features: x, y, z divided by the crop radius, intensity / 255."""
+    Features: x, y, z divided by the crop radius, intensity by the dataset's scale (network_input)."""
 
     def __init__(self, ds):
         self.ds = ds
-        self.crop = float(ds.samp["crop_m"])
 
     def __len__(self):
         return len(self.ds)
 
     def __getitem__(self, i):
         it = self.ds[i]
-        p = it["points"].astype(np.float32).copy()
-        p[:, :3] /= self.crop
-        p[:, 3] /= INTENSITY_SCALE
+        p = network_input(it["points"], self.ds.samp)
         return torch.from_numpy(p.T.copy()), torch.from_numpy(it["labels"].astype(np.int64))
 
 
@@ -319,6 +325,7 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
             best = vmiou
             torch.save(model.state_dict(), os.path.join(ckpt_dir, "best.pt"))
 
+    del train_dl, val_dl                   # ends their worker processes: the test workers need the memory (WinError 1455)
     model.load_state_dict(torch.load(os.path.join(ckpt_dir, "best.pt"), map_location=device, weights_only=True))
     cm, iou, miou = evaluate(model, test_dl, device, amp_dtype)
     x1 = next(iter(test_dl))[0]
