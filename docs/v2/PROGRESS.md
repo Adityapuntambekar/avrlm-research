@@ -424,3 +424,8 @@ Sources: results/a7/controls_val.json, results/a7/controls_test.json (test run o
 | nearest | 0.270 | 0.338 | 0.449 |
 Rule (dated note): point count is at least 10 points above SA1 at both budgets, for the SNN (+25.8, +12.7) and the 2-bit ANN (+25.0, +10.9). Verdict: "a hand-written rule does better than first-block activity".
 Consequence for the main claim: "nearest" was a weak baseline. Against point count the semantic policy leads by 12.8 points at 0.1 and 4.8 at 0.2 on test; on val 0.778 / 0.914 for point count. Point count must be a baseline in the main table. No claim changed yet: Aditya and Cowork decide.
+
+### 2026-12-24 — A7 step 3a pre-check: go
+Source: results/a7/semkitti_precheck.json, results/a7/semkitti_class_stats.json. Sequence 08: 83 of 408 test scans have a moving object within 10 m (rule: at least 50). Scans within 10 m by group: moving vehicles 19, parked vehicles 338, moving people 37, still people 5, moving riders 31, still riders 7. So parked cars outnumber moving ones by far, the hard case for a single scan.
+Ignored points within 10 m: SemanticKITTI 2.97% (outliers 0.03%), SemanticPOSS 02 0.46%; 50 cm cells whose highest point is ignored: 2.2% and 0.55%.
+Moving points: 0.21% of the labelled training points. Seed 0 started (scripts/a7_semkitti_seed.sh 0, log runs/a7k_seed0.log); each stage has a 2 h limit and is retried, so a hang cannot cost the night.

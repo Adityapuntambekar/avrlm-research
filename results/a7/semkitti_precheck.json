@@ -1,0 +1,60 @@
+{
+  "rule": "fewer than 50 test scans with a moving object within 10 m: stop and ask",
+  "test_scans": 408,
+  "test_scans_with_moving_object_within_10m": 83,
+  "go": true,
+  "within_10m_on_08": {
+    "moving vehicles": {
+      "scans": 19,
+      "points": 48371
+    },
+    "parked vehicles": {
+      "scans": 338,
+      "points": 2496982
+    },
+    "moving people": {
+      "scans": 37,
+      "points": 23632
+    },
+    "still people": {
+      "scans": 5,
+      "points": 2430
+    },
+    "moving riders": {
+      "scans": 31,
+      "points": 19259
+    },
+    "still riders": {
+      "scans": 7,
+      "points": 1073
+    },
+    "bicycles and motorcycles without rider": {
+      "scans": 69,
+      "points": 41120
+    }
+  },
+  "semantickitti_08": {
+    "scans": 408,
+    "points_within_10m": 30551771,
+    "ignored_share": 0.029669180225264193,
+    "outlier_share": 0.0002891485406852519,
+    "cells_whose_top_point_is_ignored": 0.021713849715849293,
+    "intensity_min_mean_max": [
+      0.0,
+      0.2897623853596801,
+      0.9900000095367432
+    ]
+  },
+  "semanticposs_02": {
+    "scans": 100,
+    "points_within_10m": 1422219,
+    "ignored_share": 0.004581572880126056,
+    "outlier_share": null,
+    "cells_whose_top_point_is_ignored": 0.005536840596330275,
+    "intensity_min_mean_max": [
+      1.0,
+      17.37884179027275,
+      255.0
+    ]
+  }
+}

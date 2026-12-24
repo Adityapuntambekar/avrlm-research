@@ -1,0 +1,74 @@
+{
+  "config": "configs/remap_semkitti.yaml",
+  "splits": {
+    "train": {
+      "frames": 1729,
+      "sequences": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "09",
+        "10"
+      ],
+      "points": {
+        "drivable": 93500550,
+        "static": 111566131,
+        "dynamic": 424605,
+        "ignore": 6568153
+      },
+      "fraction_of_labelled": {
+        "drivable": 0.45500980513597056,
+        "static": 0.5429239028656426,
+        "dynamic": 0.0020662919983867344
+      }
+    },
+    "val": {
+      "frames": 193,
+      "sequences": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "09",
+        "10"
+      ],
+      "points": {
+        "drivable": 10388208,
+        "static": 12650109,
+        "dynamic": 141951,
+        "ignore": 825553
+      },
+      "fraction_of_labelled": {
+        "drivable": 0.44814874444074587,
+        "static": 0.5457274695874957,
+        "dynamic": 0.006123785971758394
+      }
+    },
+    "test": {
+      "frames": 408,
+      "sequences": [
+        "08"
+      ],
+      "points": {
+        "drivable": 21943922,
+        "static": 25653762,
+        "dynamic": 165172,
+        "ignore": 2243513
+      },
+      "fraction_of_labelled": {
+        "drivable": 0.459434879689774,
+        "static": 0.5371069518958415,
+        "dynamic": 0.0034581684143846006
+      }
+    }
+  }
+}
