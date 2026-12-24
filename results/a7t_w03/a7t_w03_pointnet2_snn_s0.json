@@ -1,0 +1,68 @@
+{
+  "run": "a7t_w03_pointnet2_snn_s0",
+  "seed": 0,
+  "recovered": "training finished; the run hung (WinError 1455, out of memory) before its T=4 test evaluation. Values below are from runs/a7_teach.log (4 decimals); weights: runs/a7t_w03_pointnet2_snn_s0/best.pt, saved at the best epoch. No test numbers.",
+  "best_val_miou": 0.6868,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.1884,
+      "val_miou": 0.678,
+      "val_iou": {
+        "drivable": 0.733,
+        "static": 0.918,
+        "dynamic": 0.383
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1704,
+      "val_miou": 0.6634,
+      "val_iou": {
+        "drivable": 0.734,
+        "static": 0.916,
+        "dynamic": 0.341
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1635,
+      "val_miou": 0.6868,
+      "val_iou": {
+        "drivable": 0.749,
+        "static": 0.924,
+        "dynamic": 0.388
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.1591,
+      "val_miou": 0.6766,
+      "val_iou": {
+        "drivable": 0.742,
+        "static": 0.919,
+        "dynamic": 0.368
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.1543,
+      "val_miou": 0.6781,
+      "val_iou": {
+        "drivable": 0.741,
+        "static": 0.919,
+        "dynamic": 0.375
+      }
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.1521,
+      "val_miou": 0.6833,
+      "val_iou": {
+        "drivable": 0.745,
+        "static": 0.921,
+        "dynamic": 0.384
+      }
+    }
+  ]
+}

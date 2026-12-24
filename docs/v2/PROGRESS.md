@@ -396,3 +396,16 @@ Open: a non-neural control (height, point count) for SA1 is needed before callin
 - Intensity: KITTI 0-0.99, SemanticPOSS 1-255. The scale is now a dataset setting (sampling.intensity_scale: 1 and 255), applied in one function (avrlm.train.network_input). Only the range is matched, nothing else is normalised.
 - For the paper: "moving" differs. SemanticKITTI calls an object moving if it moved at any time while observed; our SemanticPOSS rule needs motion around the scan plus a minimum track length. A car waiting at a light can count as moving there. Sidewalk and terrain are drivable, because SemanticPOSS has one ground class.
 - Recipe: five stages per seed as on SemanticPOSS (twin, SNN from twin, 3 levels, distillation, 2-bit ANN), about 3.5-4 h per seed (scripts/a7_semkitti_seed.sh).
+
+### 2026-12-24 — A7 step 2, `teach` (seed 0, validation only): GO, weight 1.0
+Source: results/a7/teach_val.json (T=1, 199 val scans; G at budgets 0.1 / 0.2). Rule: val mIoU within 0.01 of the unmodified SNN (0.6756) and spike density at least 10 points above nearest at both budgets.
+| attention loss weight | val mIoU | val dynamic IoU | G spike density | G semantic (same network) | passes |
+|---|---|---|---|---|---|
+| 0.1 | 0.6745 | 0.360 | 0.892 / 0.960 | 0.927 / 0.956 | yes |
+| 0.3 | 0.6732 | 0.358 | 0.913 / 0.983 | 0.908 / 0.936 | yes |
+| 1.0 | 0.6737 | 0.365 | 0.954 / 0.983 | 0.904 / 0.935 | yes, chosen (highest mean G) |
+| 0 (control, same extra training) | 0.6773 | 0.365 | 0.000 / 0.000 | 0.881 / 0.900 | no |
+Nearest: 0.251 / 0.336. The control shows that the loss, not the extra training, makes the spikes point at moving objects.
+Limits: one seed, validation scans, last FP block only. The loss is trained with the true moving labels, so the spikes become a second supervised detector; this is not something spikes do by themselves. The 2-bit ANN needs the same loss before anything is said about spikes in particular.
+Run w0.3 hung (WinError 1455) while starting its test evaluation, after training had finished: best.pt (epoch 3) is complete, its results file was rebuilt from the log and marked "recovered", without test numbers. Cause fixed: training workers are now closed before the test evaluation (avrlm/train.py).
+Step 5 (controls, seeds, `teach-test` once) is now allowed, last in the order. No test number of these runs was read.
