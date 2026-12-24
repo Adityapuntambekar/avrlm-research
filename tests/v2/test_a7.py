@@ -1,0 +1,105 @@
+"""A7: attention loss, resolution probe, rules, and the scoring loop on a synthetic scene."""
+import numpy as np
+import pytest
+import torch
+
+import scripts.a7_paper as a7
+from avrlm.models.pointnet2_snn import PointNet2SNN
+from avrlm.models.twins import make_q2_twin
+from avrlm.train import SpikeAttentionLoss
+
+
+def _net(q2):
+    torch.manual_seed(0)
+    m = PointNet2SNN(npoints=(64, 16, 4), radii_m=(0.3, 0.6, 1.2), k=8, coord_scale_m=1.0,
+                     widths=((8, 8, 16), (16, 16, 32), (32, 32, 64)), fp_widths=((32, 32), (16, 16), (16, 16)),
+                     threshold=0.2, chunk=64, spike_levels=3)
+    return (make_q2_twin(m, 3) if q2 else m).train()
+
+
+@pytest.mark.parametrize("q2", [False, True])
+def test_attention_loss_teaches_moving_points_to_spike_more(q2):
+    m = _net(q2)
+    x = torch.rand(2, 4, 256, generator=torch.Generator().manual_seed(1)) * 2 - 1
+    y = torch.where(x[:, 0] > 0.6, 2, 0)
+    y[:, :5] = 255
+    att = SpikeAttentionLoss(m, 1.0)
+    opt = torch.optim.Adam(m.parameters(), 5e-3)
+
+    def gap():
+        m(x)
+        r = att.out.mean(1)
+        return (r[y == 2].mean() - r[y == 0].mean()).item()
+    before, first = gap(), None
+    for _ in range(80):
+        m(x)
+        loss = att(y)
+        first = first if first is not None else loss.item()
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    assert loss.item() < 0.5 * first and gap() > before + 0.1
+
+
+def test_attention_loss_is_zero_without_moving_points():
+    m = _net(False)
+    att = SpikeAttentionLoss(m, 1.0)
+    m(torch.rand(1, 4, 256))
+    loss = att(torch.zeros(1, 256, dtype=torch.long))
+    loss.backward()
+    assert loss.item() == 0
+
+
+def test_rules():
+    assert a7.clearance_verdict(0.04, 0.9, 0.3) == "detail does not improve free space"
+    assert a7.clearance_verdict(0.06, 0.75, 0.3) == "supported"
+    assert a7.clearance_verdict(0.06, 0.75, 0.70) != "supported" and a7.clearance_verdict(0.06, 0.6, 0.3) != "supported"
+    g = lambda sp: {"spike_density": dict.fromkeys(a7.KEY, sp), "semantic": dict.fromkeys(a7.KEY, 0.88), "nearest": dict.fromkeys(a7.KEY, 0.4)}
+    assert a7.passes(g(0.79)) and not a7.passes(g(0.77))
+
+
+def _scan(seed):
+    g = np.random.default_rng(seed)
+    ground = np.c_[g.uniform(-9, 9, (30000, 2)), g.normal(0, .01, 30000)]
+    people = []
+    for c in ((3.2, 3.2), (-4.3, 2.1), (6.1, -5.2)):                   # tall in the middle, lower at the edge
+        o = g.normal(0, 0.1, (600, 2))
+        people.append(np.c_[o + c, np.clip(1.7 - 4 * np.hypot(*o.T), 0.2, None)])
+    return np.concatenate([ground, *people]), np.r_[np.zeros(30000, np.int64), np.full(1800, 2)]
+
+
+@pytest.fixture
+def world(monkeypatch, tmp_path):
+    """Two fake scans behind the dataset interface, and a prediction file: labels right, spikes uninformative."""
+    scans = [_scan(0), _scan(1)]
+
+    class Raw:
+        root, names, items = "", {"02": ["a", "b"]}, [("02", 0), ("02", 1)]
+
+        def full_labels(self, f, scan):
+            return scans[f]
+    monkeypatch.setattr(a7.a6, "dataset", lambda split: (None, Raw()))
+    monkeypatch.setattr(a7, "read_scan", lambda *_: None)
+    g = np.random.default_rng(5)
+    idx = np.stack([g.choice(31800, 8000, replace=False) for _ in scans])
+    d = {"frames": np.array([0, 1]), "index": idx}
+    for s in a7.SEEDS:
+        d[f"snn_s{s}|pred"] = np.stack([lab[i] for (_, lab), i in zip(scans, idx)])
+        d[f"snn_s{s}|conf"] = np.full(idx.shape, 0.9)
+        d[f"snn_s{s}|sa"] = d[f"snn_s{s}|fp"] = g.random(idx.shape)
+    p = tmp_path / "p.npz"
+    np.savez(p, **d)
+    return str(p)
+
+
+def test_scoring_end_to_end(world):
+    models = [f"snn_s{s}" for s in a7.SEEDS]
+    jobs = [("semantic", "semantic", None), ("nearest", "nearest", None), ("spike_density", "spike_density", "sa"),
+            ("points", "spike_density", "points"), ("sa3_own", "spike_density", "sa3_own")]
+    rows = a7.score("val", world, models, jobs, extra=a7.perfect_signals)
+    r = a7.table(rows)["snn_s0"]
+    assert r["semantic"]["1.0"][a7.C] < r["semantic"]["0.0"][a7.C]                  # detail helps
+    assert a7.share(r["semantic"], "0.05", a7.H) > 0.9 > 0.5 > a7.share(r["spike_density"], "0.05", a7.H)
+    assert a7.share(r["points"], "0.1", a7.H) > 0.9                                  # a perfect per-point signal works
+    ci = a7.block_ci(rows, "snn", ("semantic", "0.0"), ("semantic", "0.1"), n=50, block=1)
+    assert ci["ci95_m"][0] <= ci["diff_m"] <= ci["ci95_m"][1] and ci["diff_m"] > 0

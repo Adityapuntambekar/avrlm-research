@@ -36,6 +36,7 @@ if __name__ == "__main__":
     ap.add_argument("--distill-weight", type=float, help="weight of the distillation loss (train.distill_weight)")
     ap.add_argument("--distill-temp", type=float, help="distillation temperature (train.distill_temperature)")
     ap.add_argument("--distill-teacher", help="teacher checkpoint (train.distill_teacher), an ANN twin")
+    ap.add_argument("--spike-attention", type=float, help="A7.2: weight of the spike attention loss")
     a = ap.parse_args()
     out_dir = f"results/{a.tag}_smoke" if a.smoke else f"results/{a.tag}"
     os.makedirs("runs", exist_ok=True)
@@ -59,7 +60,8 @@ if __name__ == "__main__":
                                         "train.init_from": a.init_from, "model.spike_levels": a.spike_levels,
                                         "train.distill_weight": a.distill_weight,
                                         "train.distill_temperature": a.distill_temp,
-                                        "train.distill_teacher": a.distill_teacher})
+                                        "train.distill_teacher": a.distill_teacher,
+                                        "train.spike_attention_weight": a.spike_attention})
             if a.smoke:
                 cfg["data"]["limit_frames"], cfg["train"]["epochs"] = 20, 1
             cfg["run_name"] = f"{a.tag}_{model}_s{seed}"

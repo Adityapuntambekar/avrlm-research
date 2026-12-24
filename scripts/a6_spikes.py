@@ -35,6 +35,7 @@ MODELS = {f"snn_s{s}": ("pointnet2_snn", f"runs/a4kd_w05_t2_pointnet2_snn_s{s}/b
 MODELS.update({f"q2_s{s}": ("pointnet2_q2", f"runs/a4q2_pointnet2_q2_s{s}/best.pt", f"runs/eval_q2_s{s}.npz")
                for s in SEEDS})
 BUDGETS = {"val": (0.0, 0.1, 0.2, 1.0), "test": (0.0, 0.05, 0.1, 0.2, 0.35, 0.5, 1.0)}
+NPZ = "runs/a6_spikes_{}.npz"
 CHOICE, OUT = "results/a6/spike_source_val.json", "results/a6/foveation_spikes.json"
 
 
@@ -107,14 +108,16 @@ def extract(split):
                 print(f"{split} scan {i}/{len(raw)} ({time.time() - t0:.0f}s)", flush=True)
     if split == "test":
         for m, (_, _, path) in MODELS.items():
+            if path is None:                               # no saved evaluation of this model
+                continue
             d = np.load(path)
             same = (d["label"].reshape(-1, n)[::STEP] == labels).mean()
             agree = (d["pred_T1"].reshape(-1, n)[::STEP] == out[f"{m}|pred"]).mean()
             print(f"{m}: labels identical {same:.6f}, predictions agree {agree:.6f}")
             if same != 1.0 or agree < 0.999:
                 raise SystemExit("does not reproduce the saved evaluation; stop")
-    np.savez_compressed(f"runs/a6_spikes_{split}.npz", frames=np.array(frames), index=index, label=labels, **out)
-    print(f"saved runs/a6_spikes_{split}.npz ({time.time() - t0:.0f}s)")
+    np.savez_compressed(NPZ.format(split), frames=np.array(frames), index=index, label=labels, **out)
+    print(f"saved {NPZ.format(split)} ({time.time() - t0:.0f}s)")
 
 
 def gain(res, b):
@@ -136,7 +139,7 @@ def verdict(g):
 
 def score(split):
     cfg, raw = dataset(split)
-    d = np.load(f"runs/a6_spikes_{split}.npz")
+    d = np.load(NPZ.format(split))
     d = {k: d[k] for k in d.files}
     if split == "val":
         models, sources = [m for m in MODELS if m.startswith("snn")], ("fp", "sa")

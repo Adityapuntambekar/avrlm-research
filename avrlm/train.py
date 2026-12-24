@@ -115,6 +115,30 @@ class RatePenalty:
         return self.weight * torch.clamp(r - self.target, min=0).mean(), float(r.mean())
 
 
+class SpikeAttentionLoss:
+    """A7.2 (off unless train.spike_attention_weight > 0): teaches the last FP block to spike more on
+    moving points. r = a point's mean spike count over channels (2-bit ANN: activation level). Per scan,
+    up to `pairs` moving and background points are drawn and every pair pays
+    max(0, margin - (r_moving - r_background)). Scans without moving points are skipped."""
+
+    def __init__(self, model, weight, margin=0.3, pairs=512):
+        self.weight, self.margin, self.pairs, self.out = weight, margin, pairs, None
+        self.act = model.fp[-1].net[-1]
+        self.handle = model.fp[-1].register_forward_hook(lambda _m, _i, o: setattr(self, "out", o))
+
+    def __call__(self, labels):
+        scale = getattr(self.act, "scale", None)                 # 2-bit ANN step size
+        r = self.out.float().mean(1) / (scale.detach().float() if torch.is_tensor(scale) else 1.0)
+        self.out, terms = None, []
+        for ri, yi in zip(r, labels):
+            mov, bg = ri[yi == 2], ri[(yi != 2) & (yi != IGNORE)]
+            if len(mov) and len(bg):
+                mov = mov[torch.randperm(len(mov), device=mov.device)[:self.pairs]]
+                bg = bg[torch.randperm(len(bg), device=bg.device)[:self.pairs]]
+                terms.append(torch.clamp(self.margin - (mov[:, None] - bg[None]), min=0).mean())
+        return self.weight * torch.stack(terms).mean() if terms else r.sum() * 0.0
+
+
 def distill_loss(student_logits, teacher_logits, temperature):
     """Hinton-style KD: T^2 * KL(softmax(teacher / T) || softmax(student / T)), mean over points.
     logits (B, C, N)."""
@@ -250,6 +274,8 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
     penalty = (RatePenalty(model, rp_w, float(cfg["train"].get("rate_penalty_target", 0.125)),
                            relative=float(rp_rel) if rp_rel is not None else None)
                if (rp_w > 0 or rp_rel is not None) and not is_ann else None)
+    sa_w = float(cfg["train"].get("spike_attention_weight", 0.0))
+    attention = SpikeAttentionLoss(model, sa_w) if sa_w > 0 else None
     best, history, t0 = -1.0, [], time.time()
     for ep in range(epochs):
         model.train()
@@ -267,6 +293,8 @@ def run(cfg, out_dir="results/a3", runs_dir="runs", log=print):
                 pen, rate = penalty()
                 loss = loss + pen
                 rates.append(rate)
+            if attention is not None:
+                loss = loss + attention(y)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), clip)
