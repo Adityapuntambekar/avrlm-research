@@ -78,3 +78,47 @@ conditions of the title rule separately, at both budgets on 3-seed means: (a) at
 10 points of semantic. Only (a): "first-layer spikes carry a usable signal, weaker than the network's output".
 Both: Aditya and Cowork decide about title and claims. Neither: the val finding did not hold on test. If the 2-bit ANN meets
 the same conditions, the statement is about network activity, not spikes. The title does not change on this result alone.
+
+## Dated note, 2026-12-24, evening (Aditya and Cowork): steps 1, 3a, 3, 4
+Written AFTER all A7 test results of b3ec274 were known (clearance, resolution, truelabel, blocks) and while `teach` was
+training; BEFORE any number of the steps below.
+Reading of b3ec274: free space fails its rule (3.1 cm, 95% interval 1.8 to 4.4, bar 5 cm) and the unsafe share rises with
+refinement, with true labels too; reported openly, kept out of abstract and contributions. SA1 meets condition (a) only, the
+2-bit ANN likewise: about activity, not spikes. The finding is about WHERE in the network: the first block points at moving
+objects, the deeper blocks read here do not. Title unchanged.
+
+**Step 1, simple controls (CPU).** Near cells ranked without a network by (i) maximum height, (ii) height range, (iii) point
+count, (iv) mean intensity; highest first; same points, cells, budgets and scoring as A7.3. Val picks the best control by the
+mean of G(0.1), G(0.2). Test: all four, once; the rule uses the control picked on val.
+- SA1 at least 10 points above it at both budgets: "activity carries more than simple geometry".
+- Control at least 10 points above SA1 at both budgets: say that instead.
+- Anything else: "first-block activity does no better than a hand-written rule", stated wherever SA1 is mentioned.
+Reported before any claim is touched.
+
+**Step 3a, SemanticKITTI.** Every 10th scan of sequences 00-10 (2,330 scans), fetched by range requests. Test 08; train 00-07,
+09, 10, last 10% of each = val; class weights from this training split. Same 3 classes; labels 252-259 = moving (2), their
+non-moving versions = 1; no motion rule. Same recipe as SemanticPOSS (twin, init, multi-level, distillation, 2-bit ANN,
+every 3rd training scan, 6 epochs, T=1), seeds 0, 1, 2; seed 0 first, then report the gate and stop.
+Pre-check before training: scans and points within 10 m on 08, moving vs still, for vehicles, people, riders. Fewer than 50 test
+scans with a moving object within 10 m: stop and ask.
+- Gate: SNN seed 0, val dynamic IoU at T=1, threshold 0.15.
+- Part A, judged whatever the gate says: SA1 above nearest and SA3 below nearest, both budgets, 3-seed means. True: "the
+  activity pattern repeats on a second dataset".
+- Part B, only if the gate is passed: semantic above SA1 at both budgets. True: "label guidance repeats too".
+- Gate failed: no claim about the policy ranking on this dataset; give the numbers with the dynamic IoU and say that one scan
+  cannot separate a moving car from a parked one.
+- Descriptive, both datasets: the same G with ALL movable objects, moving or not, as the target.
+- No change of classes, input or training to raise the dynamic IoU after seeing it. Reported whatever comes out.
+
+**Step 3, leave one sequence out.** Test on 00, 01, 04, 05 in turn; train on the other four of {00, 01, 02, 04, 05}, val = last
+10% of each; class weights per fold; seed 0; nothing else changes. Every 5th scan, T=1. Policies: semantic, uncertainty,
+nearest, random, SA1, SA3, the control of step 1; also mIoU, dynamic IoU, clearance gain, unsafe share. The ordering semantic >
+SA1 > nearest > SA3 "holds across sequences" if true at both budgets in at least 4 of 5 (02 = existing seed 0). To state:
+settings were chosen earlier using val parts of these sequences. A test checks that no fold's test scans reach training, val or
+class weights.
+
+**Step 4, one full-length check.** Twin 12 epochs on all training scans; SNN from it in one stage (3 levels, distillation 0.5,
+temperature 2, 12 epochs, all scans); seed 0, test on 02, T=1. mIoU, dynamic IoU, G for semantic, nearest and six blocks,
+clearance gain. Descriptive.
+**Step 5** (only if `teach` says go): controls and seeds, then `teach-test` once.
+Order: 1, 2 (`teach`), 3a seed 0, 3, 3a seeds 1 and 2, 4, 5. If nights run short before 12 January: drop 5, then 4.
