@@ -1,0 +1,22 @@
+{
+  "created": "2026-12-24 22:18:53",
+  "smoke": false,
+  "models": {
+    "pointnet2_q2": {
+      "runs": [
+        "a7k_q2_pointnet2_q2_s0"
+      ],
+      "test_miou_mean": 0.6358995400837468,
+      "test_miou_std": 0.0,
+      "test_iou_mean": {
+        "drivable": 0.864874352807127,
+        "static": 0.9101070418343573,
+        "dynamic": 0.1327172256097561
+      },
+      "latency_ms_mean": 842.6914399955422,
+      "energy_uJ_per_frame_ops": 11348.3710464,
+      "energy_uJ_per_frame_with_mem": 23683.556966400003,
+      "mean_firing_rate": null
+    }
+  }
+}

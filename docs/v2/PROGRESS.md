@@ -429,3 +429,18 @@ Consequence for the main claim: "nearest" was a weak baseline. Against point cou
 Source: results/a7/semkitti_precheck.json, results/a7/semkitti_class_stats.json. Sequence 08: 83 of 408 test scans have a moving object within 10 m (rule: at least 50). Scans within 10 m by group: moving vehicles 19, parked vehicles 338, moving people 37, still people 5, moving riders 31, still riders 7. So parked cars outnumber moving ones by far, the hard case for a single scan.
 Ignored points within 10 m: SemanticKITTI 2.97% (outliers 0.03%), SemanticPOSS 02 0.46%; 50 cm cells whose highest point is ignored: 2.2% and 0.55%.
 Moving points: 0.21% of the labelled training points. Seed 0 started (scripts/a7_semkitti_seed.sh 0, log runs/a7k_seed0.log); each stage has a 2 h limit and is retried, so a hang cannot cost the night.
+
+### 2026-12-24 — A7 step 3a, SemanticKITTI seed 0: gate PASSED (0.175, threshold 0.15)
+Source: results/a7/semkitti_gate.json (T=1, all 193 val scans, sampling seed + 2 as in the SemanticPOSS T=1 evaluations; run once).
+| network | val mIoU | drivable | static | dynamic |
+|---|---|---|---|---|
+| SNN (gate) | 0.6483 | 0.866 | 0.904 | 0.175 |
+| ANN twin | 0.6652 | 0.876 | 0.916 | 0.204 |
+| 2-bit ANN | 0.6716 | 0.873 | 0.916 | 0.226 |
+Caution: the margin is small and noisy. The same SNN checkpoint gave dynamic 0.146 during training (T=4, other sampled points, results/a7k_kd/), and epochs varied between 0.077 and 0.146. The gate allows Part B to be judged on 3 seeds; it is not a claim by itself. The 2-bit ANN is above the SNN on all three classes. No test number was read.
+Training time seed 0: 3.22 h over five stages (train_minutes in results/a7k_*/).
+
+HANDOFF (2026-12-24, 22:30): PC off for the night, nothing running.
+- Next: step 3, first fold. `python scripts/a7_folds.py 00` (CPU), check the fold statistics, commit its configs, then `bash scripts/a7_fold.sh 00` detached with keep-awake (four stages, SNN only: the dated note's step 3 policies need no 2-bit ANN).
+- Open with Aditya and Cowork: point count as main baseline, interval for semantic minus point count, place of step 5 in the order.
+- Not written yet: KITTI map scoring (Part A/B), fold scoring, step 4 script, hero figure, LaTeX tables; `teach-seeds` / `teach-test` still need the weight-0 controls.
