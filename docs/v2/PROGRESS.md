@@ -373,3 +373,20 @@ A7.0 (results/a7/resolution_val.json), G when a layer's points carry the TRUE mo
 | FP3 | 0.004 / 0.007 | 0.198 | 0.000 / 0.001 | 0.290 |
 Nearest 0.251 / 0.336, semantic 0.847 / 0.894 (SNN). SA1 passes the rule and is tested once. SA2, SA3 and FP3 are clearly inverted (AUC well below 0.5): moving points are quieter there.
 - Open question before any claim: SA1 sees only local shape and intensity, so its spikes may just mark tall or dense spots. A non-neural control (rank cells by height or point count) would tell. Not run; needs a rule from Aditya and Cowork.
+
+### 2026-12-24 — A7 TEST results (each run once, 100 scans of sequence 02, T=1, 3 seeds)
+Sanity: heights of semantic, uncertainty and nearest equal results/a6/foveation_spikes.json (max difference 0.0).
+**A7.1 free space — VERDICT: not supported** (coded label "detail does not improve free space"; results/a7/clearance_test.json). Refine-all lowers clearance error from 33.4 to 30.3 cm: 3.1 cm for the SNN (95% interval 1.8 to 4.4), 3.4 cm for the 2-bit ANN (1.5 to 4.9). The gain is real but below the 5 cm bar fixed beforehand (val had 7.4 cm). By the rule the paper says so and keeps the height result with its size in cm.
+- The unsafe share goes UP with detail: 13.8% -> 17.7% (SNN), 14.4% -> 19.3% (2-bit): the coarse map is safer because it blocks whole cells. Report this.
+- Shares: semantic 1.00, uncertainty 0.48, nearest 0.00 at budget 0.1 (favoured by construction, dated note 4). On the same cells the policies' shares are unstable (uncertainty -0.99), because the summed gain is small; do not quote them as a ranking.
+- True labels on the sampled points (results/a7/truelabel_test.json), all refined: 8.1 cm, outline miss 5.0 cm, against 30.3 and 29.1 cm with network labels. Label errors dominate, not cell size. Blocked area 0.12 vs true 0.36 m2 also with true labels: sampling.
+**A7.0 layer resolution** (results/a7/resolution_test.json): last SA block with the TRUE label reaches G 0.633 / 0.799 (own), nearest 0.338 / 0.449: at least 10 points above, so the layer could have worked and the A6.1b result stands. Its cap also lies more than 10 points below semantic (0.882 / 0.930), so "within 10 points of semantic" could not have been met with it (say so). Spike density there (0.068 / 0.143, A6.1b) is far below the cap and below nearest.
+**A7.3 first layer, SA1** (later test on the same sequence, block chosen on val; results/a7/blocks_test.json):
+| | B=0.1 | B=0.2 |
+|---|---|---|
+| SNN spikes, SA1 | 0.496 +- 0.020 | 0.755 +- 0.014 |
+| 2-bit activation, SA1 | 0.504 +- 0.020 | 0.773 +- 0.018 |
+| nearest | 0.338 | 0.449 |
+| semantic (SNN) | 0.882 | 0.930 |
+Condition (a) 10 points above nearest: met. Condition (b) within 10 points of semantic: not met. Same for the 2-bit ANN. So by the rule fixed in f3c6202: first-layer ACTIVITY (not spikes in particular) carries a usable signal, weaker than the network's output. Title unchanged.
+Open: a non-neural control (height, point count) for SA1 is needed before calling this learned.

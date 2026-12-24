@@ -1,0 +1,25 @@
+{
+  "split": "test",
+  "what": "true labels on the sampled points (unlabelled points ignored)",
+  "results": {
+    "0.0": {
+      "clearance_mae_m": 0.1679247962333641,
+      "unsafe_share": 0.05863406297245777,
+      "outline_miss_m": 0.015855972417136578,
+      "outline_bloat_m": 0.1440677318526522,
+      "blocked_area_m2_per_scan": 1.7700000000000002,
+      "true_area_m2_per_scan": 0.35900000000000004,
+      "probes": 15213
+    },
+    "1.0": {
+      "clearance_mae_m": 0.08082745231937442,
+      "unsafe_share": 0.10919818946007114,
+      "outline_miss_m": 0.05023029628198149,
+      "outline_bloat_m": 0.0013116685546690347,
+      "blocked_area_m2_per_scan": 0.12162500000000004,
+      "true_area_m2_per_scan": 0.35900000000000004,
+      "probes": 12372
+    }
+  },
+  "created": "2026-12-24 15:14:16"
+}
