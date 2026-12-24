@@ -51,9 +51,17 @@ def test_attention_loss_is_zero_without_moving_points():
 
 
 def test_rules():
-    assert a7.clearance_verdict(0.04, 0.9, 0.3) == "detail does not improve free space"
-    assert a7.clearance_verdict(0.06, 0.75, 0.3) == "supported"
-    assert a7.clearance_verdict(0.06, 0.75, 0.70) != "supported" and a7.clearance_verdict(0.06, 0.6, 0.3) != "supported"
+    ci = [0.01, 0.1]
+    assert a7.clearance_verdict(0.04, 0.9, 0.3, ci) == "detail does not improve free space"
+    assert a7.clearance_verdict(0.06, 0.75, 0.3, ci) == "supported"
+    assert a7.clearance_verdict(0.06, 0.75, 0.70, ci) != "supported" and a7.clearance_verdict(0.06, 0.6, 0.3, ci) != "supported"
+    assert a7.clearance_verdict(0.06, 0.75, 0.3, [-0.01, 0.1]) == "improvement not resolved on this sequence"
+    q = {b: dict.fromkeys(a7.KEY, 0.2) for b in a7.BLOCKS} | {"nearest": {"0.1": 0.25, "0.2": 0.35}}
+    assert not a7.blocks_rule(q)[1]
+    q["sa2"] = {"0.1": 0.5, "0.2": 0.46}
+    assert a7.blocks_rule(q) == ("sa2", True)
+    q["sa2"] = {"0.1": 0.9, "0.2": 0.44}                                   # must beat nearest by 0.10 at both budgets
+    assert a7.blocks_rule(q) == ("sa2", False)
     g = lambda sp: {"spike_density": dict.fromkeys(a7.KEY, sp), "semantic": dict.fromkeys(a7.KEY, 0.88), "nearest": dict.fromkeys(a7.KEY, 0.4)}
     assert a7.passes(g(0.79)) and not a7.passes(g(0.77))
 
@@ -103,3 +111,35 @@ def test_scoring_end_to_end(world):
     assert a7.share(r["points"], "0.1", a7.H) > 0.9                                  # a perfect per-point signal works
     ci = a7.block_ci(rows, "snn", ("semantic", "0.0"), ("semantic", "0.1"), n=50, block=1)
     assert ci["ci95_m"][0] <= ci["diff_m"] <= ci["ci95_m"][1] and ci["diff_m"] > 0
+
+
+@pytest.mark.parametrize("q2", [False, True])
+def test_block_tap_matches_spike_tap(q2):
+    m = _net(q2)
+    x = torch.rand(1, 4, 256) * 2 - 1
+    with torch.no_grad():
+        for _ in range(60):                                                # settles BN and the 2-bit steps
+            m(x)
+        m.eval()
+        m.infer_T = 1
+        old, new = a7.a6.SpikeTap(m), a7.BlockTap(m)
+        m(x)
+        r, (sa, fp) = new.per_point(), old.per_point()
+    assert set(r) == set(a7.BLOCKS) and all(v.shape == (256,) and 0 <= v.min() and 0 < v.max() <= 3 + 1e-4 for v in r.values())
+    assert torch.allclose(r["sa3"], sa) and torch.allclose(r["fp3"], fp)
+
+
+def test_auc():
+    pos = np.array([0, 0, 1, 1], bool)
+    assert a7.auc(np.array([0., 1, 2, 3]), pos) == 1 and a7.auc(np.array([3., 2, 1, 0]), pos) == 0
+    assert a7.auc(np.ones(4), pos) == 0.5
+
+
+def test_truelabel_detail_helps(world, monkeypatch, tmp_path):
+    monkeypatch.setattr(a7.a6, "NPZ", world.replace("p.npz", "{}.npz"))
+    monkeypatch.setattr(a7, "OUT", str(tmp_path))
+    import json, shutil
+    shutil.copy(world, world.replace("p.npz", "val.npz"))
+    a7.truelabel("val")
+    r = json.load(open(tmp_path / "truelabel_val.json"))["results"]
+    assert r["1.0"]["clearance_mae_m"] < r["0.0"]["clearance_mae_m"] and r["1.0"]["true_area_m2_per_scan"] > 0

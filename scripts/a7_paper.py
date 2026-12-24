@@ -2,6 +2,8 @@
 
   python scripts/a7_paper.py clearance --split val|test   # A7.1 CPU: free space around moving objects
   python scripts/a7_paper.py resolution --split val|test  # A7.0 CPU: could the tested layers point at a cell at all?
+  python scripts/a7_paper.py truelabel --split val|test   # A7.1 CPU: the same map with TRUE labels on the sampled points
+  python scripts/a7_paper.py blocks                       # A7.3 GPU + CPU, val only: spike density of all six blocks
   python scripts/a7_paper.py teach                        # A7.2 GPU: seed 0, three weights, chosen on val
   python scripts/a7_paper.py teach-seeds                  # A7.2 GPU: only if `teach` says go
   python scripts/a7_paper.py teach-test                   # A7.2 GPU + CPU: the one test run
@@ -122,10 +124,12 @@ def block_ci(rows, kind, a, b, n=2000, block=10):
     return {"diff_m": float(diff(np.arange(A.shape[1]))), "ci95_m": [float(q) for q in np.percentile(boot, [2.5, 97.5])]}
 
 
-def clearance_verdict(gain_m, sem, near):
-    """Fixed in A7_PROTOCOL.md: 5 cm = one fine cell."""
+def clearance_verdict(gain_m, sem, near, gain_ci):
+    """Fixed in A7_PROTOCOL.md: 5 cm = one fine cell; dated note 5: the gain's 95% interval must exclude zero."""
     if gain_m < 0.05 or sem is None:
         return "detail does not improve free space"
+    if gain_ci[0] <= 0:
+        return "improvement not resolved on this sequence"
     return "supported" if sem >= 0.70 and sem >= near + 0.10 else "detail helps, our policy does not capture it"
 
 
@@ -141,15 +145,154 @@ def clearance(split):
         gain = seed_stats(res, k, SEEDS, lambda r: r["semantic"]["0.0"][C] - r["semantic"]["1.0"][C])
         sh = {n: {b: seed_stats(res, k, SEEDS, lambda r: share(r[n], b, C)) for b in ("0.05", *KEY, "0.5")} for n, _, _ in jobs}
         none = ("semantic", "0.0")
+        total = lambda x: x[C] * x["probes"]                       # summed error: zero outside the probes, so the same cells
+        same = {n: {b: seed_stats(res, k, SEEDS, lambda r: (total(r[n]["0.0"]) - total(r[n][b])) / (total(r[n]["0.0"]) - total(r[n]["1.0"])))
+                    for b in ("0.05", *KEY, "0.5")} for n, _, _ in jobs}
+        gain_ci = block_ci(rows, k, none, ("semantic", "1.0"))
         out["summary"][k] = {
-            "refine_all_gain_m": gain, "share_of_gain": sh,
+            "refine_all_gain_m": gain, "share_of_gain": sh, "share_of_gain_same_cells": same,
             "ci": {"none - semantic@0.1": block_ci(rows, k, none, ("semantic", "0.1")),
-                   "none - refine all": block_ci(rows, k, none, ("semantic", "1.0")),
+                   "none - refine all": gain_ci,
                    "nearest@0.1 - semantic@0.1": block_ci(rows, k, ("nearest", "0.1"), ("semantic", "0.1")),
                    "random@0.1 - spike_density@0.1": block_ci(rows, k, ("random", "0.1"), ("spike_density", "0.1"))},
-            "verdict": clearance_verdict(gain["mean"], sh["semantic"]["0.1"]["mean"], sh["nearest"]["0.1"]["mean"])}
+            "verdict": clearance_verdict(gain["mean"], sh["semantic"]["0.1"]["mean"], sh["nearest"]["0.1"]["mean"], gain_ci["ci95_m"])}
         print(k, json.dumps(out["summary"][k]["ci"], indent=1), out["summary"][k]["verdict"])
     save(f"clearance_{split}", out)
+
+
+def truelabel(split):
+    """Dated note 6: the map built from the sampled points with their TRUE labels, nothing or everything refined.
+    What error is left is sampling and cell size, not missed movers."""
+    _, raw = a6.dataset(split)
+    with np.load(a6.NPZ.format(split)) as z:
+        frames, index = z["frames"], z["index"]
+    rows = {"0.0": [], "1.0": []}
+    for j, f in enumerate(frames):
+        seq, fi = raw.items[f]
+        pts, lab = raw.full_labels(f, read_scan(os.path.join(raw.root, seq), raw.names[seq][fi]))
+        ok = lab != 255
+        ref = reference(pts[ok, :3].astype(np.float64), lab[ok])
+        sxyz, gt = pts[index[j], :3].astype(np.float64), lab[index[j]]
+        every = parent_scores(sxyz, np.where(gt == 255, 0, gt), np.ones(len(gt)))[0]
+        rows["0.0"].append(evaluate_clearance(ref, sxyz, gt, every[:0]))
+        rows["1.0"].append(evaluate_clearance(ref, sxyz, gt, every))
+    res = {b: summarise_clearance(v) for b, v in rows.items()}
+    print(json.dumps(res, indent=1))
+    save(f"truelabel_{split}", {"split": split, "what": "true labels on the sampled points (unlabelled points ignored)", "results": res})
+
+
+# ---------------------------------------------------------------- A7.3 all six blocks
+BLOCKS = ("sa1", "sa2", "sa3", "fp1", "fp2", "fp3")
+
+
+class BlockTap:
+    """a6.SpikeTap for every block: mean count over channels, carried to the points by the 3-NN rule."""
+
+    def __init__(self, model):
+        self.out, self.levels = {}, None
+        for kind, blocks in (("sa", model.sa), ("fp", model.fp)):
+            for i, b in enumerate(blocks, 1):
+                def hook(_m, _i, o, name=f"{kind}{i}", pool_k=kind == "sa", scale=float(getattr(b.net[-1], "scale", 1.0))):
+                    self.out[name] = (o.amax(-1) if pool_k else o).mean(1, keepdim=True) / scale
+                b.register_forward_hook(hook)
+        geometry = model._geometry
+
+        def tapped(xyz):
+            g = geometry(xyz)
+            self.levels = g[0]
+            return g
+        model._geometry = tapped
+
+    def per_point(self):
+        from avrlm.models.pointnet2_snn import gather, three_nn_weights
+        lv, res = self.levels, {}
+        where = {"sa1": lv[0][2], "sa2": lv[1][2], "sa3": lv[2][2], "fp1": lv[2][0], "fp2": lv[1][0]}
+        for name, c in self.out.items():
+            if name in where:
+                idx, w = three_nn_weights(lv[0][0], where[name], 2048)
+                c = (gather(c, idx) * w.unsqueeze(1)).sum(-1)
+            res[name] = c[0, 0]
+        return res
+
+
+def extract_blocks(path="runs/a7_blocks_val.npz"):
+    """The same val points as runs/a6_spikes_val.npz; predictions, last SA and last FP must come out the same."""
+    import torch
+    from avrlm.train import INTENSITY_SCALE
+    torch.backends.cudnn.allow_tf32 = torch.backends.cuda.matmul.allow_tf32 = False
+    cfg, raw = a6.dataset("val")
+    with np.load(a6.NPZ.format("val")) as z:
+        d = {k: z[k] for k in z.files}
+    out = {k: d[k] for k in ("frames", "index", "label")}
+    crop = float(raw.samp["crop_m"])
+    for m, (name, ck, _) in a6.MODELS.items():
+        net = a6.load(cfg, name, ck, "cuda")
+        net.infer_T = 1
+        tap, got = BlockTap(net), {b: [] for b in ("pred", *BLOCKS)}
+        for j, f in enumerate(d["frames"]):
+            seq, fi = raw.items[f]
+            p = read_scan(os.path.join(raw.root, seq), raw.names[seq][fi])[0][d["index"][j]].astype(np.float32)
+            p[:, :3] /= crop
+            p[:, 3] /= INTENSITY_SCALE
+            with torch.no_grad():
+                pred = net(torch.from_numpy(p.T.copy())[None].cuda()).sum(0)[0].argmax(0)
+                for b, v in {"pred": pred, **tap.per_point()}.items():
+                    got[b].append(v.cpu().numpy())
+        got = {b: np.stack(v) for b, v in got.items()}
+        same = (got["pred"] == d[f"{m}|pred"]).mean()
+        gap = max(np.abs(got["sa3"] - d[f"{m}|sa"]).max(), np.abs(got["fp3"] - d[f"{m}|fp"]).max())
+        print(f"{m}: predictions agree {same:.6f}, largest last-SA/last-FP difference {gap:.2e}", flush=True)
+        if same < 0.999 or gap > 1e-3:
+            raise SystemExit("does not reproduce the saved val extraction; stop")
+        out.update({f"{m}|{b}": got[b].astype(np.float32) for b in BLOCKS})
+        out.update({f"{m}|{k}": d[f"{m}|{k}"] for k in ("pred", "conf")})
+        del net
+    np.savez_compressed(path, **out)
+    return path
+
+
+def auc(score_, pos):
+    """P(a positive scores higher than a negative), ties count half."""
+    from scipy.stats import rankdata
+    n1, n0 = int(pos.sum()), int((~pos).sum())
+    return float((rankdata(score_)[pos].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
+def blocks_rule(g):
+    """Dated note 7. g[name][budget] = 3-seed mean of the SNN. Returns (best block, test it?)."""
+    best = max(BLOCKS, key=lambda b: np.mean([g[b][k] for k in KEY]))
+    return best, bool(all(g[best][k] >= g["nearest"][k] + 0.10 - 1e-9 for k in KEY))
+
+
+def blocks():
+    path = extract_blocks()
+    jobs = [("semantic", "semantic", None), ("nearest", "nearest", None)] + [(b, "spike_density", b) for b in BLOCKS]
+    res = table(score("val", path, list(a6.MODELS), jobs, clearance=False))
+    G = {k: {n: {b: seed_stats(res, k, SEEDS, lambda r: share(r[n], b, H)) for b in KEY} for n, _, _ in jobs} for k in ("snn", "q2")}
+    old = json.load(open(a6.CHOICE))["G_per_seed"]
+    gap = max(abs(share(res[m][new], b, H) - old[m][was][b]) for m in old for b in KEY
+              for new, was in (("sa3", "spike_density_sa"), ("fp3", "spike_density_fp")))
+    print(f"largest difference to spike_source_val.json: {gap:.2e}")
+    if gap > 1e-6:
+        raise SystemExit("does not reproduce spike_source_val.json; stop")
+    _, raw = a6.dataset("val")
+    with np.load(path) as z:
+        d = {k: z[k] for k in z.files}
+    near = np.stack([np.hypot(*read_scan(os.path.join(raw.root, raw.items[f][0]), raw.names[raw.items[f][0]][raw.items[f][1]])[0]
+                              [d["index"][j], :2].T) <= 10 for j, f in enumerate(d["frames"])])
+    use = near & (d["label"] != 255)
+    A = {k: {b: {"per_seed": [auc(d[f"{k}_s{s}|{b}"][use], d["label"][use] == 2) for s in SEEDS]} for b in BLOCKS} for k in ("snn", "q2")}
+    for k in A:
+        for b in BLOCKS:
+            A[k][b]["mean"] = float(np.mean(A[k][b]["per_seed"]))
+    best, go = blocks_rule({n: {b: G["snn"][n][b]["mean"] for b in KEY} for n in ("nearest", *BLOCKS)})
+    for k in G:
+        for n in G[k]:
+            print(f"{k:4s}{n:9s}", " ".join(f"{b}:{G[k][n][b]['mean']:.3f}+-{G[k][n][b]['std']:.3f}" for b in KEY),
+                  f"AUC {A[k][n]['mean']:.3f}" if n in BLOCKS else "")
+    print("best SNN block", best, "-> test it once" if go else "-> no extra test run")
+    save("blocks_val", {"split": "val", "G_3seed": G, "auc_moving_vs_other_within_10m": A, "best_snn_block": best, "test_it": go,
+                        "max_difference_to_spike_source_val": gap})
 
 
 # ---------------------------------------------------------------- A7.0 resolution of the tested layers
@@ -200,11 +343,31 @@ def train_taught(kind, w, s):
     return json.load(open(f"results/{tag}/{tag}_{model}_s{s}.json"))
 
 
-def extract_taught(split, models):
-    a6.MODELS, a6.NPZ = {k: (f"pointnet2_{v[0]}", "runs/{}_{}_s{}/best.pt".format(*taught_name(*v)), None)
-                         for k, v in models.items()}, "runs/a7_taught_{}.npz"
+def extract_nets(split, nets):
+    """nets[name] = (model kind, checkpoint)."""
+    a6.MODELS, a6.NPZ = {k: (*v, None) for k, v in nets.items()}, "runs/a7_taught_{}.npz"
     a6.extract(split)
     return a6.NPZ.format(split)
+
+
+def extract_taught(split, models):
+    return extract_nets(split, {k: (f"pointnet2_{v[0]}", "runs/{}_{}_s{}/best.pt".format(*taught_name(*v))) for k, v in models.items()})
+
+
+def val_miou_T1(nets):
+    """Dated note 2: mIoU at T=1 on every val scan, the same sampled points for every network."""
+    import torch
+    from avrlm.train import TorchFrames, evaluate
+    torch.backends.cudnn.allow_tf32 = torch.backends.cuda.matmul.allow_tf32 = False
+    out = {}
+    for k, (name, ck) in nets.items():
+        cfg, raw = a6.dataset("val")
+        net = a6.load(cfg, name, ck, "cuda")
+        net.infer_T = 1
+        _, iou, miou = evaluate(net, torch.utils.data.DataLoader(TorchFrames(raw), batch_size=1), torch.device("cuda"))
+        out[k] = {"miou": float(miou), "iou": [float(v) for v in iou], "scans": len(raw)}
+        print(f"val T=1 {k}: mIoU {miou:.4f}", flush=True)
+    return out
 
 
 JOBS = [("semantic", "semantic", None), ("nearest", "nearest", None), ("spike_density", "spike_density", "fp")]
@@ -216,20 +379,27 @@ def passes(g):
                and g["spike_density"][b] >= g["nearest"][b] + 0.10 - 1e-9 for b in KEY)
 
 
+CONTROL = "results/a4rpr_w000/a4rpr_w000_pointnet2_snn_s0.json"
+
+
 def teach():
-    ref = json.load(open(BASE))["best_val_miou"]
-    miou = {w: train_taught("snn", w, 0)["best_val_miou"] for w in WEIGHTS}
-    models = {f"w{w}_s0": ("snn", w, 0) for w in WEIGHTS}
-    res = table(score("val", extract_taught("val", models), list(models), JOBS, clearance=False))
-    curve = []
-    for w in WEIGHTS:
-        g = {n: {b: share(res[f"w{w}_s0"][n], b, H) for b in KEY} for n, _, _ in JOBS}
-        curve.append({"weight": w, "best_val_miou": miou[w], "miou_ok": miou[w] >= ref - 0.01, "G": g,
-                      "mean_G": float(np.mean(list(g["spike_density"].values()))),
+    t4 = {"unmodified": json.load(open(BASE))["best_val_miou"], "control": json.load(open(CONTROL))["best_val_miou"]}
+    t4.update({f"w{w}": train_taught("snn", w, 0)["best_val_miou"] for w in WEIGHTS})
+    snn = "pointnet2_snn"
+    nets = {f"w{w}": (snn, "runs/{}_{}_s{}/best.pt".format(*taught_name("snn", w, 0))) for w in WEIGHTS}
+    nets["control"] = (snn, "runs/a4rpr_w000_pointnet2_snn_s0/best.pt")
+    t1 = val_miou_T1({**nets, "unmodified": (snn, "runs/a4kd_w05_t2_pointnet2_snn_s0/best.pt")})
+    res = table(score("val", extract_nets("val", nets), list(nets), JOBS, clearance=False))
+    ref, curve = t1["unmodified"]["miou"], []
+    for k in nets:
+        g = {n: {b: share(res[k][n], b, H) for b in KEY} for n, _, _ in JOBS}
+        curve.append({"name": k, "weight": 0.0 if k == "control" else float(k[1:]), "val_T1": t1[k], "best_val_miou_T4": t4[k],
+                      "miou_ok": t1[k]["miou"] >= ref - 0.01, "G": g, "mean_G": float(np.mean(list(g["spike_density"].values()))),
                       "beats_nearest": all(g["spike_density"][b] >= g["nearest"][b] + 0.10 for b in KEY)})
-    ok = [c for c in curve if c["miou_ok"] and c["beats_nearest"]]
+    ok = [c for c in curve if c["name"] != "control" and c["miou_ok"] and c["beats_nearest"]]
     chosen = max(ok, key=lambda c: c["mean_G"])["weight"] if ok else None
-    save("teach_val", {"reference_best_val_miou": ref, "curve": curve, "chosen_weight": chosen, "go": chosen is not None})
+    save("teach_val", {"rule": "A7_PROTOCOL.md A7.2 with dated note 2 (T=1)", "unmodified_val_T1": t1["unmodified"],
+                       "unmodified_best_val_miou_T4": t4["unmodified"], "curve": curve, "chosen_weight": chosen, "go": chosen is not None})
     print(json.dumps(curve, indent=1), "GO, weight" if ok else "STOP: report as a one-seed negative", chosen)
 
 
@@ -241,6 +411,7 @@ def chosen_weight():
 
 
 def teach_seeds():
+    raise SystemExit("dated note 3: add the weight-0 control runs before using this")
     w = chosen_weight()
     for kind, seeds in (("snn", (1, 2)), ("q2", SEEDS)):
         for s in seeds:
@@ -248,6 +419,7 @@ def teach_seeds():
 
 
 def teach_test():
+    raise SystemExit("dated notes 2 and 3: compare with the controls at T=1 before using this")
     if os.path.exists(f"{OUT}/teach_test.json"):
         raise SystemExit("the test run is done; it is run once")
     w = chosen_weight()
@@ -269,8 +441,8 @@ def teach_test():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["clearance", "resolution", "teach", "teach-seeds", "teach-test"])
+    ap.add_argument("cmd", choices=["clearance", "resolution", "truelabel", "blocks", "teach", "teach-seeds", "teach-test"])
     ap.add_argument("--split", choices=["val", "test"], default="val")
     a = ap.parse_args()
-    {"clearance": lambda: clearance(a.split), "resolution": lambda: resolution(a.split), "teach": teach,
+    {"clearance": lambda: clearance(a.split), "resolution": lambda: resolution(a.split), "truelabel": lambda: truelabel(a.split), "blocks": blocks, "teach": teach,
      "teach-seeds": teach_seeds, "teach-test": teach_test}[a.cmd]()
