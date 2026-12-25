@@ -169,3 +169,20 @@ control, and taught spikes above the best control, both budgets, at least 4 of 5
 Open when this note was committed (they concern scoring only, not the training runs of B); to be settled before any scoring:
 (1) what happens when the next cell does not fit the budget; (2) which network's semantic ranking B compares with; (3) the wording
 when a lead is above 5 points but its interval includes zero, or when the two budgets disagree.
+
+### Addition to the note of 25 December, same day (Aditya and Cowork): the open points, settled before any run of A to E
+1. **Budget filling (A).** A cell that does not fit is skipped and the next ones are tried; the same procedure for every policy, the
+   oracle included. The share of the budget each policy actually used is reported. Reason, measured on val without computing any G:
+   stopping at the first cell that does not fit uses 98.1% (semantic) and 95.6% (point count) of budget 0.1, skipping 99.8% for both.
+2. **"Not more than 10 points below semantic" (B)** must hold against the control network's semantic ranking AND the taught network's own.
+3. **5-point comparisons (B), per budget, with the 95% interval of the difference:** better = lead of at least 5 points and the interval
+   excludes zero; worse = at least 5 points behind and the interval excludes zero; as good as = the whole interval lies between -5
+   and +5; anything else = not resolved. If the two budgets disagree: report each, no overall claim. (Replaces "as good as (within 5
+   points) or worse" above.)
+4. **The taught network's own moving probability (B)** gets a verdict by the same rule. The control already has the same extra training,
+   so this separates "the loss improved the whole network" from "the spikes are a better read-out". "Better than the network's own
+   moving score" needs "better" against BOTH probabilities. Better than the control's only: "the teaching loss helps the network; the
+   spikes are not a better read-out".
+5. **Order and evenings.** A first, once the full test suite passes and the other project is off the PC; then B, SNN runs first.
+   `teach-test` stays ONE run after all ten trainings, no early look after the four SNN runs. No training starts that cannot finish
+   before the PC goes off.
