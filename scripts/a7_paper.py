@@ -33,14 +33,13 @@ FINE_BUDGETS = (0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 1.0)     # share of the near fine
 KEY = ("0.1", "0.2")
 WEIGHTS = (0.1, 0.3, 1.0)
 BASE = "results/a4kd_w05_t2/a4kd_w05_t2_pointnet2_snn_s0.json"
-FILL = None                                             # True / False once open point 1 is settled
 H, C = "height_mae_dynamic_m", "clearance_mae_m"
 
 
 # ---------------------------------------------------------------- shared scoring
-def score(split, npz, models, jobs, extra=None, clearance=True, fine=None):
+def score(split, npz, models, jobs, extra=None, clearance=True, fine=False):
     """jobs: (name, policy, signal). signal: None, a key of the npz ('sa', 'fp') or a key of extra(...).
-    fine: None = budgets in coarse cells (24 December and before); True / False = equal memory, choose_fine's `skip`.
+    fine: False = budgets in coarse cells (24 December and before); True = equal memory (choose_fine).
     Returns rows[(model, name, budget)] = [per-scan dicts], in scan order."""
     _, raw = a6.dataset(split)
     with np.load(npz) as z:
@@ -62,13 +61,12 @@ def score(split, npz, models, jobs, extra=None, clearance=True, fine=None):
             for name, pol, src in jobs:
                 spk = None if src is None else sigs[src] if src in sigs else d[f"{m}|{src}"][j]
                 uk, sig = parent_scores(sxyz, pred, conf, spikes=spk)
-                if fine is not None:
+                if fine:
                     cost, order = fine_cost(sxyz, uk), ranking(uk, sig, pol, rng, oracle)
-                for b in BUDGETS if fine is None else FINE_BUDGETS:
+                for b in FINE_BUDGETS if fine else BUDGETS:
                     r = shared.get(b)
                     if r is None:
-                        keys = choose(uk, sig, pol, b, rng=rng, oracle_dyn=oracle) if fine is None \
-                            else choose_fine(uk, cost, order, b, fine)
+                        keys = choose_fine(uk, cost, order, b) if fine else choose(uk, sig, pol, b, rng=rng, oracle_dyn=oracle)
                         r = evaluate_scan(rxyz, rlab, sxyz, pred, keys)
                         if clearance:
                             r.update({f"c_{k}": v for k, v in evaluate_clearance(ref, sxyz, pred, keys).items()})
@@ -397,14 +395,13 @@ def memory_rule(ci):
 
 def memory(split):
     """Uses the predictions and block activity already saved in runs/a7_blocks_<split>.npz."""
-    if FILL is None:
-        raise SystemExit("section A: the fill rule (dated note of 25 December, open point 1) is not settled yet")
     npz, one = f"runs/a7_blocks_{split}.npz", ["snn_s0"]                     # heights do not depend on the network
     nets = [f"{k}_s{s}" for k in ("snn", "q2") for s in SEEDS]
-    simple = [("nearest", "nearest", None), ("random", "random", None)] + [(c, "spike_density", c) for c in MEMORY_CONTROLS]
+    simple = [("nearest", "nearest", None), ("random", "random", None), ("oracle", "oracle", None)] \
+        + [(c, "spike_density", c) for c in MEMORY_CONTROLS]
     learned = [("semantic", "semantic", None), ("uncertainty", "uncertainty", None), ("sa1", "spike_density", "sa1"),
                ("sa3", "spike_density", "sa3")]
-    kw = {"clearance": False, "fine": FILL}
+    kw = {"clearance": False, "fine": True}
     rows = {**score(split, npz, one, simple, extra=control_signals, **kw), **score(split, npz, nets, learned, **kw)}
     res = table(rows)
     bs = [str(b) for b in FINE_BUDGETS[1:-1]]
@@ -413,10 +410,13 @@ def memory(split):
     best = max(MEMORY_CONTROLS, key=lambda c: np.mean([g[c][b] for b in KEY])) if split == "val" \
         else json.load(open(f"{OUT}/memory_val.json"))["best_control"]
     ci = {k: {b: g_ci(rows, ([f"{k}_s{s}" for s in SEEDS], "semantic", b), (one, best, b)) for b in KEY} for k in ("snn", "q2")}
-    out = {"split": split, "budget": "share of the near fine cells of the sampled points", "skip": FILL, "G": g, "best_control": best,
+    used = {n: {b: seed_stats(res, k, sd, lambda r: r[n][b]["fine_cells_per_scan"] / (float(b) * r[n]["1.0"]["fine_cells_per_scan"]))["mean"]
+                for b in bs} for k, sd, js in (("snn", (0,), simple), ("snn", SEEDS, learned)) for n, _, _ in js}
+    out = {"split": split, "budget_used": used, "budget": "share of the near fine cells of the sampled points", "G": g, "best_control": best,
            "semantic_minus_best_control": ci, "guidance_beats_simple_rules": {k: memory_rule(ci[k]) for k in ci}, "results": res}
     for n, v in g.items():
         print(f"{n:22s}", " ".join(f"{b}:{x if isinstance(x, float) else x['mean']:.3f}" for b, x in v.items()))
+    print("budget used:", {n: round(v["0.1"], 4) for n, v in used.items()})
     print("best control (val):", best, json.dumps(ci), out["guidance_beats_simple_rules"])
     save(f"memory_{split}", out)
 
@@ -545,9 +545,25 @@ def seed_runs(w):
     return [(kind, x, s) for kind, seeds in (("snn", (1, 2)), ("q2", SEEDS)) for s in seeds for x in (w, 0.0)]
 
 
+RUN_MIN = 75                                            # a taught run took 56-59 min, the slowest similar one 71
+
+
+def time_left_for_a_run(stop_at, now):
+    """stop_at 'YYYY-MM-DD HH:MM' = when the PC goes off; now = datetime."""
+    from datetime import datetime, timedelta
+    return now + timedelta(minutes=RUN_MIN) <= datetime.strptime(stop_at.strip(), "%Y-%m-%d %H:%M")
+
+
 def teach_seeds():
-    """Finished runs are skipped. The file runs/PAUSE holds the queue between two runs (never inside one)."""
+    """Finished runs are skipped. runs/PAUSE holds the queue between two runs (never inside one). runs/STOP_AT holds the
+    time the PC goes off: no run starts that cannot finish before it. No such file: nothing starts."""
+    from datetime import datetime
     for run in seed_runs(chosen_weight()):
+        if os.path.exists("results/{0}/{0}_{1}_s{2}.json".format(*taught_name(*run))):
+            continue
+        if not time_left_for_a_run(open("runs/STOP_AT").read(), datetime.now()):
+            print("STOPPED FOR TODAY, next:", *run, flush=True)
+            return
         while os.path.exists("runs/PAUSE"):
             print("PAUSED", flush=True)
             time.sleep(20)

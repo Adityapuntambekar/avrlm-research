@@ -453,3 +453,17 @@ HANDOFF (2026-12-24, 22:30): PC off for the night, nothing running.
 - Claude Code saw one TEST number by mistake while checking runs/a7t_w10_log.txt (lower-case summary line): taught SNN seed 0, T=4, test mIoU 0.6483. Weight, rules and runs were fixed before; nothing was decided from it. Log filters now ignore case.
 - Section A code written (`a7_paper.py memory`, foveation.choose_fine), tested on synthetic data only, not run: `FILL` stays None until open point 1 of the dated note is settled. On val, without computing any G: stopping at the first cell that does not fit uses 98.1% (semantic) and 95.6% (point count) of budget 0.1; passing over it uses 99.8% for both.
 - `teach-test` still to be rewritten once open points 2 and 3 are settled; a6_spikes.extract now also saves the moving-class probability (`pdyn`).
+- WARNING: commit 125a6e1 (section A code) was pushed with an INCOMPLETE test run. The tests were stopped halfway because the PC was needed; 80 passed, one of three parts was cut off, and the speed test failed on a busy PC. Run the full suite (CPU only, CUDA_VISIBLE_DEVICES=-1) on an idle PC before using this code. `FILL = None` blocks section A until then.
+- Cowork agreed to all four scoring changes (A7_PROTOCOL.md, addition of 25 December). Code follows them; not run yet, waiting for the other project to leave the PC.
+- Time plan at 4 to 5 GPU hours per evening. Per run, from train_minutes in results/: SNN stages about 24-33, 35-40, 43-48 and 51-71 min, 2-bit about 51-53, taught about 56-59, one SemanticKITTI seed 3.2 h. Estimates, to be corrected as runs finish:
+  | evening | section | work |
+  |---|---|---|
+  | 25 Dec | A, B | A (CPU, minutes); four SNN runs, about 4 h |
+  | 26 Dec | B | four 2-bit runs, about 4 h |
+  | 27 Dec | B done | last two 2-bit runs, then `teach-test`, report |
+  | 28, 29 Dec | C | SemanticKITTI seeds 1 and 2, one per evening |
+  | 30 Dec | C done | three taught stages (if B passes its first condition), map scoring |
+  | 31 Dec to 3 Jan | D done | one test sequence per evening, about 4 h with its taught stage |
+  | 4 to 6 Jan | E | does not fit an evening: the full-length SNN run alone needs about 5 to 6 h; one night or resumable training |
+  | to 12 Jan | buffer | about 6 evenings before the freeze |
+- 14:24: full suite run on the CPU with the section A code and the agreed rules: 136 passed. This clears the WARNING about commit 125a6e1. Section A and section B not started: waiting for Aditya's word (the other project still has tests to run).

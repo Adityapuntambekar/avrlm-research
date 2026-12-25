@@ -123,16 +123,14 @@ def fine_cost(xyz, uk):
     return np.bincount(np.searchsorted(uk, pairs[:, 0]), minlength=len(uk))
 
 
-def choose_fine(uk, cost, order, budget, skip):
+def choose_fine(uk, cost, order, budget):
     """Equal memory (SPEC A6): cells in rank order within budget * all near fine cells. A cell that does
-    not fit ends the list (skip=False) or is passed over and smaller ones may still follow (skip=True)."""
+    not fit is passed over; the next ones are still tried."""
     left, take = budget * cost.sum() + 1e-9, []
     for i in order:
         if cost[i] <= left:
             left -= cost[i]
             take.append(i)
-        elif not skip:
-            break
     return np.sort(uk[np.array(take, int)])
 
 

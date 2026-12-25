@@ -170,20 +170,19 @@ def test_seed_runs_pair_each_taught_network_with_its_control():
 def test_equal_memory_choice():
     from avrlm.mapping.foveation import choose_fine, fine_cost, parent_scores
     uk, cost, order = np.arange(4), np.array([5, 4, 3, 1]), np.array([0, 1, 2, 3])      # 13 fine cells in total
-    pick = lambda b, skip: list(choose_fine(uk, cost, order, b, skip))
-    assert pick(8 / 13, False) == [0] and pick(8 / 13, True) == [0, 2]
-    assert pick(0, True) == [] and pick(1, True) == pick(1, False) == [0, 1, 2, 3]
+    pick = lambda b: list(choose_fine(uk, cost, order, b))
+    assert pick(8 / 13) == [0, 2]                                                        # 1 does not fit, 2 does
+    assert pick(0) == [] and pick(1) == [0, 1, 2, 3]
     xyz = np.array([[1.01, 1.01, 0], [1.02, 1.02, 1], [1.11, 1.01, 0], [2.01, 1.01, 0], [30, 30, 0]])
     k, _ = parent_scores(xyz, np.zeros(5, int), np.ones(5))
     assert sorted(fine_cost(xyz, k)) == [1, 2]                                           # far cells are not counted
     assert np.allclose(a7.control_signals(xyz, None, np.ones(5))["points_per_fine_cell"], [1.5, 1.5, 1.5, 1, 1])
 
 
-@pytest.mark.parametrize("skip", [False, True])
-def test_equal_memory_scoring_keeps_the_budget(world, skip):
-    jobs = [("semantic", "semantic", None), ("point_count", "spike_density", "point_count")]
-    rows = a7.score("val", world, ["snn_s0"], jobs, extra=a7.control_signals, clearance=False, fine=skip)
-    for n in ("semantic", "point_count"):
+def test_equal_memory_scoring_keeps_the_budget(world):
+    jobs = [("semantic", "semantic", None), ("point_count", "spike_density", "point_count"), ("oracle", "oracle", None)]
+    rows = a7.score("val", world, ["snn_s0"], jobs, extra=a7.control_signals, clearance=False, fine=True)
+    for n in ("semantic", "point_count", "oracle"):
         for b in map(str, a7.FINE_BUDGETS):
             assert all(r["cells_fine"] <= float(b) * f["cells_fine"] + 1e-6 for r, f in zip(rows["snn_s0", n, b], rows["snn_s0", n, "1.0"]))
     same = a7.g_ci(rows, (["snn_s0"], "semantic", "0.1"), (["snn_s0"], "semantic", "0.1"), n=20, block=1)
@@ -197,3 +196,10 @@ def test_memory_rule():
     ci = lambda x, lo: {"lead": x, "ci95": [lo, 1]}
     assert a7.memory_rule({"0.1": ci(.12, .02), "0.2": ci(.10, .01)})
     assert not a7.memory_rule({"0.1": ci(.12, -.01), "0.2": ci(.2, .1)}) and not a7.memory_rule({"0.1": ci(.3, .2), "0.2": ci(.09, .05)})
+
+
+def test_no_run_starts_that_cannot_finish():
+    from datetime import datetime
+    t = lambda h, m: datetime(2026, 12, 25, h, m)
+    assert a7.time_left_for_a_run("2026-12-25 23:00", t(21, 45)) and not a7.time_left_for_a_run("2026-12-25 23:00", t(21, 46))
+    assert not a7.time_left_for_a_run("2026-12-24 23:00", t(9, 0))                       # yesterday's time starts nothing
