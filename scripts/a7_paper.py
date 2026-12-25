@@ -6,6 +6,7 @@
   python scripts/a7_paper.py blocks                       # A7.3 GPU + CPU, val only: spike density of all six blocks
   python scripts/a7_paper.py blocks-test                  # A7.3 GPU + CPU: the block chosen by `blocks`, once on test
   python scripts/a7_paper.py controls --split val|test    # step 1 CPU: rank cells by height, height range, points, intensity
+  python scripts/a7_paper.py memory --split val|test      # section A CPU: every policy at the same number of FINE cells
   python scripts/a7_paper.py teach                        # A7.2 GPU: seed 0, three weights, chosen on val
   python scripts/a7_paper.py teach-seeds                  # A7.2 GPU: only if `teach` says go
   python scripts/a7_paper.py teach-test                   # A7.2 GPU + CPU: the one test run
@@ -24,19 +25,22 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 import scripts.a6_spikes as a6  # noqa: E402
 from avrlm.data import read_scan  # noqa: E402
 from avrlm.mapping.clearance import evaluate_clearance, reference, summarise_clearance  # noqa: E402
-from avrlm.mapping.foveation import choose, evaluate_scan, parent_scores, summarise  # noqa: E402
+from avrlm.mapping.foveation import choose, choose_fine, evaluate_scan, fine_cost, parent_scores, ranking, summarise  # noqa: E402
 
 SEEDS, OUT = (0, 1, 2), "results/a7"
 BUDGETS = (0.0, 0.05, 0.1, 0.2, 0.5, 1.0)
+FINE_BUDGETS = (0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 1.0)     # share of the near fine cells (dated note, 25 December)
 KEY = ("0.1", "0.2")
 WEIGHTS = (0.1, 0.3, 1.0)
 BASE = "results/a4kd_w05_t2/a4kd_w05_t2_pointnet2_snn_s0.json"
+FILL = None                                             # True / False once open point 1 is settled
 H, C = "height_mae_dynamic_m", "clearance_mae_m"
 
 
 # ---------------------------------------------------------------- shared scoring
-def score(split, npz, models, jobs, extra=None, clearance=True):
+def score(split, npz, models, jobs, extra=None, clearance=True, fine=None):
     """jobs: (name, policy, signal). signal: None, a key of the npz ('sa', 'fp') or a key of extra(...).
+    fine: None = budgets in coarse cells (24 December and before); True / False = equal memory, choose_fine's `skip`.
     Returns rows[(model, name, budget)] = [per-scan dicts], in scan order."""
     _, raw = a6.dataset(split)
     with np.load(npz) as z:
@@ -58,10 +62,13 @@ def score(split, npz, models, jobs, extra=None, clearance=True):
             for name, pol, src in jobs:
                 spk = None if src is None else sigs[src] if src in sigs else d[f"{m}|{src}"][j]
                 uk, sig = parent_scores(sxyz, pred, conf, spikes=spk)
-                for b in BUDGETS:
+                if fine is not None:
+                    cost, order = fine_cost(sxyz, uk), ranking(uk, sig, pol, rng, oracle)
+                for b in BUDGETS if fine is None else FINE_BUDGETS:
                     r = shared.get(b)
                     if r is None:
-                        keys = choose(uk, sig, pol, b, rng=rng, oracle_dyn=oracle)
+                        keys = choose(uk, sig, pol, b, rng=rng, oracle_dyn=oracle) if fine is None \
+                            else choose_fine(uk, cost, order, b, fine)
                         r = evaluate_scan(rxyz, rlab, sxyz, pred, keys)
                         if clearance:
                             r.update({f"c_{k}": v for k, v in evaluate_clearance(ref, sxyz, pred, keys).items()})
@@ -317,17 +324,21 @@ def blocks_test():
 
 # ---------------------------------------------------------------- step 1: simple controls, no network
 CONTROLS = ("max_height", "height_range", "point_count", "mean_intensity")
+MEMORY_CONTROLS = (*CONTROLS, "points_per_fine_cell")
 
 
 def control_signals(sxyz, _gt, intensity):
     """One value per point, the same for all points of a 50 cm cell, so a cell's mean is the cell's value."""
-    from avrlm.mapping.foveation import _key, parent_ij
-    _, inv = np.unique(_key(parent_ij(sxyz[:, :2])), return_inverse=True)
+    from avrlm.mapping.foveation import _key, fine_ij, parent_ij
+    key = _key(parent_ij(sxyz[:, :2]))
+    _, inv = np.unique(key, return_inverse=True)
     n, z = np.bincount(inv), sxyz[:, 2]
     hi, lo = np.full(len(n), -np.inf), np.full(len(n), np.inf)
     np.maximum.at(hi, inv, z)
     np.minimum.at(lo, inv, z)
     cell = dict(zip(CONTROLS, (hi, hi - lo, n.astype(float), np.bincount(inv, intensity.astype(np.float64)) / n)))
+    _, first = np.unique(_key(fine_ij(sxyz[:, :2])), return_index=True)          # one point per occupied fine cell
+    cell["points_per_fine_cell"] = n / np.bincount(inv[first], minlength=len(n))
     return {k: v[inv] for k, v in cell.items()}
 
 
@@ -355,6 +366,59 @@ def controls(split):
         print(f"{n:15s}", " ".join(f"{b}:{v:.3f}" for b, v in g[n].items()))
     print("SA1", sa1, "\nbest control (val):", best, "\n", verdict)
     save(f"controls_{split}", {"split": split, "G": g, "sa1_3seed_mean": sa1, "best_control": best, "verdict": verdict, "results": res})
+
+
+# ---------------------------------------------------------------- section A: equal memory
+def g_ci(rows, a, b, n=2000, block=10):
+    """G(a) - G(b) with a 95% interval; a, b = (models, policy, budget). Blocks of 10 neighbouring scans are
+    resampled together, the same for all models, whose G are averaged."""
+    def arr(models, pol, bud):                                               # model, (budget 0, bud, 1), scan, 2
+        return np.array([[[[r["height_abs_err_sum_dynamic"], r["height_n_dynamic"]] for r in rows[(m, pol, x)]]
+                          for x in ("0.0", bud, "1.0")] for m in models], float)
+    A, B = arr(*a), arr(*b)
+    scans = A.shape[2]
+    blocks = np.array_split(np.arange(scans), max(1, scans // block))
+    g = np.random.default_rng(0)
+
+    def lead(ix):
+        def G(M):
+            s = M[:, :, ix].sum(2)
+            e = s[..., 0] / np.maximum(s[..., 1], 1)
+            return ((e[:, 0] - e[:, 1]) / (e[:, 0] - e[:, 2])).mean()
+        return G(A) - G(B)
+    boot = [lead(np.concatenate([blocks[k] for k in g.integers(0, len(blocks), len(blocks))])) for _ in range(n)]
+    return {"lead": float(lead(np.arange(scans))), "ci95": [float(q) for q in np.percentile(boot, [2.5, 97.5])]}
+
+
+def memory_rule(ci):
+    """ci[budget] = g_ci of semantic minus the best control."""
+    return all(ci[b]["lead"] >= 0.10 - 1e-9 and ci[b]["ci95"][0] > 0 for b in KEY)
+
+
+def memory(split):
+    """Uses the predictions and block activity already saved in runs/a7_blocks_<split>.npz."""
+    if FILL is None:
+        raise SystemExit("section A: the fill rule (dated note of 25 December, open point 1) is not settled yet")
+    npz, one = f"runs/a7_blocks_{split}.npz", ["snn_s0"]                     # heights do not depend on the network
+    nets = [f"{k}_s{s}" for k in ("snn", "q2") for s in SEEDS]
+    simple = [("nearest", "nearest", None), ("random", "random", None)] + [(c, "spike_density", c) for c in MEMORY_CONTROLS]
+    learned = [("semantic", "semantic", None), ("uncertainty", "uncertainty", None), ("sa1", "spike_density", "sa1"),
+               ("sa3", "spike_density", "sa3")]
+    kw = {"clearance": False, "fine": FILL}
+    rows = {**score(split, npz, one, simple, extra=control_signals, **kw), **score(split, npz, nets, learned, **kw)}
+    res = table(rows)
+    bs = [str(b) for b in FINE_BUDGETS[1:-1]]
+    g = {n: {b: share(res["snn_s0"][n], b, H) for b in bs} for n, _, _ in simple}
+    g.update({f"{k}_{n}": {b: seed_stats(res, k, SEEDS, lambda r: share(r[n], b, H)) for b in bs} for k in ("snn", "q2") for n, _, _ in learned})
+    best = max(MEMORY_CONTROLS, key=lambda c: np.mean([g[c][b] for b in KEY])) if split == "val" \
+        else json.load(open(f"{OUT}/memory_val.json"))["best_control"]
+    ci = {k: {b: g_ci(rows, ([f"{k}_s{s}" for s in SEEDS], "semantic", b), (one, best, b)) for b in KEY} for k in ("snn", "q2")}
+    out = {"split": split, "budget": "share of the near fine cells of the sampled points", "skip": FILL, "G": g, "best_control": best,
+           "semantic_minus_best_control": ci, "guidance_beats_simple_rules": {k: memory_rule(ci[k]) for k in ci}, "results": res}
+    for n, v in g.items():
+        print(f"{n:22s}", " ".join(f"{b}:{x if isinstance(x, float) else x['mean']:.3f}" for b, x in v.items()))
+    print("best control (val):", best, json.dumps(ci), out["guidance_beats_simple_rules"])
+    save(f"memory_{split}", out)
 
 
 # ---------------------------------------------------------------- A7.0 resolution of the tested layers
@@ -514,11 +578,11 @@ def teach_test():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["clearance", "resolution", "truelabel", "blocks", "blocks-test", "controls", "teach", "teach-seeds", "teach-test"])
+    ap.add_argument("cmd", choices=["clearance", "resolution", "truelabel", "blocks", "blocks-test", "controls", "memory", "teach", "teach-seeds", "teach-test"])
     ap.add_argument("--split", choices=["val", "test"], default="val")
     a = ap.parse_args()
     done = f"{OUT}/{a.cmd.replace('-', '_')}{'' if '-' in a.cmd else '_' + a.split}.json"
     if (a.split == "test" or a.cmd == "blocks-test") and os.path.exists(done):
         raise SystemExit(f"{done} exists; test runs are done once")
-    {"clearance": lambda: clearance(a.split), "resolution": lambda: resolution(a.split), "truelabel": lambda: truelabel(a.split), "blocks": blocks, "blocks-test": blocks_test, "controls": lambda: controls(a.split), "teach": teach,
+    {"clearance": lambda: clearance(a.split), "resolution": lambda: resolution(a.split), "truelabel": lambda: truelabel(a.split), "blocks": blocks, "blocks-test": blocks_test, "controls": lambda: controls(a.split), "memory": lambda: memory(a.split), "teach": teach,
      "teach-seeds": teach_seeds, "teach-test": teach_test}[a.cmd]()

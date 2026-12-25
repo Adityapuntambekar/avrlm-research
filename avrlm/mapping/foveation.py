@@ -93,6 +93,11 @@ def choose(uk, sig, policy, budget, rng=None, oracle_dyn=None):
         return uk
     if policy == "all":
         return uk
+    return np.sort(uk[ranking(uk, sig, policy, rng, oracle_dyn)[:m]])
+
+
+def ranking(uk, sig, policy, rng=None, oracle_dyn=None):
+    """Indices into uk, the cell to refine first at the front."""
     if policy == "nearest":
         order = np.argsort(sig["dist"], kind="stable")
     elif policy == "random":
@@ -107,7 +112,28 @@ def choose(uk, sig, policy, budget, rng=None, oracle_dyn=None):
         order = np.lexsort((-sig["n"], -oracle_dyn))
     else:
         raise ValueError(policy)
-    return np.sort(uk[order[:m]])
+    return order
+
+
+def fine_cost(xyz, uk):
+    """Occupied 5 cm cells of each parent cell in uk: what refining it stores (known at run time)."""
+    ij = parent_ij(xyz[:, :2])
+    near = near_parent_mask(ij)
+    pairs = np.unique(np.stack([_key(ij[near]), _key(fine_ij(xyz[near, :2]))], 1), axis=0)
+    return np.bincount(np.searchsorted(uk, pairs[:, 0]), minlength=len(uk))
+
+
+def choose_fine(uk, cost, order, budget, skip):
+    """Equal memory (SPEC A6): cells in rank order within budget * all near fine cells. A cell that does
+    not fit ends the list (skip=False) or is passed over and smaller ones may still follow (skip=True)."""
+    left, take = budget * cost.sum() + 1e-9, []
+    for i in order:
+        if cost[i] <= left:
+            left -= cost[i]
+            take.append(i)
+        elif not skip:
+            break
+    return np.sort(uk[np.array(take, int)])
 
 
 def evaluate_scan(ref_xyz, ref_lab, pred_xyz, pred_lab, refined_parent_keys):

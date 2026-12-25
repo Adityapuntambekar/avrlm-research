@@ -165,3 +165,35 @@ def test_seed_runs_pair_each_taught_network_with_its_control():
     assert len(r) == len(set(r)) == 10 and ("snn", 1.0, 0) not in r and [k for k, _, _ in r] == ["snn"] * 4 + ["q2"] * 6
     assert all(a[0] == b[0] and a[2] == b[2] and (a[1], b[1]) == (1.0, 0.0) for a, b in zip(r[::2], r[1::2]))
     assert a7.taught_name("snn", 0.0, 1)[0] == "a7t_w00" and a7.taught_name("snn", 1.0, 1)[0] == "a7t_w10"
+
+
+def test_equal_memory_choice():
+    from avrlm.mapping.foveation import choose_fine, fine_cost, parent_scores
+    uk, cost, order = np.arange(4), np.array([5, 4, 3, 1]), np.array([0, 1, 2, 3])      # 13 fine cells in total
+    pick = lambda b, skip: list(choose_fine(uk, cost, order, b, skip))
+    assert pick(8 / 13, False) == [0] and pick(8 / 13, True) == [0, 2]
+    assert pick(0, True) == [] and pick(1, True) == pick(1, False) == [0, 1, 2, 3]
+    xyz = np.array([[1.01, 1.01, 0], [1.02, 1.02, 1], [1.11, 1.01, 0], [2.01, 1.01, 0], [30, 30, 0]])
+    k, _ = parent_scores(xyz, np.zeros(5, int), np.ones(5))
+    assert sorted(fine_cost(xyz, k)) == [1, 2]                                           # far cells are not counted
+    assert np.allclose(a7.control_signals(xyz, None, np.ones(5))["points_per_fine_cell"], [1.5, 1.5, 1.5, 1, 1])
+
+
+@pytest.mark.parametrize("skip", [False, True])
+def test_equal_memory_scoring_keeps_the_budget(world, skip):
+    jobs = [("semantic", "semantic", None), ("point_count", "spike_density", "point_count")]
+    rows = a7.score("val", world, ["snn_s0"], jobs, extra=a7.control_signals, clearance=False, fine=skip)
+    for n in ("semantic", "point_count"):
+        for b in map(str, a7.FINE_BUDGETS):
+            assert all(r["cells_fine"] <= float(b) * f["cells_fine"] + 1e-6 for r, f in zip(rows["snn_s0", n, b], rows["snn_s0", n, "1.0"]))
+    same = a7.g_ci(rows, (["snn_s0"], "semantic", "0.1"), (["snn_s0"], "semantic", "0.1"), n=20, block=1)
+    assert same["lead"] == 0 and same["ci95"] == [0, 0]
+    r = a7.table(rows)["snn_s0"]
+    d = a7.g_ci(rows, (["snn_s0"], "semantic", "0.1"), (["snn_s0"], "point_count", "0.1"), n=20, block=1)
+    assert np.isclose(d["lead"], a7.share(r["semantic"], "0.1", a7.H) - a7.share(r["point_count"], "0.1", a7.H))
+
+
+def test_memory_rule():
+    ci = lambda x, lo: {"lead": x, "ci95": [lo, 1]}
+    assert a7.memory_rule({"0.1": ci(.12, .02), "0.2": ci(.10, .01)})
+    assert not a7.memory_rule({"0.1": ci(.12, -.01), "0.2": ci(.2, .1)}) and not a7.memory_rule({"0.1": ci(.3, .2), "0.2": ci(.09, .05)})

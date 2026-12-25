@@ -445,7 +445,11 @@ HANDOFF (2026-12-24, 22:30): PC off for the night, nothing running.
 - Open with Aditya and Cowork: point count as main baseline, interval for semantic minus point count, place of step 5 in the order.
 - Not written yet: KITTI map scoring (Part A/B), fold scoring, step 4 script, hero figure, LaTeX tables; `teach-seeds` / `teach-test` still need the weight-0 controls.
 
-### 2026-12-25 — new plan (A7_PLAN_25DEC.md); section B training started
+### 2026-12-25 — new plan (A7_PLAN_25DEC.md); section B training queued
+- Started 14:11 and stopped a minute later, before the first epoch: the GPU was needed by the other project. No run of section B exists yet.
 - Dated note in A7_PROTOCOL.md. The interpolated equal-memory table was recomputed from results/a7/blocks_test.json and controls_test.json and agrees (small differences: semantic 369 instead of 377 cells, uncertainty 992 instead of 984).
 - Cowork saw one SemanticKITTI TEST line while reading runs/a7k_seed0.log (2-bit ANN, T=4, mIoU 0.636, dynamic 0.133). Nothing was decided from it.
-- In progress: ten runs (scripts/a7_teach_seeds.sh, log runs/a7_seeds.log), about 1 h each, results in results/a7t_w10 and results/a7t_w00. Creating runs/PAUSE holds the queue between two runs. Scoring code for section A comes next; no scoring before the open points of the note are settled.
+- To start when the GPU is free: ten runs (scripts/a7_teach_seeds.sh, log runs/a7_seeds.log), about 1 h each, results in results/a7t_w10 and results/a7t_w00. Creating runs/PAUSE holds the queue between two runs. Scoring code for section A comes next; no scoring before the open points of the note are settled.
+- Claude Code saw one TEST number by mistake while checking runs/a7t_w10_log.txt (lower-case summary line): taught SNN seed 0, T=4, test mIoU 0.6483. Weight, rules and runs were fixed before; nothing was decided from it. Log filters now ignore case.
+- Section A code written (`a7_paper.py memory`, foveation.choose_fine), tested on synthetic data only, not run: `FILL` stays None until open point 1 of the dated note is settled. On val, without computing any G: stopping at the first cell that does not fit uses 98.1% (semantic) and 95.6% (point count) of budget 0.1; passing over it uses 99.8% for both.
+- `teach-test` still to be rewritten once open points 2 and 3 are settled; a6_spikes.extract now also saves the moving-class probability (`pdyn`).

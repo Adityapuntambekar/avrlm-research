@@ -82,7 +82,7 @@ def extract(split):
     index = np.zeros((len(frames), n), np.int32)
     labels = np.zeros((len(frames), n), np.uint8)
     out = {f"{m}|{k}": np.zeros((len(frames), n), np.uint8 if k == "pred" else np.float32)
-           for m in nets for k in ("pred", "conf", "sa", "fp")}
+           for m in nets for k in ("pred", "conf", "pdyn", "sa", "fp")}
     t0 = time.time()
     with torch.no_grad():
         for i in range(len(raw)):
@@ -100,9 +100,10 @@ def extract(split):
                 raw.__class__.__getitem__ = raw_getitem
             for m, net in nets.items():
                 net.infer_T = 1
-                conf, pred = torch.softmax(net(x).sum(0), 1)[0].max(0)
+                prob = torch.softmax(net(x).sum(0), 1)[0]
+                conf, pred = prob.max(0)
                 sa, fp = taps[m].per_point()
-                for k, v in (("pred", pred), ("conf", conf), ("sa", sa), ("fp", fp)):
+                for k, v in (("pred", pred), ("conf", conf), ("pdyn", prob[2]), ("sa", sa), ("fp", fp)):
                     out[f"{m}|{k}"][j] = v.cpu().numpy()
             if j % 20 == 0:
                 print(f"{split} scan {i}/{len(raw)} ({time.time() - t0:.0f}s)", flush=True)
