@@ -122,3 +122,50 @@ temperature 2, 12 epochs, all scans); seed 0, test on 02, T=1. mIoU, dynamic IoU
 clearance gain. Descriptive.
 **Step 5** (only if `teach` says go): controls and seeds, then `teach-test` once.
 Order: 1, 2 (`teach`), 3a seed 0, 3, 3a seeds 1 and 2, 4, 5. If nights run short before 12 January: drop 5, then 4.
+
+## Dated note, 2026-12-25 (Aditya and Cowork): equal memory, step 5 first. Source: A7_PLAN_25DEC.md
+Written AFTER all results up to de014ac were known (controls on test, `teach` on val, SemanticKITTI gate 0.175) and after the
+interpolated equal-memory numbers below had been computed from the saved TEST curves; BEFORE any exact equal-memory number and
+before any run of section B, C or D. Replaces the order of 24 December. Step 3 stays without the 2-bit ANN.
+
+**A. Equal memory (CPU).** SPEC A6 (7 December) asked for a fixed budget of FINE cells, the same for every policy. The code used a
+share of COARSE cells, so policies that pick dense cells stored more: at "0.1" on test semantic 373 and point count 691 fine cells
+per scan. Recomputed by Claude Code from results/a7/blocks_test.json and controls_test.json (linear interpolation, sequence 02):
+| ranking | G at 370 | G at 700 | fine cells for G = 0.88 |
+|---|---|---|---|
+| semantic | 0.880 | 0.929 | 369 |
+| uncertainty | 0.707 | 0.830 | 992 |
+| point count | 0.504 | 0.757 | 1,065 |
+| height range | 0.485 | 0.745 | 900 |
+| SA1 activity | 0.397 | 0.652 | 1,211 |
+Refining everything stores 2,110 fine cells per scan, so the new budgets 0.1 and 0.2 are about 211 and 422: stricter than the
+old ones (new 0.2 is close to old 0.1 for semantic).
+- Budget = share of the scan's near fine cells (occupied 5 cm cells of the sampled points). Main 0.1 and 0.2; also 0.05, 0.3, 0.5.
+- New control: points per occupied fine cell, highest first.
+- Val picks the best control by the mean of G(0.1), G(0.2); then test, once, all policies.
+- Semantic minus best control with a 95% interval (blocks of 10 neighbouring scans, 3 seeds together). "Network guidance beats
+  simple rules at equal memory" if the lead is at least 10 points and the interval excludes zero, at both budgets.
+- The paper reports both budgets, fine cells as the main one, and says the coarse-cell version came first and why we went back.
+All later steps use this budget; the old one is kept next to it and its rules stay reported as judged.
+
+**B. Taught spikes.** Weight 1.0 fixed. Runs: SNN seeds 1, 2 and 2-bit ANN seeds 0, 1, 2, each with a weight-0 control (same 6
+extra epochs); SNN seed 0 exists (a7t_w10, control a4rpr_w000). SNN first; taught and control of one seed run one after the other.
+Extra baseline: cells ranked by the mean moving-class probability (softmax) of the control network, and of the taught network.
+`teach-test` once, 3-seed means, both main budgets:
+- "Spikes can be taught to show where to look": taught spike density at least 10 points above the best control (interval of the
+  difference excludes zero) and not more than 10 points below semantic.
+- "Better than the network's own moving score": at least 5 points above the control network's probability ranking, interval excluding
+  zero. Otherwise "as good as" (within 5 points) or "worse".
+- 2-bit ANN meets the same conditions: the claim is about activity in general.
+- Cost: mIoU and dynamic IoU at T=1, taught minus control, per seed. Same test sequence as before: say so.
+
+**C. SemanticKITTI.** Seeds 1, 2, then one taught stage for seeds 0, 1, 2 (weight 1.0, nothing tuned). Parts A and B as fixed on
+24 December. "Teaching repeats on a second dataset": taught spike density at least 10 points above the control picked on SemanticPOSS
+val, both budgets, 3-seed mean. If B fails its first condition: skip the taught stage and ask.
+**D. Step 3.** As planned, plus one taught stage per fold if B passes its first condition. Main ordering: semantic above the best
+control, and taught spikes above the best control, both budgets, at least 4 of 5 sequences.
+**E. Step 4** last, dropped first. Order: A, B, C, D, E.
+
+Open when this note was committed (they concern scoring only, not the training runs of B); to be settled before any scoring:
+(1) what happens when the next cell does not fit the budget; (2) which network's semantic ranking B compares with; (3) the wording
+when a lead is above 5 points but its interval includes zero, or when the two budgets disagree.
