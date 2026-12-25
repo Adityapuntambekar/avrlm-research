@@ -158,3 +158,10 @@ def test_controls_rule():
     assert a7.controls_rule(g(.5, .75), g(.3, .6)) == "activity carries more than simple geometry"
     assert "does better than" in a7.controls_rule(g(.5, .75), g(.65, .9))
     assert "no better than" in a7.controls_rule(g(.5, .75), g(.3, .7)) and "no better than" in a7.controls_rule(g(.5, .75), g(.55, .9))
+
+
+def test_seed_runs_pair_each_taught_network_with_its_control():
+    r = a7.seed_runs(1.0)
+    assert len(r) == len(set(r)) == 10 and ("snn", 1.0, 0) not in r and [k for k, _, _ in r] == ["snn"] * 4 + ["q2"] * 6
+    assert all(a[0] == b[0] and a[2] == b[2] and (a[1], b[1]) == (1.0, 0.0) for a, b in zip(r[::2], r[1::2]))
+    assert a7.taught_name("snn", 0.0, 1)[0] == "a7t_w00" and a7.taught_name("snn", 1.0, 1)[0] == "a7t_w10"

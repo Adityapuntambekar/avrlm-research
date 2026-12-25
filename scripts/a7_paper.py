@@ -404,7 +404,8 @@ def train_taught(kind, w, s):
     subprocess.run([sys.executable, "scripts/run_a3.py", "--tag", tag, "--config", "configs/a4_pointnet2.yaml",
                     "--models", model, "--seeds", str(s), "--epochs", "6", "--frame-stride", "3", "--workers", "2",
                     "--spike-levels", "3", "--init-from", init, "--distill-weight", "0.5", "--distill-temp", "2",
-                    "--distill-teacher", f"runs/a4quick_pointnet2_ann_s{s}/best.pt", "--spike-attention", str(w)], check=True)
+                    "--distill-teacher", f"runs/a4quick_pointnet2_ann_s{s}/best.pt", "--spike-attention", str(w)],
+                   check=True, timeout=7200)            # a hung run is stopped; the caller tries again
     return json.load(open(done))
 
 
@@ -475,12 +476,19 @@ def chosen_weight():
     return c["chosen_weight"]
 
 
+def seed_runs(w):
+    """Section B, 25 December: taught next to its weight-0 control, SNN first. SNN seed 0 has both already."""
+    return [(kind, x, s) for kind, seeds in (("snn", (1, 2)), ("q2", SEEDS)) for s in seeds for x in (w, 0.0)]
+
+
 def teach_seeds():
-    raise SystemExit("dated note 3: add the weight-0 control runs before using this")
-    w = chosen_weight()
-    for kind, seeds in (("snn", (1, 2)), ("q2", SEEDS)):
-        for s in seeds:
-            train_taught(kind, w, s)
+    """Finished runs are skipped. The file runs/PAUSE holds the queue between two runs (never inside one)."""
+    for run in seed_runs(chosen_weight()):
+        while os.path.exists("runs/PAUSE"):
+            print("PAUSED", flush=True)
+            time.sleep(20)
+        train_taught(*run)
+        print("RUN DONE", *run, flush=True)
 
 
 def teach_test():

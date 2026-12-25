@@ -444,3 +444,8 @@ HANDOFF (2026-12-24, 22:30): PC off for the night, nothing running.
 - Next: step 3, first fold. `python scripts/a7_folds.py 00` (CPU), check the fold statistics, commit its configs, then `bash scripts/a7_fold.sh 00` detached with keep-awake (four stages, SNN only: the dated note's step 3 policies need no 2-bit ANN).
 - Open with Aditya and Cowork: point count as main baseline, interval for semantic minus point count, place of step 5 in the order.
 - Not written yet: KITTI map scoring (Part A/B), fold scoring, step 4 script, hero figure, LaTeX tables; `teach-seeds` / `teach-test` still need the weight-0 controls.
+
+### 2026-12-25 — new plan (A7_PLAN_25DEC.md); section B training started
+- Dated note in A7_PROTOCOL.md. The interpolated equal-memory table was recomputed from results/a7/blocks_test.json and controls_test.json and agrees (small differences: semantic 369 instead of 377 cells, uncertainty 992 instead of 984).
+- Cowork saw one SemanticKITTI TEST line while reading runs/a7k_seed0.log (2-bit ANN, T=4, mIoU 0.636, dynamic 0.133). Nothing was decided from it.
+- In progress: ten runs (scripts/a7_teach_seeds.sh, log runs/a7_seeds.log), about 1 h each, results in results/a7t_w10 and results/a7t_w00. Creating runs/PAUSE holds the queue between two runs. Scoring code for section A comes next; no scoring before the open points of the note are settled.
