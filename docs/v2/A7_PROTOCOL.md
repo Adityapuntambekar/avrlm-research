@@ -186,3 +186,9 @@ when a lead is above 5 points but its interval includes zero, or when the two bu
 5. **Order and evenings.** A first, once the full test suite passes and the other project is off the PC; then B, SNN runs first.
    `teach-test` stays ONE run after all ten trainings, no early look after the four SNN runs. No training starts that cannot finish
    before the PC goes off.
+
+### Section A result and one addition, 26 December, before any run of B (Claude Code)
+results/a7/memory_test.json: best control on val = maximum height; semantic minus maximum height on test +60.9 (39.8 to 85.1) and +40.4
+(15.2 to 73.9) points at budgets 0.1 and 0.2 for the SNN: the rule is met. On test maximum height is NOT the strongest control, point count
+is (0.310 / 0.552 against 0.140 / 0.471). The rule stays as fixed; section B therefore also reports taught spikes minus EVERY control
+with intervals, descriptive only, no verdict changes.

@@ -467,3 +467,24 @@ HANDOFF (2026-12-24, 22:30): PC off for the night, nothing running.
   | 4 to 6 Jan | E | does not fit an evening: the full-length SNN run alone needs about 5 to 6 h; one night or resumable training |
   | to 12 Jan | buffer | about 6 evenings before the freeze |
 - 14:24: full suite run on the CPU with the section A code and the agreed rules: 136 passed. This clears the WARNING about commit 125a6e1. Section A and section B not started: waiting for Aditya's word (the other project still has tests to run).
+
+### 2026-12-26 — A7 section A, equal memory: network guidance beats the simple rules
+Sources: results/a7/memory_val.json, results/a7/memory_test.json (test once). G at a budget of near FINE cells (100% = 2,110 per scan); every policy used 99.8% of its budget.
+| ranking (test, sequence 02) | 0.05 | 0.1 | 0.2 | 0.3 | 0.5 |
+|---|---|---|---|---|---|
+| oracle (true labels) | 0.847 | 0.954 | 1.000 | 1.000 | 1.000 |
+| semantic, SNN (3 seeds) | 0.568 | 0.749 | 0.875 | 0.915 | 0.960 |
+| semantic, 2-bit ANN (3 seeds) | 0.545 | 0.743 | 0.841 | 0.882 | 0.948 |
+| uncertainty, SNN | 0.346 | 0.531 | 0.699 | 0.796 | 0.925 |
+| point count | 0.141 | 0.310 | 0.552 | 0.718 | 0.880 |
+| nearest | 0.201 | 0.296 | 0.375 | 0.477 | 0.666 |
+| points per fine cell | 0.088 | 0.269 | 0.543 | 0.729 | 0.894 |
+| SA1 activity, SNN | 0.121 | 0.249 | 0.455 | 0.596 | 0.814 |
+| height range | 0.085 | 0.223 | 0.521 | 0.702 | 0.915 |
+| mean intensity | 0.072 | 0.217 | 0.415 | 0.532 | 0.763 |
+| maximum height (best on val) | 0.028 | 0.140 | 0.471 | 0.624 | 0.891 |
+| random | 0.071 | 0.117 | 0.244 | 0.331 | 0.547 |
+| SA3 activity, SNN | 0.027 | 0.079 | 0.157 | 0.234 | 0.368 |
+Verdict (rule of 25 December, best control picked on val = maximum height): MET at both budgets. SNN +60.9 points (95% interval 39.8 to 85.1) and +40.4 (15.2 to 73.9); 2-bit ANN +60.3 (41.3 to 81.5) and +37.0 (12.8 to 68.6).
+Say with it: against point count, the strongest control on test, the SNN lead is 43.9 and 32.3 points (no interval computed). On val, 40 scans, the lead over maximum height at 0.2 was 13.9 points and its interval included zero. Validation and test disagree on which simple rule is best. SA1 is below point count again.
+- Section B: scripts/a7_night.sh (log runs/a7_night.log): ten trainings (three tries each, then skipped), val check, the one test run (scripts/a7_taught.py), then SemanticKITTI seed 1. Creating runs/PAUSE holds it between two trainings.
