@@ -9,7 +9,7 @@
   python scripts/a7_paper.py memory --split val|test      # section A CPU: every policy at the same number of FINE cells
   python scripts/a7_paper.py teach                        # A7.2 GPU: seed 0, three weights, chosen on val
   python scripts/a7_paper.py teach-seeds                  # A7.2 GPU: only if `teach` says go
-  python scripts/a7_paper.py teach-test                   # A7.2 GPU + CPU: the one test run
+  python scripts/a7_taught.py --split val|test            # section B: the one test run is there
 Uses the predictions saved by scripts/a6_spikes.py (runs/a6_spikes_<split>.npz). T=1, every 5th scan.
 """
 import argparse
@@ -555,50 +555,40 @@ def time_left_for_a_run(stop_at, now):
 
 
 def teach_seeds():
-    """Finished runs are skipped. runs/PAUSE holds the queue between two runs (never inside one). runs/STOP_AT holds the
-    time the PC goes off: no run starts that cannot finish before it. No such file: nothing starts."""
+    """Finished runs are skipped; a run that fails three times is left out and the next one starts. runs/PAUSE holds the
+    queue between two runs (never inside one). runs/STOP_AT holds the time the PC goes off: no run starts that cannot finish."""
     from datetime import datetime
+    failed = []
     for run in seed_runs(chosen_weight()):
-        if os.path.exists("results/{0}/{0}_{1}_s{2}.json".format(*taught_name(*run))):
-            continue
-        if not time_left_for_a_run(open("runs/STOP_AT").read(), datetime.now()):
-            print("STOPPED FOR TODAY, next:", *run, flush=True)
-            return
-        while os.path.exists("runs/PAUSE"):
-            print("PAUSED", flush=True)
-            time.sleep(20)
-        train_taught(*run)
-        print("RUN DONE", *run, flush=True)
-
-
-def teach_test():
-    raise SystemExit("dated notes 2 and 3: compare with the controls at T=1 before using this")
-    if os.path.exists(f"{OUT}/teach_test.json"):
-        raise SystemExit("the test run is done; it is run once")
-    w = chosen_weight()
-    models = {f"{k}_s{s}": (k, w, s) for k in ("snn", "q2") for s in SEEDS}
-    res = table(score("test", extract_taught("test", models), list(models), JOBS))
-    out = {"weight": w, "layer": "last FP block, one value per point", "results": res, "summary": {}}
-    for k, before in (("snn", "a4kd_w05_t2"), ("q2", "a4q2")):
-        g = {n: {b: seed_stats(res, k, SEEDS, lambda r: share(r[n], b, H)) for b in KEY} for n, _, _ in JOBS}
-        load = lambda tag: [json.load(open(f"results/{tag}/{tag}_pointnet2_{k}_s{s}.json"))["test"] for s in SEEDS]
-        new, old = load(taught_name(k, w, 0)[0]), load(before)
-        out["summary"][k] = {
-            "G_height": g, "G_clearance": {n: {b: seed_stats(res, k, SEEDS, lambda r: share(r[n], b, C)) for b in KEY} for n, _, _ in JOBS},
-            "passes": passes({n: {b: g[n][b]["mean"] for b in KEY} for n in g}),
-            "miou_change_per_seed": [a["miou"] - b["miou"] for a, b in zip(new, old)],
-            "dynamic_iou_change_per_seed": [a["iou"]["dynamic"] - b["iou"]["dynamic"] for a, b in zip(new, old)]}
-        print(k, json.dumps(out["summary"][k], indent=1))
-    save("teach_test", out)
+        done = "results/{0}/{0}_{1}_s{2}.json".format(*taught_name(*run))
+        for _ in range(3):
+            if os.path.exists(done):
+                break
+            while os.path.exists("runs/PAUSE"):
+                print("PAUSED", flush=True)
+                time.sleep(20)
+            if not time_left_for_a_run(open("runs/STOP_AT").read(), datetime.now()):
+                raise SystemExit(f"STOPPED FOR TODAY, next: {run}, failed so far: {failed}")
+            try:
+                train_taught(*run)
+                print("RUN DONE", *run, flush=True)
+            except (subprocess.SubprocessError, OSError) as e:
+                print("RUN CRASHED", *run, type(e).__name__, flush=True)
+                time.sleep(30)
+        if not os.path.exists(done):
+            failed.append(run)
+            print("RUN FAILED three times", *run, flush=True)
+    if failed:
+        raise SystemExit(f"FAILED RUNS: {failed}; no test run")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["clearance", "resolution", "truelabel", "blocks", "blocks-test", "controls", "memory", "teach", "teach-seeds", "teach-test"])
+    ap.add_argument("cmd", choices=["clearance", "resolution", "truelabel", "blocks", "blocks-test", "controls", "memory", "teach", "teach-seeds"])
     ap.add_argument("--split", choices=["val", "test"], default="val")
     a = ap.parse_args()
     done = f"{OUT}/{a.cmd.replace('-', '_')}{'' if '-' in a.cmd else '_' + a.split}.json"
     if (a.split == "test" or a.cmd == "blocks-test") and os.path.exists(done):
         raise SystemExit(f"{done} exists; test runs are done once")
     {"clearance": lambda: clearance(a.split), "resolution": lambda: resolution(a.split), "truelabel": lambda: truelabel(a.split), "blocks": blocks, "blocks-test": blocks_test, "controls": lambda: controls(a.split), "memory": lambda: memory(a.split), "teach": teach,
-     "teach-seeds": teach_seeds, "teach-test": teach_test}[a.cmd]()
+     "teach-seeds": teach_seeds}[a.cmd]()

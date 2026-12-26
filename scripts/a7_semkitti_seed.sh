@@ -7,7 +7,7 @@ s=${1:?seed}
 C="--config configs/a7k_pointnet2.yaml --epochs 6 --frame-stride 3 --workers 2 --seeds $s"
 T="runs/a7k_ann_pointnet2_ann_s$s/best.pt"
 KD="--distill-weight 0.5 --distill-temp 2 --distill-teacher $T"
-stage() { for t in 1 2 3; do timeout -k 60 120m python scripts/run_a3.py "$@" && return 0; echo "$(date +%H:%M:%S) crashed or hung (2 h limit), try $t"; sleep 30; done; echo "KITTI GAVE UP $(date)"; exit 1; }
+stage() { while [ -e runs/PAUSE ]; do echo PAUSED; sleep 20; done; for t in 1 2 3; do timeout -k 60 120m python scripts/run_a3.py "$@" && return 0; echo "$(date +%H:%M:%S) crashed or hung (2 h limit), try $t"; sleep 30; done; echo "KITTI GAVE UP $(date)"; exit 1; }
 stage --tag a7k_ann $C --models pointnet2_ann
 stage --tag a7k_ift $C --models pointnet2_snn --init-from $T
 stage --tag a7k_ml  $C --models pointnet2_snn --spike-levels 3 --init-from runs/a7k_ift_pointnet2_snn_s$s/best.pt
